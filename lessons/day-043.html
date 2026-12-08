@@ -1,7 +1,18 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 043 · GPU Device Plugin 与节点资源广告 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-042.html">上一课</a><a href="day-044.html">下一课</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="../en/lessons/day-043.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>Day 043/112 — GPU Device Plugin 与节点资源广告</h1>
 <p>第 7 周 · 2027-01-19 Australia/Brisbane · 60 分钟</p>
 <p><code>Day 043/112</code> 是计划位置。学习状态以本地 <code>progress.csv</code> 的验收记录为准。</p>
+<h2>学习目标</h2>
+<ul>
+<li>画出从 GPU 被主机发现到 Kubernetes 能分配它的路径。</li>
+<li>从脚本的总量、可调度量与已预留数量里算出空闲 GPU。</li>
+</ul>
 <h2>理论与阅读（20 分钟）</h2>
+<h3>先用比喻理解</h3>
+<p>实验室有一份仪器清单。管理员先检查仪器是否真的在、是否可用，再把能预约的数量交给前台。前台还要扣掉已经预约的台数，才能告诉下一组有没有空位。</p>
+<p>一台节点可以有 4 块设备，其中 1 块健康检查失败，可调度总量就是 3。若已分配 2 块，下一批实际还能拿 1 块。机器标签上有 4 块不代表每块都能预约。</p>
+<p><strong>驱动</strong>让主机识别和操作 GPU。<strong>Device Plugin</strong> 将设备与健康信息交给 <strong>kubelet</strong>，它是每台 Kubernetes 节点上管理工作负载的进程。<strong>Allocatable</strong> 是可以交给调度器的总量，空余还要再减现有请求。</p>
+<h3>原理与阅读路线</h3>
+<p>先沿图找到硬件被报告到节点状态的过程。阅读文档先看 Device Plugin 注册和健康变更，等能解释空位之后再追踪分配调用。</p>
 <p>Vendor 驱动让主机认识设备。Device Plugin 注册到 kubelet 并通过 ListAndWatch 告知设备与健康状态。节点 status 里的 capacity 表示总量，allocatable 表示可调度总量。当前空闲量还要扣除已绑定 Pod 的 requests。</p>
 <pre><code class="language-text">Hardware + driver → Device Plugin → kubelet → node status → Scheduler
 </code></pre>

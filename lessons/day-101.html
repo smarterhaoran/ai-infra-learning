@@ -1,8 +1,17 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 101 · 遥测数据最小化 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-100.html">上一课</a><a href="day-102.html">下一课</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="../en/lessons/day-101.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>Day 101/112 — 遥测数据最小化</h1>
 <p>Week 15 · 计划进度 101/112 · 60 分钟。实际验收看本地进度记录。</p>
+<h2>学习目标</h2>
+<ul>
+<li>从一条请求里选出排障需要而又适合保留的字段。</li>
+<li>解释为什么每个用户单独一个指标标签会让系统负担变大。</li>
+</ul>
 <h2>理论与阅读（20 分钟）</h2>
+<h3>先用比喻理解</h3>
+<p>饭店结账统计需要出菜多久、是否退单。没必要把客人说的每句话和银行卡号也写进月报。<strong>Telemetry</strong> 是服务留下的观测数据，<strong>allowlist</strong> 是明确容许进入记录的字段，<strong>cardinality</strong> 是标签可能有多少种值。几百万个用户 ID 可能变出几百万种指标组合。</p>
+<h3>原理与阅读路线</h3>
+<p>先遮掉示例记录里容易暴露个人信息的字段，再对照脚本白名单，解释留下三项分别能帮助什么。</p>
 <p>Prompt、completion、认证值、动态用户标识可以泄露数据或造成高 cardinality。以 allowlist 设计 telemetry contract，面向公开证据只保存合成输入或聚合指标，路径中指定资源的必要标记也应分级控制。</p>
-<p>必读 <a href="https://genai.owasp.org/llm-top-10/">LLM02 Sensitive Information Disclosure 的 prevention and mitigation</a>。阅读时把正文中的关键机制映射到下面的数据流，写出一个适用边界。</p>
+<p>对照阅读 <a href="https://genai.owasp.org/llm-top-10/">LLM02 Sensitive Information Disclosure 的 prevention and mitigation</a>。阅读时把正文中的关键机制映射到下面的数据流，写出一个适用边界。</p>
 <pre><code class="language-text">request context → bounded allowlist → metrics/event → retention
 </code></pre>
 <h2>动手实验（30 分钟）</h2>

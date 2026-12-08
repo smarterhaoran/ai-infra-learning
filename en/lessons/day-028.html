@@ -1,6 +1,19 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 028 · Week 4 Review: Choosing an Inference Engine · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-027.html">Previous lesson</a><a href="day-029.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-028.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 028/112 — Week 4 Review: Choosing an Inference Engine</h1>
 <p>Week 4/16 · Lesson 28/112 · 60 minutes</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Summarize the users and request types in a short workload description.</li>
+<li>Use the two samples to explain why the median and slowest request can suggest different decisions.</li>
+<li>Choose an engine or configuration based on the stated service goal.</li>
+</ul>
 <h2>Theory and reading · 20 minutes</h2>
+<h3>Start with an analogy</h3>
+<p>Two restaurants serve the same number of customers. One gets most meals out faster but occasionally takes much longer. The other is typically a little slower but has fewer long waits. A <strong>workload</strong> describes order sizes, types, and arrival rates. An <strong>SLO</strong> is a service target tied to what users can tolerate. <strong>p50</strong> is the median, and around 95% of observations are at or below <strong>p95</strong>. The slowest from a tiny sample can teach the trade-off. Real p95 estimates need sufficient observations. Set targets for the first piece of output and the gaps between pieces, then compare the engines.</p>
+<h3>How it works and what to read</h3>
+<ul>
+<li><strong>First pass.</strong> Use the two small samples to compare typical and worst-case times.</li>
+<li><strong>Go deeper when ready.</strong> Review arrival rate and percentile options in the benchmark documentation, then list the settings needed to compare the same workload.</li>
+</ul>
 <p>Consider an internal inference endpoint with TTFT and ITL targets. Define the workload before selecting scheduling and caching settings. Repeated long-document prefixes and independent short questions benefit from different mechanisms. Record request rate, lengths, cache warmup, observation window, and queueing delay. The maximum of a small sample demonstrates statistics. A production p95 needs enough observations.</p>
 <pre><code class="language-text">user workload + SLO → serve API → scheduler/cache/worker → repeatable benchmark → engine decision
 </code></pre>

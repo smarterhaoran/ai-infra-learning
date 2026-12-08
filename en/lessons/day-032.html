@@ -1,7 +1,18 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 032 · SLOs, Tail Latency, and Inference Goodput · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-031.html">Previous lesson</a><a href="day-033.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-032.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 032/112 — SLOs, Tail Latency, and Inference Goodput</h1>
 <p>Week 5 · 2027-01-08 Australia/Brisbane · 60 minutes</p>
 <p><code>Day 032/112</code> is the scheduled lesson. Track verified completion in your local <code>progress.csv</code>.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Use an example to distinguish a successful request from one that succeeds and meets its timing targets.</li>
+<li>Classify each lab request against the thresholds and recompute the qualifying requests per second.</li>
+</ul>
 <h2>Theory and reading (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>A takeaway kitchen might deliver many meals. Some arrive late and some get spilled. The manager wants to know how many arrive on time and intact each minute.</p>
+<p>The lab observes five requests over two seconds. Four succeed, and just two meet both timing thresholds. That gives 2 successes per second and 1 qualifying request per second.</p>
+<p>An <strong>SLO</strong> is an agreed service target, such as 95% of responses starting within a given time. <strong>Tail latency</strong> describes the experience of the slowest requests. About 95% of observations lie at or below p95. <strong>Goodput</strong> counts successful requests that meet every specified target per unit time. Two individual p95s can hide the fact that each threshold excludes different requests.</p>
+<h3>How it works and what to read</h3>
+<p>Start by checking both thresholds for each row. Then look up which thresholds <code>--goodput</code> accepts. During the recap, explain how a successful but slow request enters the statistics.</p>
 <p>Goodput is the number of successful requests that meet all targets divided by elapsed time. Individual p95 checks for TTFT and TPOT do not establish joint compliance because the slow requests may be different in each group. Keep errors and timeouts in the attempted-request population.</p>
 <pre><code class="language-text">Requests → successful outcomes → joint SLO check → goodput
 </code></pre>

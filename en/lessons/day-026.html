@@ -1,6 +1,19 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 026 · vLLM Prefix Caching and Reuse Boundaries · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-025.html">Previous lesson</a><a href="day-027.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-026.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 026/112 — vLLM Prefix Caching and Reuse Boundaries</h1>
 <p>Week 4/16 · Lesson 26/112 · 60 minutes</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Count how many tokens two requests share from the start.</li>
+<li>Predict how much can be reused based on matched full blocks.</li>
+<li>Explain why a shared ending usually cannot reuse a prefix cache.</li>
+</ul>
 <h2>Theory and reading · 20 minutes</h2>
+<h3>Start with an analogy</h3>
+<p>Two students solve a problem. If their first six steps are identical, they can reuse those notes. Both may write “therefore the result is 5” at the end, but different earlier work makes those notes unsafe to interchange. A <strong>prefix</strong> is the matching run from the start, and a <strong>prefix cache</strong> keeps its computed values. A <strong>hash</strong> is a lookup key derived from the current block, the identity of the previous block, and relevant context. With a five-token match and two tokens per block, the first four tokens form two reusable full blocks.</p>
+<h3>How it works and what to read</h3>
+<ul>
+<li><strong>First pass.</strong> Count matching tokens and reusable full blocks separately.</li>
+<li><strong>Go deeper when ready.</strong> Read vLLM's block hashing and eviction design. Consider why the request context belongs in the cache identity.</li>
+</ul>
 <p>Identical token prefixes in the same model context produce the same cached keys and values, allowing prefill work to be skipped. vLLM hashes complete KV blocks using the preceding block hash, current block tokens, and relevant context identifiers. Identical suffixes with different prefixes generally cannot share cached state. A hit can shorten prefill while new tokens still require compute. If isolation is required, define cache domains and observability boundaries by tenant.</p>
 <pre><code class="language-text">tokens + preceding block hash + context key → block lookup → reuse prefix → compute remainder
 </code></pre>

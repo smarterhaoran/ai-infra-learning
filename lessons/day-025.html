@@ -1,6 +1,18 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 025 · Chunked Prefill 与延迟权衡 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-024.html">上一课</a><a href="day-026.html">下一课</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="../en/lessons/day-025.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>Day 025/112 — Chunked Prefill 与延迟权衡</h1>
 <p>第 4/16 周 · 课程进度 25/112 · 60 分钟</p>
+<h2>学习目标</h2>
+<ul>
+<li>解释读一个长输入为什么会打断另一个请求的输出节奏。</li>
+<li>把 12 个输入 Token 分成三段，观察每段之间已有请求如何继续生成。</li>
+</ul>
 <h2>理论与阅读 · 20 分钟</h2>
+<h3>先用比喻理解</h3>
+<p>理发师正在给几位客人做最后修剪，又来了一个需要很久的准备任务。若一直处理长任务，正在服务的客人会久等。把长任务分几段做，每段之间完成一点正在进行的工作，这像 <strong>Chunked Prefill（分块预填充）</strong>。<strong>ITL（Token 间延迟）</strong>是一个正在生成的请求等到下一片输出的时间，<strong>TTFT</strong> 是新请求等到第一片的时间。多切几段能减少旧请求的长停顿，但也可能让新请求更晚开始生成。</p>
+<h3>原理与阅读路线</h3>
+<ul>
+<li><strong>第一遍先看。</strong> 先用时间线数三段输入和三次已有输出。</li>
+<li><strong>有余力再读。</strong> 查文档中 token budget 如何影响分块，试着解释 ITL 与 TTFT 为什么可能往不同方向变。</li>
+</ul>
 <p>长 prompt prefill 可能独占迭代，导致处于流式 decode 的请求突发停顿。Chunked Prefill 把 prompt 拆成若干段，在 decode 优先之后用剩余 token budget 填充 prefill 工作。较小预算可能改善 ITL，却会增加长请求的迭代次数；较大预算可能改善长请求 TTFT 和吞吐，同时扩大单步计算量。</p>
 <pre><code class="language-text">pending decode → reserve tokens → fill remaining budget with prompt chunk → worker step
 </code></pre>

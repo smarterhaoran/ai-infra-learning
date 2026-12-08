@@ -1,6 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 073 · Data Parallelism: Serving Replicas and Model Memory · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-072.html">Previous lesson</a><a href="day-074.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-073.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 073/112 — Data Parallelism: Serving Replicas and Model Memory</h1>
 <p>2027-02-18 Australia/Brisbane · Week 11 · 60 minutes. The day number shows the course schedule. Record your actual progress in your local ledger.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Distinguish copying the whole model from splitting one model across devices.</li>
+<li>Calculate the total memory for one, two, and four replicas and explain the per-replica requirement.</li>
+</ul>
 <h2>Theory (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>Picture three supermarket tills with the same full price list. More tills can serve more shoppers at once, but each till still needs its own list and temporary space for the current cart. With <strong>data parallelism (DP)</strong> for inference, each <strong>replica</strong> can process its own requests. <strong>Weights</strong> are the stored model parameters, like the copy of the list. The <strong>KV cache</strong> holds intermediate information about active text. At 4 GiB of weights and 2 GiB of cache per replica, one uses about 6 GiB and four use 24 GiB before other overhead.</p>
+<h3>How it works and what to read</h3>
+<p><strong>First pass.</strong> Check how the documentation distributes requests among replicas. Save expert models and combinations with weight sharding for a second pass.</p>
 <p>For dense models, inference data parallelism routes concurrent requests to independent replicas. Each usually holds full weights and separate KV state. More replicas increase overall concurrency and availability. Each replica still needs enough memory for the model. Combining data and expert parallelism for MoE changes the communication and layout, so estimate it separately.</p>
 <pre><code class="language-text">Traffic routing → Replica A (weights + KV) | Replica B (weights + KV) → Responses
 </code></pre>

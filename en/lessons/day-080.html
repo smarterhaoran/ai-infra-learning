@@ -1,6 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 080 · Prefix Cache Hits, Isolation, and Invalidation · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-079.html">Previous lesson</a><a href="day-081.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-080.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 080/112 — Prefix Cache Hits, Isolation, and Invalidation</h1>
 <p>2027-02-25 (Australia/Brisbane) · Week 12 · 60 minutes. The day number shows where you are in the plan. Record your own completion in the local progress tracker.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Use two requests with the same beginning to explain when the model can reuse previous work.</li>
+<li>Keep the starting text fixed, change tenant or model version, and verify the predicted cache result.</li>
+</ul>
 <h2>Theory (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>Think of a restaurant preparing a base for different orders. Two orders can share preparation if they begin with the same recipe from the same kitchen. A <strong>prefix</strong> is the beginning of the input token sequence. The <strong>KV cache</strong> stores computed information about that text for future use. A <strong>cache hit</strong> means compatible work is still available. <strong>Eviction</strong> means it was removed to make room. In the lab, the same starting tokens give a hit in the original tenant and model version. A different tenant or model revision gives a miss under the chosen isolation rules. Model output still has to be generated for each request.</p>
+<h3>How it works and what to read</h3>
+<p><strong>First pass.</strong> Use the documentation to distinguish input processing saved by a hit from output generation. Return to stale cache location and isolation settings next.</p>
 <p>A prefix KV cache reuses computed prefix blocks to reduce repeated prefill. The router's cache location is based on observed state, so the endpoint may need to recompute a prefix after eviction. Match identity depends on model version, token sequence, and isolation policy. Separating cache entries by tenant reduces exposure to cross-tenant cache access and timing signals.</p>
 <pre><code class="language-text">Request tokens → isolation scope and model identity → prefix-cache index → confirm hit or recompute
 </code></pre>

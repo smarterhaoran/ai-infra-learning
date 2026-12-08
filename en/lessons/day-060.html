@@ -1,6 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 060 · Fallbacks, Deadlines, and Streaming Boundaries · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-059.html">Previous lesson</a><a href="day-061.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-060.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 060/112 — Fallbacks, Deadlines, and Streaming Boundaries</h1>
 <p>2027-02-05 Australia/Brisbane · Week 9 · 60 minutes. The day number shows the course schedule. Record your actual progress in your local ledger.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Explain when switching to a backup model can work and when to end the current response.</li>
+<li>Predict which lab failures permit fallback using time remaining and whether the user has already seen text.</li>
+</ul>
 <h2>Theory (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>Think of live captions from one interpreter. If the interpreter fails before any words appear, you can call a backup if time permits. After viewers have read half a sentence, switching speakers can leave them with halves that do not fit. A <strong>deadline</strong> is the total time the client allows. <strong>Fallback</strong> means switching to another backend. <strong>Streaming</strong> delivers pieces as they are produced, with each returned <strong>token</strong> representing a small unit of text.</p>
+<h3>How it works and what to read</h3>
+<p><strong>First pass.</strong> Find the primary and fallback model configuration. Work through the lab decisions before tracing router retries.</p>
 <p>Each upstream attempt consumes part of the client's end-to-end deadline. Repeated timeouts, retries, and fallbacks amplify tail latency and traffic. Once the first content token has been committed, switching providers breaks stream continuity. Tool calls can also repeat side effects. A practical default is bounded fallback before the first output and explicit termination afterward.</p>
 <pre><code class="language-text">Client deadline → Preferred deployment → Failure before first output → Fallback if eligible
 </code></pre>

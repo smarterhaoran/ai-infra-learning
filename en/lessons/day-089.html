@@ -1,6 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 089 · Online Softmax and FlashAttention · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-088.html">Previous lesson</a><a href="day-090.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-089.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 089/112 — Online Softmax and FlashAttention</h1>
 <p>Week 13 · Day 89/112 in the plan · 60 minutes. Record your own completion in the local progress tracker.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Explain in your own words how attention gives content different weights.</li>
+<li>Explain why earlier results need rescaling when a later score is higher.</li>
+</ul>
 <h2>Theory and Reading (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>Imagine splitting your reading time among articles based on their scores. <strong>Softmax</strong> turns scores into weights that sum to one. Higher scores generally get a larger share. Scores of 1,000 and 999 are large inputs to an exponential, but subtracting the highest score gives 0 and −1 with the same relative weighting. If a later batch contains 1,001, the earlier subtotal needs to use the new reference. <strong>Online softmax</strong> updates the reference and subtotals as batches arrive.</p>
+<h3>How it works and what to read</h3>
+<p>Follow the changing maximum across three scorecards first. Once the rescaling makes sense, read how FlashAttention avoids storing the complete score table.</p>
 <p>Block-wise attention maintains a running maximum m and a normalization denominator l. If a new block raises the maximum, multiply the accumulated numerator and denominator by exp(m_old − m_new) to express them relative to the new maximum. Tiling and online normalization avoid writing the full T × T score matrix to high-latency device memory.</p>
 <p>Required reading <a href="https://triton-lang.org/main/getting-started/tutorials/index.html"><strong>Fused Attention: updates to m_i, l_i, and acc</strong></a>. Map the mechanism to the data flow below and record one limit of the model or technique.</p>
 <pre><code class="language-text">Block of Q·Kᵀ → update m → rescale l and acc → update weighted sum → normalize

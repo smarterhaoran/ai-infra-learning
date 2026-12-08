@@ -1,6 +1,18 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 016 · CUDA&#x27;s Memory Hierarchy and Coalescing · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-015.html">Previous lesson</a><a href="day-017.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-016.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 016/112 — CUDA's Memory Hierarchy and Coalescing</h1>
 <p>Week 3/16 · Lesson 16/112 · 60 minutes</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Explain why consecutive addresses often use less memory traffic.</li>
+<li>Compare sector counts for contiguous and strided access.</li>
+</ul>
 <h2>Theory and reading · 20 minutes</h2>
+<h3>Start with an analogy</h3>
+<p>A warehouse ships whole boxes. If 32 people need small items stored together, the crew fetches a few boxes. If every item is in a different box, it fetches many. <strong>Global memory</strong> is the warehouse, and a <strong>sector</strong> is a fixed-size box. <strong>Coalescing</strong> combines nearby requests from a group of lanes so fewer boxes are needed. <strong>Shared memory</strong> is a team workbench with its own explicit reads and writes.</p>
+<h3>How it works and what to read</h3>
+<ul>
+<li><strong>First pass.</strong> Draw four nearby boxes of parts and predict what a larger stride does.</li>
+<li><strong>Go deeper when ready.</strong> Use the official access figures to see how alignment and caching affect actual traffic.</li>
+</ul>
 <p>Global-memory efficiency depends on the address range a warp touches. With aligned accesses, 32-byte sectors, and 32 lanes each reading four bytes, consecutive lanes touch four sectors while stride-32 accesses touch 32. Cache, reuse, and alignment affect actual DRAM traffic. Shared memory is a programmable per-block scratchpad with its own access behavior, separate from global-memory coalescing.</p>
 <pre><code class="language-text">warp lane addresses → coalescer → cache sectors → L2/DRAM
 </code></pre>

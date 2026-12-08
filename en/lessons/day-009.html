@@ -1,6 +1,18 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 009 · Autograd, Evaluation, and Inference Mode · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-008.html">Previous lesson</a><a href="day-010.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-009.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 009/112 — Autograd, Evaluation, and Inference Mode</h1>
 <p>Week 2/16 · Lesson 9/112 · 60 minutes</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Distinguish changing model behavior from stopping gradient tracking.</li>
+<li>Read the lab output to explain what eval changes and what inference_mode turns off.</li>
+</ul>
 <h2>Theory and reading · 20 minutes</h2>
+<h3>Start with an analogy</h3>
+<p>Imagine using the same piece for rehearsal and a concert. In practice you deliberately leave out some notes to train adaptability, and you keep notes for improvement. At the concert you restore the full score. Whether you record the performance is a separate choice. Training <strong>dropout</strong> randomly drops some signals. <strong>Evaluation mode</strong> switches the model's behavior for the concert. <strong>Autograd</strong> tracks computations to work out how much an output changes if you change a parameter. <strong>Inference mode</strong> turns off that tracking for inference.</p>
+<h3>How it works and what to read</h3>
+<ul>
+<li><strong>First pass.</strong> Switch modes one at a time and observe both output values and whether gradients are tracked.</li>
+<li><strong>Go deeper when ready.</strong> Use the Grad Modes table to compare ordinary mode, no_grad, and inference_mode.</li>
+</ul>
 <p>The <code>module.training</code> flag controls training or evaluation behavior for layers such as Dropout. Grad mode controls construction of the autograd graph. Use <code>model.eval()</code> and <code>torch.inference_mode()</code> deliberately when serving. Evaluation mode by itself can still record autograd operations. Inference mode also skips view tracking and version counters, which places additional autograd restrictions on tensors created inside it.</p>
 <pre><code class="language-text">request → model.eval() semantics → inference_mode context → forward → result
 </code></pre>

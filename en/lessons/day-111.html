@@ -1,8 +1,17 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 111 · Capstone: Canary Validation and a Production Topology ADR · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-110.html">Previous lesson</a><a href="day-112.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-111.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 111/112 — Capstone: Canary Validation and a Production Topology ADR</h1>
 <p>Week 16 · Scheduled progress 111/112 · 60 minutes. Track acceptance in your local progress log.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Make a proceed-or-hold decision from two smoke-test outcomes.</li>
+<li>Sketch production responsibilities and mark one design trade-off and one untested assumption.</li>
+</ul>
 <h2>Theory and reading (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>A chain of stores tries a new ordering system in one shop while the others keep the old version. If a trial order fails, it can hold expansion and customers elsewhere keep ordering. A <strong>smoke test</strong> checks that a basic flow works, a <strong>canary</strong> receives a small share of new-version traffic, and an <strong>ADR</strong> records why a design choice was made. The local trial checks routing and rollback decisions. Real multi-node GPU communication needs separate evidence.</p>
+<h3>How it works and what to read</h3>
+<p>Decide whether to expand traffic based on the two trial requests. Then use the rollback section to identify which parts of a production design can be reverted independently.</p>
 <p>Run stable and candidate instances locally. Check each instance with its own probe before increasing candidate traffic. In production, separate the inference gateway, GPU scheduling, metrics-driven scaling, and cross-node communication so they can be rolled back independently. Validate distributed serving with explicit placement constraints, NCCL and network evidence, and a representative load test.</p>
-<p>Read <a href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/">Rolling Update Deployment and rollback in the Kubernetes Deployment guide</a>. Map the key mechanisms to the flow below and note one limit of the design.</p>
+<p>For reference, read <a href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/">Rolling Update Deployment and rollback in the Kubernetes Deployment guide</a>. Map the key mechanisms to the flow below and note one limit of the design.</p>
 <pre><code class="language-text">stable/candidate → smoke → gate; production: OIDC → gateway → llm-d → GPU pool → telemetry
 </code></pre>
 <h2>Hands-on lab (30 minutes)</h2>

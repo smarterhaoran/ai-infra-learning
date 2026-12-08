@@ -1,8 +1,17 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 104 · Canaries, Release Gates, and Rollback Signals · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-103.html">Previous lesson</a><a href="day-105.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-104.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 104/112 — Canaries, Release Gates, and Rollback Signals</h1>
 <p>Week 15 · Scheduled progress 104/112 · 60 minutes. Track acceptance in your local progress log.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Explain why a new version should serve a small share of requests first.</li>
+<li>Distinguish continuing a rollout, holding it, and rolling it back.</li>
+</ul>
 <h2>Theory and reading (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>A restaurant introducing a new menu gives it to a few tables and keeps the familiar one as a comparison. The <strong>canary</strong> is the new version serving a small share, and <strong>stable</strong> is the known version. <strong>p95</strong> is a duration that 95% of requests finish within. A worse canary p95 can justify pausing even when the average looks fine. A <strong>rollback</strong> restores traffic or a change to a known working version.</p>
+<h3>How it works and what to read</h3>
+<p>Use the exercise to decide which groups can proceed. In the Kubernetes reading, look for one signal each in the rolling-update and rollback sections.</p>
 <p>Track the canary and stable releases separately by model, tokenizer, and generation configuration version. Compare request errors, tail latency, and quality. A Kubernetes rolling deployment uses readiness as a cluster-level gate. Add smoke probes, tests, and metrics for the application-level gate. If traffic is low, require a minimum sample size or use controlled replay.</p>
-<p>Read <a href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/">Rolling Update Deployment, Progress Deadline, and Rolling Back a Deployment</a>. Map the key mechanisms to the flow below and note one limit of the design.</p>
+<p>For reference, read <a href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/">Rolling Update Deployment, Progress Deadline, and Rolling Back a Deployment</a>. Map the key mechanisms to the flow below and note one limit of the design.</p>
 <pre><code class="language-text">stable + candidate → labeled telemetry → gate → advance / hold
 </code></pre>
 <h2>Hands-on lab (30 minutes)</h2>

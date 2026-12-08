@@ -1,6 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 065 · Prometheus Histograms and Aggregating Latency · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-064.html">Previous lesson</a><a href="day-066.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-065.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 065/112 — Prometheus Histograms and Aggregating Latency</h1>
 <p>2027-02-10 Australia/Brisbane · Week 10 · 60 minutes. The day number shows the course schedule. Record your actual progress in your local ledger.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Explain how matching bucket counts can combine latency observations from different machines.</li>
+<li>Calculate the share of requests within 250 ms and confirm it with the script.</li>
+</ul>
 <h2>Theory (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>Think of two shops recording checkout times. Shop A had one customer finish within 250 ms, and shop B had one of two finish that quickly. Combining the records gives two out of three. A <strong>histogram</strong> summarizes observations by counts at boundaries. A classic <strong>bucket</strong> labeled <code>le="0.25"</code> for a seconds metric includes all requests at or below 250 ms. <strong>p95</strong> is the value at or below which about 95% of observations fall. You can add matching counts across shops even though their individual p95 values do not give the combined p95.</p>
+<h3>How it works and what to read</h3>
+<p><strong>First pass.</strong> Begin with counts and aggregation for classic buckets. Return to quantile interpolation when you need to estimate between bucket boundaries.</p>
 <p>Classic histogram buckets store cumulative counts. Aggregate across Pods by <code>le</code>, then approximate the quantile from the pooled distribution. Averaging per-Pod p95 values does not produce the overall p95. An explicit 250 ms bucket lets you divide that count by the total to get an exact SLO good-event ratio. A quantile that falls between bucket boundaries is estimated by interpolation.</p>
 <pre><code class="language-text">Pod A/B cumulative buckets → Aggregate by le → Good-event ratio or quantile
 </code></pre>

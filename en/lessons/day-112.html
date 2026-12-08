@@ -1,8 +1,17 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 112 · Final Assessment: Enterprise LLM Platform and Interview Walkthrough · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-111.html">Previous lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-112.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 112/112 — Final Assessment: Enterprise LLM Platform and Interview Walkthrough</h1>
 <p>Week 16 · Scheduled progress 112/112 · 60 minutes. Track acceptance in your local progress log.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Walk through the platform from a user's request to the model's response.</li>
+<li>Present an acceptance checklist with evidence or a condition still to test for each item.</li>
+</ul>
 <h2>Theory and reading (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>Imagine handing a food delivery service over to a new colleague. Your diagram shows intake, preparation, delivery, timing, and the route back to the old process if something breaks. A separate checklist records what you actually tried and what you have only estimated. A <strong>capstone</strong> brings together prior lessons, and an <strong>acceptance matrix</strong> records each requirement, its evidence, and its status. A local demo can show the flow. Multi-node GPU throughput needs measurements in the relevant environment.</p>
+<h3>How it works and what to read</h3>
+<p>Spend three minutes tracing a request to an answer and explaining why each stop exists. On a deeper pass, use the SLO and rollout material to explain two design trade-offs.</p>
 <p>Your final evidence should include the topology, decision records, reproducible commands, isolation and rollback results, and latency and cost data. Label each item as measured locally, modeled, or pending production validation. In the interview, begin with requirements and SLOs, derive single-node capacity and queue limits, explain GPU placement, then discuss governance trade-offs.</p>
-<p>Read <a href="https://sre.google/workbook/alerting-on-slos/">Multiwindow alerting in Alerting on SLOs, alongside your final architecture walkthrough</a>. Map the key mechanisms to the flow below and note one limit of the design.</p>
+<p>For reference, read <a href="https://sre.google/workbook/alerting-on-slos/">Multiwindow alerting in Alerting on SLOs, alongside your final architecture walkthrough</a>. Map the key mechanisms to the flow below and note one limit of the design.</p>
 <pre><code class="language-text">request → auth/quota → serving/router → GPU scheduling &amp; distributed decode → telemetry/SLO → scale/rollback
 </code></pre>
 <h2>Hands-on lab (30 minutes)</h2>

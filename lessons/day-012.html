@@ -1,6 +1,19 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 012 · Transformer MLP 与 SwiGLU · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-011.html">上一课</a><a href="day-013.html">下一课</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="../en/lessons/day-012.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>Day 012/112 — Transformer MLP 与 SwiGLU</h1>
 <p>第 2/16 周 · 课程进度 12/112 · 60 分钟</p>
+<h2>学习目标</h2>
+<ul>
+<li>用水龙头的例子解释门控。</li>
+<li>沿着两条支路，指出它们在哪里合流以及如何回到原宽度。</li>
+<li>运行实验并核对输出维度。</li>
+</ul>
 <h2>理论与阅读 · 20 分钟</h2>
+<h3>先用比喻理解</h3>
+<p>想象一排水管，每根有现成水流和一个阀门；流量要看水有多少，也要看阀门开多大。<strong>SwiGLU</strong> 让一条支路提供待处理数字，另一条支路产生门控数字，再一项项相乘。这里的「阀门」是由 <strong>SiLU</strong> 函数算出的连续值，范围并不局限在 0 到 1。<strong>投影（Projection）</strong>是用矩阵把一组数字变成另一组，先拉宽到中间层，最后缩回原来的宽度。</p>
+<h3>原理与阅读路线</h3>
+<ul>
+<li><strong>第一遍先看。</strong> 先在图中跟完水流和阀门两条线，找到相乘处。</li>
+<li><strong>有余力再读。</strong> 看讲义中的 SwiGLU 公式，数一数中间层扩宽带来的计算。</li>
+</ul>
 <p>SwiGLU FFN 常见路径是 down_proj(SiLU(gate_proj(x)) ⊙ up_proj(x))。输入投影有两条并行分支，逐元素乘积做条件门控；down_proj 把中间维度缩回 residual width。中间维度通常显著大于模型宽度，FFN 的矩阵乘法与中间激活都影响推理算量和带宽。</p>
 <pre><code class="language-text">x ── gate_proj ── SiLU ───┐
 └──── up_proj ────────── ⊙ → down_proj → residual

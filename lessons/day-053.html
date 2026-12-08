@@ -1,7 +1,18 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 053 · V2 Inference Smoke Test 与 Readiness · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-052.html">上一课</a><a href="day-054.html">下一课</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="../en/lessons/day-053.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>Day 053/112 — V2 Inference Smoke Test 与 Readiness</h1>
 <p>第 8 周 · 2027-01-29 Australia/Brisbane · 60 分钟</p>
 <p><code>Day 053/112</code> 是计划位置。学习状态以本地 <code>progress.csv</code> 的验收记录为准。</p>
+<h2>学习目标</h2>
+<ul>
+<li>解释健康接口通过后，还要用一条真实预测请求检查哪些条件。</li>
+<li>运行本机实验并用 200、400、404 指出成功、输入格式有误和模型名不存在。</li>
+</ul>
 <h2>理论与阅读（20 分钟）</h2>
+<h3>先用比喻理解</h3>
+<p>餐馆门上亮着营业灯，只能说明它宣称可以接待。你点一份菜单上的菜、写清份数并看到上桌，才验证厨房、菜单和点单方式实际配合得上。</p>
+<p>实验的准备就绪接口返回 200。向指定模型发送正确的两个数也得到 200 并返回和。数字格式写错会得到 400，模型名写错会得到 404。</p>
+<p><strong>Readiness</strong> 说服务已达到接流量的基本条件。<strong>Smoke test</strong> 用一条代表性的请求快速验证主要链路。<strong>Tensor</strong> 是带形状的数据数组。<strong>V2</strong> 约定在 HTTP 请求中怎样写数组名字、形状、数据类型和数据。</p>
+<h3>原理与阅读路线</h3>
+<p>先预测哪种请求会返回哪个状态，再读规范中的 Inference Request，找到数组的四个字段。响应与其他健康接口可以在本机试过后再逐一对照。</p>
 <p>Pod Ready 表明探针条件达成，但客户端还需验证路由、协议、模型名及输出结构。V2 模型请求包含具名 tensor、形状、dtype 与数据。脚本起一个 loopback HTTP server，用真实请求验证简单预测；完整 KServe 部署可复用相同的探测分层。</p>
 <pre><code class="language-text">Client → HTTP path → health or predict → schema validation → result
 </code></pre>

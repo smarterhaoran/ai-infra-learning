@@ -1,6 +1,19 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 026 · vLLM Prefix Cache 与复用边界 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-025.html">上一课</a><a href="day-027.html">下一课</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="../en/lessons/day-026.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>Day 026/112 — vLLM Prefix Cache 与复用边界</h1>
 <p>第 4/16 周 · 课程进度 26/112 · 60 分钟</p>
+<h2>学习目标</h2>
+<ul>
+<li>指出两个请求从开头起有多少相同 Token。</li>
+<li>根据完整块匹配结果预测可复用多少。</li>
+<li>说出为什么只在末尾相同通常不能共享前文缓存。</li>
+</ul>
 <h2>理论与阅读 · 20 分钟</h2>
+<h3>先用比喻理解</h3>
+<p>两个学生解题，前六步一模一样，就可以沿用那六步的笔记。最后一句都写「所以得 5」，若之前推理不同，不能直接借用结果。<strong>Prefix（前缀）</strong>是从开头连续匹配的部分，<strong>Prefix Cache</strong> 保存这种已算过的资料。<strong>Hash（哈希）</strong>像把每个完整块、前一块的身份、模型等上下文拼成一个便于查找的索引。匹配五个 Token 且每块两个时，只有前四个能组成两个完整可复用块。</p>
+<h3>原理与阅读路线</h3>
+<ul>
+<li><strong>第一遍先看。</strong> 先分别数匹配 Token 及完整块，避免把二者混起来。</li>
+<li><strong>有余力再读。</strong> 再读 vLLM 的块哈希和缓存淘汰，考虑为什么要区分不同请求的上下文。</li>
+</ul>
 <p>相同 token 前缀在相同模型上下文中生成相同历史 K/V，因此可省预填充。vLLM 给完整 KV block 建立哈希，带入前序块哈希、此块 token 和必要额外身份。相同后缀处于不同前缀时通常不能互用。命中能够缩短 prefill，但后续新 token 仍要计算。在需要隔离的环境按租户定义缓存域与观测范围。</p>
 <pre><code class="language-text">tokens + preceding block hash + context key → block lookup → reuse prefix → compute remainder
 </code></pre>

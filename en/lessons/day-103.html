@@ -1,6 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 103 · Unit Cost, Throughput, and SLO Goodput · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-102.html">Previous lesson</a><a href="day-104.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-103.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 103/112 — Unit Cost, Throughput, and SLO Goodput</h1>
 <p>Week 15 · Day 103/112 in the plan · 60 minutes. Record your own completion in the local progress tracker.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Explain the difference between producing more and delivering more that meets the target.</li>
+<li>Use a cost and a qualifying output count to calculate the cost per million qualifying output tokens.</li>
+</ul>
 <h2>Theory and Reading (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>A factory makes 100 items in an hour. Of those, 70 are on time and meet the quality requirement. <strong>Throughput</strong> counts all output, while <strong>goodput</strong> counts output that meets the agreed conditions. An <strong>SLO</strong> is a service objective, such as having 95% of requests produce a first token within a chosen time. Divide cost by qualifying output to account for waste from congestion or retries.</p>
+<h3>How it works and what to read</h3>
+<p>Use 70 as the denominator first. Then switch to qualifying output tokens and identify two latency metrics in the reading that could decide whether an output qualifies. TTFT measures the wait for the first output token. TPOT measures the average time per token after the first one.</p>
 <p>Cost per million output tokens that meet the SLO equals total cost in the window divided by qualifying output tokens, then multiplied by one million. GPU utilization, overall throughput, and goodput measure different things. Record GPU-hours, idle capacity, retries, and the TTFT/TPOT SLO for matched workloads.</p>
 <p>Required reading <a href="https://docs.vllm.ai/en/latest/usage/metrics/"><strong>Request latency, generated tokens, and request queue metrics in Production Metrics</strong></a>. Map the mechanism to the data flow below and record one limit of the model or technique.</p>
 <pre><code class="language-text">Offered workload → served requests → SLO filter → goodput → cost per million

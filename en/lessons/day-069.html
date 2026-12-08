@@ -1,6 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 069 · Inference Latency Incidents: Queuing, Compute, and Interruptions · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-068.html">Previous lesson</a><a href="day-070.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-069.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 069/112 — Inference Latency Incidents: Queuing, Compute, and Interruptions</h1>
 <p>2027-02-14 Australia/Brisbane · Week 10 · 60 minutes. The day number shows the course schedule. Record your actual progress in your local ledger.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Explain how queue delays and slower model compute look different on a timeline.</li>
+<li>Use the three monitoring windows to give evidence of queue pressure and propose one check.</li>
+</ul>
 <h2>Theory (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>Imagine complaining that a meal came late. If the kitchen still cooks each dish in ten minutes but the order waited twenty minutes longer before cooking, the first clue is the queue. <strong>Queue time</strong> is time waiting for an available worker. <strong>Prefill</strong> is the model's work on the incoming text before it generates an answer. A <strong>token gap</strong> measures time between pieces of the reply. If queue time goes from 22 to 180 ms while processing stays around 100 ms, investigate capacity and request mix first. Those numbers narrow down where to look.</p>
+<h3>How it works and what to read</h3>
+<p><strong>First pass.</strong> Diagnose the timeline first, then read who coordinates the incident, who mitigates it, and who communicates. Verify real metrics on a serving environment later.</p>
 <p>Correlate queueing, prefill, token gaps, and backlog across three time windows. If prefill and token gaps remain near baseline while the queue grows, check overall arrival rate, the share of long inputs, available replicas, quotas, and admission first. The correlation suggests where to investigate. Compare again with a narrower workload.</p>
 <pre><code class="language-text">Client alert → Stage-level metrics → Queue or compute attribution → Targeted mitigation → Regression check
 </code></pre>

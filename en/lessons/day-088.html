@@ -1,6 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 088 · Tiled Matrix Multiplication and Accumulation Precision · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-087.html">Previous lesson</a><a href="day-089.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-088.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 088/112 — Tiled Matrix Multiplication and Accumulation Precision</h1>
 <p>Week 13 · Day 88/112 in the plan · 60 minutes. Record your own completion in the local progress tracker.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Explain one matrix multiplication output cell as a sum of products.</li>
+<li>Add the products in two batches and check the result against the program.</li>
+</ul>
 <h2>Theory and Reading (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>You can total a shopping list by multiplying quantities by prices in two batches and adding the subtotals. A matrix output cell works the same way. For example, 1×1 + 2×0 + 3×1 = 4. <strong>Matmul</strong> means matrix multiplication, <strong>K</strong> is how many products go into one sum, a <strong>tile</strong> is a group of cells, and an <strong>accumulator</strong> holds a running subtotal. Higher accumulation precision is like keeping fractions of a cent until the final rounding step.</p>
+<h3>How it works and what to read</h3>
+<p>Calculate the top-left 4 by hand first. Then find the loop that divides K into blocks and adds their subtotals in the tutorial.</p>
 <p>Each output tile of C can accumulate partial dot products over successive blocks of the K dimension. Tile shape affects data reuse, register pressure, and the number of programs that can run concurrently. The best shape depends on the matrix sizes and device. Accumulating low-precision products in higher precision limits rounding error.</p>
 <p>Required reading <a href="https://triton-lang.org/main/getting-started/tutorials/index.html"><strong>Matrix Multiplication: Block-Level Matrix Multiplication</strong></a>. Map the mechanism to the data flow below and record one limit of the model or technique.</p>
 <pre><code class="language-text">A[M,K] + B[K,N] → K tiles → accumulator → C[M,N]

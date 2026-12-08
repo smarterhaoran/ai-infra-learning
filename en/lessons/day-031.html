@@ -1,7 +1,18 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 031 · Open-Loop Load, Concurrency, and the Queueing Knee · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-030.html">Previous lesson</a><a href="day-032.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-031.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 031/112 — Open-Loop Load, Concurrency, and the Queueing Knee</h1>
 <p>Week 5 · 2027-01-07 Australia/Brisbane · 60 minutes</p>
 <p><code>Day 031/112</code> is the scheduled lesson. Track verified completion in your local <code>progress.csv</code>.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Use a queue to distinguish how many requests are active at once from how many arrive per second.</li>
+<li>Compare the arrival rates in the lab and identify where the queue starts to build.</li>
+</ul>
 <h2>Theory and reading (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>Imagine one checkout taking 50 ms per order. Customers can arrive on a schedule, or they can wait for the previous shopper in their group to finish. A slow cashier creates different patterns under those two rules.</p>
+<p>At one arrival every 80 ms, the cashier has idle time. At one every 35 ms, the second customer arrives before the first order is done. As this repeats, later customers usually wait longer.</p>
+<p>An <strong>open-loop</strong> driver sends requests on an arrival schedule. A <strong>closed-loop</strong> driver replenishes requests as earlier ones finish. <strong>Concurrency</strong> counts active requests at a point in time. <strong>Arrival rate</strong> counts new requests per second. Time in the system includes queueing and service.</p>
+<h3>How it works and what to read</h3>
+<p>Use the diagram to work out whether arrivals outrun service. Find <code>request rate</code> in the reference first. Come back to Little’s law for the stable region after observing the queue in the lab.</p>
 <p>An open-loop load driver injects traffic according to an arrival process. Under overload, requests queue or are rejected. A closed-loop driver maintains a fixed number of active requests, so slower service automatically reduces the sending rate. In a stable system, Little's law relates the average number of requests in the system to the arrival rate and mean time spent in the system.</p>
 <pre><code class="language-text">arrival clock → Queue → Worker → completion
 </code></pre>

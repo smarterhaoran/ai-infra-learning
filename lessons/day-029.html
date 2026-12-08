@@ -1,7 +1,18 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 029 · 流式基准与 TTFT、ITL、TPOT · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-028.html">上一课</a><a href="day-030.html">下一课</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="../en/lessons/day-029.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>Day 029/112 — 流式基准与 TTFT、ITL、TPOT</h1>
 <p>第 5 周 · 2027-01-05 Australia/Brisbane · 60 分钟</p>
 <p><code>Day 029/112</code> 是计划位置。学习状态以本地 <code>progress.csv</code> 的验收记录为准。</p>
+<h2>学习目标</h2>
+<ul>
+<li>用自己的话区分等到第一个字和等待后续文字的时间。</li>
+<li>改动实验中的一个到达时间，指出哪两个间隔变了，核对全程和平均间隔是否变化。</li>
+</ul>
 <h2>理论与阅读（20 分钟）</h2>
+<h3>先用比喻理解</h3>
+<p>想象在影院买饮料。你点单后等到第一杯上桌，接下来每隔一会儿上一杯。第一杯特别慢和每一杯上得都慢，会让人有不同的感受。</p>
+<p>在实验里，请求在 100 ms 发出，四次输出出现在 180、200、223 和 250 ms。第一段等待是 80 ms，后面三段分别是 20、23 和 27 ms。只移动中间一个输出时间，前后两个间隔会重新分配，首尾仍可以不动。</p>
+<p><strong>Token</strong> 是模型读写的一小段文字。<strong>流式输出</strong>就是边生成边送给你。<strong>TTFT</strong> 是等首个 token 的时间，<strong>ITL</strong> 是后续相邻两次的间隔，<strong>TPOT</strong> 是一条请求首个 token 之后平均每个 token 花的时间。网络有时一次送来多个 token，像端来一整托盘，客户端未必能看到每杯真正完成的时刻。</p>
+<h3>原理与阅读路线</h3>
+<p>第一遍沿下图找到发出、首次收到、最后收到这三个时刻。打开文档先找 TTFT 和 ITL 的定义，分位数与聚合方法留到跑完脚本后再看。</p>
 <p>TTFT 覆盖排队、prefill、首 token 采样和传输。ITL 是相邻流式输出的间隔，TPOT 是单请求扣除首 token 后的平均时间。服务可能合并多 token 为一个 HTTP chunk，报告需说明采样边界。</p>
 <pre><code class="language-text">Client send → Queue → Prefill → first output → Decode → last output
 </code></pre>

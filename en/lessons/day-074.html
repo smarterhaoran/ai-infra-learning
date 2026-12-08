@@ -1,6 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 074 · NCCL Ring AllReduce and the Bandwidth Lower Bound · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-073.html">Previous lesson</a><a href="day-075.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-074.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 074/112 — NCCL Ring AllReduce and the Bandwidth Lower Bound</h1>
 <p>2027-02-19 Australia/Brisbane · Week 11 · 60 minutes. The day number shows the course schedule. Record your actual progress in your local ledger.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Explain how a ring relay delivers all the totals to each participant.</li>
+<li>Estimate the bytes each participant sends and ideal transfer time for the four-rank, 64 MiB case.</li>
+</ul>
 <h2>Theory (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>Four people sit in a circle with sections of a shared spreadsheet. Each passes sections to their neighbor to finish the totals, then forwards the completed sections until everyone has the whole sheet. <strong>NCCL</strong> is a library for GPU communication. A <strong>rank</strong> identifies each participant in a communication group. <strong>ReduceScatter</strong> leaves different ranks holding different completed portions, and <strong>AllGather</strong> distributes those portions to everyone. This is one way to implement <strong>AllReduce</strong>, where each rank gets the complete total. With 64 MiB per rank and four ranks, each sends 3 × 16 MiB in each of two phases, or 96 MiB total, before counting other costs.</p>
+<h3>How it works and what to read</h3>
+<p><strong>First pass.</strong> First compare what each rank has after each operation. Read real-test bandwidth metrics once you can calculate the ideal value.</p>
 <p>An ideal ring AllReduce across N ranks consists of ReduceScatter and AllGather. Each phase takes N−1 steps, each moving about 1/N of the data. For a size B message, each rank sends about 2(N−1)/N × B. Bandwidth dominates for large messages. For small messages, per-step startup latency and topology matter more. NCCL may select another algorithm.</p>
 <pre><code class="language-text">rank0 → rank1 → rank2 → rank3 → rank0. ReduceScatter followed by AllGather
 </code></pre>

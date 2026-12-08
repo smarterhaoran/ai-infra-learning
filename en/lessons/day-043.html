@@ -1,7 +1,18 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 043 · GPU Device Plugins and Node Resource Advertising · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-042.html">Previous lesson</a><a href="day-044.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-043.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 043/112 — GPU Device Plugins and Node Resource Advertising</h1>
 <p>Week 7 · 2027-01-19 Australia/Brisbane · 60 minutes</p>
 <p><code>Day 043/112</code> is the scheduled position in the course. For your actual progress, use the validation record in your local <code>progress.csv</code>.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Draw the path from a GPU being detected by its host to Kubernetes making it available for scheduling.</li>
+<li>Use the lab's capacity, allocatable, and already-requested counts to find the free GPUs.</li>
+</ul>
 <h2>Theory and reading (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>A lab keeps an equipment register. A technician checks which instruments exist and which work, then tells reception how many can be booked. Reception subtracts existing bookings before offering a slot.</p>
+<p>A node may have four devices. If one fails its health check, three are allocatable. If two are already assigned, one remains free. An inventory count of four does not make all four bookable.</p>
+<p>The <strong>driver</strong> lets the host detect and control the GPU. The <strong>device plugin</strong> reports device information and health to <strong>kubelet</strong>, the process that manages workloads on a node. <strong>Allocatable</strong> is the schedulable total. To find free slots, subtract active requests.</p>
+<h3>How it works and what to read</h3>
+<p>Follow the path from hardware inventory to node status. Start with device plugin registration and the reported health changes, then trace the allocation call once the free-slot calculation is clear.</p>
 <p>The vendor driver makes the device available to the host. The device plugin registers with kubelet and reports devices and health through ListAndWatch. In node status, capacity is the total and allocatable is the total available for scheduling. Subtract requests from already-bound Pods to determine remaining capacity.</p>
 <pre><code class="language-text">Hardware + driver → Device Plugin → kubelet → node status → Scheduler
 </code></pre>

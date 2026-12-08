@@ -1,7 +1,18 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 048 · Namespace GPU 配额、优先级与抢占 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-047.html">上一课</a><a href="day-049.html">下一课</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="../en/lessons/day-048.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>Day 048/112 — Namespace GPU 配额、优先级与抢占</h1>
 <p>第 7 周 · 2027-01-24 Australia/Brisbane · 60 分钟</p>
 <p><code>Day 048/112</code> 是计划位置。学习状态以本地 <code>progress.csv</code> 的验收记录为准。</p>
+<h2>学习目标</h2>
+<ul>
+<li>区分团队申请超过配额，和通过申请后暂时排不到设备。</li>
+<li>改动脚本的配额再判断每项请求是被拒绝、在等待，还是有可用容量。</li>
+</ul>
 <h2>理论与阅读（20 分钟）</h2>
+<h3>先用比喻理解</h3>
+<p>共享实验室给每个小组规定最多能预约几台设备。前台先检查小组额度，合格的预约再进入排队。紧急作业可能排在前面，仍要遵守这个小组的上限。</p>
+<p>额度 2 已用满时，即使节点有 4 块空 GPU，再申请 1 块也会被先行拒绝。另一个小组还有额度时，若节点没有空 GPU，它的任务可以受理并进入等待。</p>
+<p><strong>Namespace</strong> 是集群里按团队或环境分隔资源的范围。<strong>ResourceQuota</strong> 在受理时检查它的上限。<strong>PriorityClass</strong> 影响调度顺序，有时允许抢占低优先级任务的资源。优先级无法代替配额或物理容量。</p>
+<h3>原理与阅读路线</h3>
+<p>先在示例里做配额判断，再单独计算节点空位。读 ResourceQuota 的设备计量示例，抢占的限制和不同业务的保留方式留到复盘。</p>
 <p>ResourceQuota 在 admission 阶段按 namespace 限制 GPU requests。PriorityClass 影响排队顺位并可触发抢占，但不会绕过 namespace quota 或制造设备。Online 与 batch 可用不同类别、容量保留和独立队列。</p>
 <pre><code class="language-text">Admission quota → Scheduler priority → Resource fit → possible preemption
 </code></pre>

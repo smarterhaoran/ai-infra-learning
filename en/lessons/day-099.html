@@ -1,6 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 099 · Enterprise Tenant Authorization and Least Privilege · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-098.html">Previous lesson</a><a href="day-100.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-099.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 099/112 — Enterprise Tenant Authorization and Least Privilege</h1>
 <p>Week 15 · Day 99/112 in the plan · 60 minutes. Record your own completion in the local progress tracker.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Distinguish "Who am I?" from "What can I do?"</li>
+<li>Use two requests to show why typing a team name does not grant access to that team's resources.</li>
+</ul>
 <h2>Theory and Reading (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>An office badge reader checks whose badge it is, then which door that badge can open. A visitor cannot open the finance office by writing "Finance" on a piece of paper. <strong>Authentication</strong> establishes identity, <strong>authorization</strong> decides whether an operation is allowed, and <strong>least privilege</strong> grants only the access needed for the job.</p>
+<h3>How it works and what to read</h3>
+<p>Decide whether each of the lab's three operations should be allowed. Then read how access in production is scoped by tenant, role, and resource.</p>
 <p>Use verified identity as the input to authorization, then evaluate a policy that binds tenant, role, action, and target resource. Treat a tenant field supplied by the client as a requested target. A shared cluster also needs controls over Kubernetes service accounts, networking, and resource quotas. A namespace covers only part of application tenant isolation.</p>
 <p>Required reading <a href="https://genai.owasp.org/llm-top-10/"><strong>Prevention and mitigation in LLM06 Excessive Agency</strong></a>. Map the mechanism to the data flow below and record one limit of the model or technique.</p>
 <pre><code class="language-text">Verified identity → tenant and role policy → resource scope → inference

@@ -1,7 +1,18 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 034 · Workload Mix and Benchmarking by Segment · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-033.html">Previous lesson</a><a href="day-035.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-034.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 034/112 — Workload Mix and Benchmarking by Segment</h1>
 <p>Week 5 · 2027-01-10 Australia/Brisbane · 60 minutes</p>
 <p><code>Day 034/112</code> is the scheduled lesson. Track verified completion in your local <code>progress.csv</code>.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Describe a request mix by input length, output length, and shared openings.</li>
+<li>Calculate the chat and retrieval-assisted workloads separately. Explain why request count alone misrepresents their cost.</li>
+</ul>
 <h2>Theory and reading (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>A print shop might receive three one-page forms and one thick report. Saying it handled four orders leaves out the paper, preparation, and printer time each order needs.</p>
+<p>In the lab, three chat requests read 1400 input tokens in total. One retrieval-assisted question must read 4200 tokens before it can answer. Counting only the orders hides the extra work before that answer starts.</p>
+<p><strong>Workload mix</strong> describes the types and proportions of incoming requests. <strong>Prefill</strong> processes the input. <strong>Decode</strong> generates the output step by step. <strong>RAG</strong>, or retrieval-augmented generation, gathers source material and passes it to the model, often making the input longer.</p>
+<h3>How it works and what to read</h3>
+<p>Group the requests first and record their input and output sizes. Find how to supply a custom dataset in the reference. Use your report to review reproducibility settings such as versions and cache state.</p>
 <p>Chat, long retrieval-augmented generation (RAG), and batch workloads have different input-to-output ratios. A single requests-per-second number hides prefill and decode pressure. Define workloads by input length, output length, and shared-prefix distributions. Record tokenizer, model revision, sampling settings, arrivals, and cache warmness.</p>
 <pre><code class="language-text">Workload slices → token distributions → Engine → per-slice report
 </code></pre>

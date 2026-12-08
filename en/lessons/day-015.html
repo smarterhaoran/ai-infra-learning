@@ -1,6 +1,18 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 015 · The CUDA Execution Model: Grids, Blocks, and Warps · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-014.html">Previous lesson</a><a href="day-016.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-015.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 015/112 — The CUDA Execution Model: Grids, Blocks, and Warps</h1>
 <p>Week 3/16 · Lesson 15/112 · 60 minutes</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Calculate the element assigned to a thread from its IDs.</li>
+<li>Use the lab to explain why 1,000 elements can launch 1,024 threads and what the extra threads do.</li>
+</ul>
 <h2>Theory and reading · 20 minutes</h2>
+<h3>Start with an analogy</h3>
+<p>Imagine labeling theater seats. Work is split by row, with one worker per seat. The <strong>grid</strong> is the complete assignment, a <strong>block</strong> is a team, and a <strong>thread</strong> handles one individual assignment. Hardware groups threads into a <strong>warp</strong>, usually 32 executing instructions together. Four teams of 256 give 1,024 slots. For 1,000 seats, the last 24 slots check their indices and skip the work.</p>
+<h3>How it works and what to read</h3>
+<ul>
+<li><strong>First pass.</strong> Calculate a seat number for one thread, then check the Python simulation.</li>
+<li><strong>Go deeper when ready.</strong> Read how hardware assigns blocks to SMs and what happens when lanes in one warp take different branches.</li>
+</ul>
 <p>A host launch defines the grid and the number of threads per block. The GPU dispatches blocks to streaming multiprocessors (SMs). A CUDA warp typically has 32 threads. Divergent control flow in a warp can serialize paths. For one-dimensional vector addition, the index is blockIdx.x × blockDim.x + threadIdx.x. A rounded-up launch needs a tail bounds check.</p>
 <pre><code class="language-text">host launch → grid of blocks → SM → warp → thread element
 </code></pre>

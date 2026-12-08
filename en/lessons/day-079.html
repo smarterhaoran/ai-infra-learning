@@ -1,6 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 079 · Queue-Aware and Prefix-Aware Scoring · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-078.html">Previous lesson</a><a href="day-080.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-079.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 079/112 — Queue-Aware and Prefix-Aware Scoring</h1>
 <p>2027-02-24 (Australia/Brisbane) · Week 12 · 60 minutes. The day number shows where you are in the plan. Record your own completion in the local progress tracker.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Explain why a short queue and a warm cache are each useful.</li>
+<li>Combine waiting time and work on uncached blocks to predict which endpoint starts answering sooner.</li>
+</ul>
 <h2>Theory (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>At two coffee counters, A has most of your order ready but a long line. B has a short line but must make most of the order from scratch. The <strong>queue</strong> is the waiting line. A <strong>prefix cache</strong> keeps work from a matching beginning of the input. <strong>Prefill</strong> is the work of processing the input before the first generated text. If A needs 40 ms of waiting and one block of work and B needs 10 ms and eight blocks, then at 2 ms per block A takes 42 ms and B 26 ms. At 7 ms per block A takes 47 ms and B 66 ms. The lab's estimate simplifies what really happens on a server.</p>
+<h3>How it works and what to read</h3>
+<p><strong>First pass.</strong> Work the waiting and processing calculation first. Then see how filters exclude candidates and scorers rank the rest.</p>
 <p>A cache hit can reduce prefill work. If the endpoint already has a long queue, total time to first token (TTFT) can still be worse. One interpretable score approximates TTFT as queue wait plus the number of uncached blocks times estimated prefill time per block. Calibrate each term in production and account for concurrent requests selecting the same recently idle replica.</p>
 <pre><code class="language-text">Eligible endpoints → queue and cache features → score → selection → decision record
 </code></pre>

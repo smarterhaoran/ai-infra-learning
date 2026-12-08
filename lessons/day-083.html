@@ -1,6 +1,15 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 083 · 评测路由策略：固定工作负载与对照 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-082.html">上一课</a><a href="day-084.html">下一课</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="../en/lessons/day-083.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>Day 083/112 — 评测路由策略：固定工作负载与对照</h1>
 <p>2027-02-28（Australia/Brisbane） · Week 12 · 60 分钟。Day 编号表示计划进度，个人验收以本地进度表为准。</p>
+<h2>学习目标</h2>
+<ul>
+<li>列出用同一负载公平比较两种路由方式需要固定的条件。</li>
+<li>对比脚本中的平均和最慢结果，说出哪一种结论值得上真实环境验证。</li>
+</ul>
 <h2>理论（20 分钟）</h2>
+<h3>先用比喻理解</h3>
+<p>想象比较两个超市排队规则。两轮都让相同顾客推着相同的购物车，在同一时刻到达。否则若一轮全是小购物篮，快也未必是排队规则的功劳。<strong>Workload（工作负载）</strong> 是来了哪些请求以及怎样到达。<strong>Benchmark（基准实验）</strong> 是在明确条件下可重复的比较。<strong>TTFT（首 token 时延）</strong> 衡量用户等多久看到第一小段文字。<strong>Goodput（达标吞吐）</strong> 数单位时间有多少结果达到目标。先跑完练习里两种固定组合，再决定哪种策略值得实测。</p>
+<h3>原理与阅读路线</h3>
+<p><strong>第一遍。</strong> 先核对脚本两轮的请求列表，比较均值和最慢值。然后去文档定位怎样复现请求到达和分布。</p>
 <p>比较路由策略时固定流量到达过程、输入/输出长度、缓存预热条件和模型版本。报告 TTFT 与 ITL 的分布、SLO goodput 和 queue saturation。仅用平均耗时会掩盖长尾。当前实验以两组静态 prompt 观察策略选择，作为真实 replay 的假设生成。</p>
 <pre><code class="language-text">相同 workload → Queue-only / Cache-only / Weighted → 对照指标
 </code></pre>

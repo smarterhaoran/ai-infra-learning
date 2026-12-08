@@ -1,6 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 075 · Collective Ordering, Ranks, and Timeout Troubleshooting · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-074.html">Previous lesson</a><a href="day-076.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-075.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 075/112 — Collective Ordering, Ranks, and Timeout Troubleshooting</h1>
 <p>2027-02-20 (Australia/Brisbane) · Week 11 · 60 minutes. The day number shows where you are in the plan. Record your own completion in the local progress tracker.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Explain why one participant following a different step can leave the others waiting.</li>
+<li>Find the first communication mismatch in the script and name two records you would check first.</li>
+</ul>
 <h2>Theory (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>Think of a relay where three runners agree to hand off the same type of baton at every checkpoint. If one runner tries to take a different baton at the second checkpoint, the other runners can wait even though they did their own steps correctly. A <strong>rank</strong> is each worker's number. A <strong>process group</strong> lists the participants, and a <strong>collective</strong> is an operation those ranks join together. In the exercise, rank 2 joins a different operation at step 2. A <strong>timeout</strong> elsewhere tells you someone waited too long. The first differing step is more informative.</p>
+<h3>How it works and what to read</h3>
+<p><strong>First pass.</strong> Start with finding the first error in logs and compare it with step 2 in the script. Look at network and MPI setup after checking order and group membership.</p>
 <p>Every participating rank in a process group must issue compatible collectives in the same order. If one rank raises an exception first, uses an incompatible tensor shape, or calls into a different group, other ranks may stay blocked in communication. Capture the earliest exception and each rank's operation sequence before investigating links and timeouts.</p>
 <pre><code class="language-text">rank 0: C1 → C2; rank 1: C1 → C2; rank 2: C1 → different operation → investigate
 </code></pre>

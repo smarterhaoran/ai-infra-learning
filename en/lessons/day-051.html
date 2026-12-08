@@ -1,7 +1,18 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 051 · ServingRuntime Selection and Protocol Compatibility · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-050.html">Previous lesson</a><a href="day-052.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-051.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 051/112 — ServingRuntime Selection and Protocol Compatibility</h1>
 <p>Week 8 · 2027-01-27 Australia/Brisbane · 60 minutes</p>
 <p><code>Day 051/112</code> is the scheduled position in the course. For your actual progress, use the validation record in your local <code>progress.csv</code>.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Identify the model file format, the program that serves it, and the protocol used by the client.</li>
+<li>Classify each of the three lab combinations and identify the failing compatibility check.</li>
+</ul>
 <h2>Theory and reading (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>A player must be able to open the audio file and understand the remote control's commands. The right file format still does not make an incompatible remote work.</p>
+<p>The lab runtime template supports <code>sklearn</code> and V2. Changing the model to <code>onnx</code> fails the file check. Keeping <code>sklearn</code> and changing the client to V1 fails the communication check.</p>
+<p>A <strong>model format</strong> specifies how the file is organized. A <strong>ServingRuntime</strong> is a reusable template for the process that runs it. A <strong>protocol</strong> specifies how a client sends requests and reads results. <strong>Automatic selection</strong> matches eligible templates in the cluster. You can also request one explicitly.</p>
+<h3>How it works and what to read</h3>
+<p>Point to the differing column in each lab row. Read explicit and automatic runtime selection first. Study scope and priority when more than one template can match.</p>
 <p>A ServingRuntime is a reusable Pod template. An InferenceService deploys a specific model. An explicit runtime reference must support the model format. Automatic selection relies on <code>supportedModelFormats</code>, <code>autoSelect</code>, <code>priority</code>, and protocol compatibility. ServingRuntime scope affects lookup.</p>
 <pre><code class="language-text">InferenceService format + runtime reference → Runtime lookup → predictor Pod → client protocol
 </code></pre>

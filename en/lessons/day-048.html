@@ -1,7 +1,18 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 048 · Namespace GPU Quotas, Priority, and Preemption · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-047.html">Previous lesson</a><a href="day-049.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-048.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 048/112 — Namespace GPU Quotas, Priority, and Preemption</h1>
 <p>Week 7 · 2027-01-24 Australia/Brisbane · 60 minutes</p>
 <p><code>Day 048/112</code> is the scheduled position in the course. For your actual progress, use the validation record in your local <code>progress.csv</code>.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Distinguish exceeding a team's quota from waiting for a device after a request is admitted.</li>
+<li>Change the lab quota and classify the requests as rejected, pending, or feasible.</li>
+</ul>
 <h2>Theory and reading (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>A shared lab limits the number of instruments each team may book. Reception checks the team's allowance before placing the booking in the queue. Urgent work can move up the queue while still using the team's allowance.</p>
+<p>If a team has already used its quota of two, four free GPUs on a node do not stop its third request from being rejected. A different team with quota room can be admitted and still have to wait if no GPU is free.</p>
+<p>A <strong>namespace</strong> scopes resources within a cluster. <strong>ResourceQuota</strong> enforces an allowance at admission. A <strong>PriorityClass</strong> affects scheduling order and may allow <strong>preemption</strong>, which frees capacity by displacing lower-priority workloads. Priority does not add quota or devices.</p>
+<h3>How it works and what to read</h3>
+<p>Check quota in the example before calculating node vacancies. Read the device quota example, then return to preemption limits and reservation choices during the recap.</p>
 <p>ResourceQuota limits GPU requests per namespace at admission. PriorityClass affects queue order and can trigger preemption. The namespace quota and total device capacity still apply. Online and batch workloads can use separate priorities, reservations, and queues.</p>
 <pre><code class="language-text">Admission quota → Scheduler priority → Resource fit → possible preemption
 </code></pre>

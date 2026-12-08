@@ -1,6 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 066 · OpenTelemetry and Cross-Component Tracing · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-065.html">Previous lesson</a><a href="day-067.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-066.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 066/112 — OpenTelemetry and Cross-Component Tracing</h1>
 <p>2027-02-11 Australia/Brisbane · Week 10 · 60 minutes. The day number shows the course schedule. Record your actual progress in your local ledger.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Recognize which stage records belong to the same request.</li>
+<li>Use the lab timeline to break total time into queueing, tokenizing, first content, and the rest of the stream.</li>
+</ul>
 <h2>Theory (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>Picture a parcel with one tracking number scanned at the warehouse, depot, and delivery truck. A <strong>trace</strong> is the whole trip of a request. A <strong>span</strong> covers one operation on that trip, such as waiting in an engine queue. The <strong>traceparent</strong> header lets another service continue the same trip in the trace. In the lab, the 255 ms trip breaks into 40 ms of waiting, 15 ms turning text into model units, 80 ms until the first output after that, and 120 ms for the rest.</p>
+<h3>How it works and what to read</h3>
+<p><strong>First pass.</strong> Follow how two services propagate the trace identity, then draw the four-stage timeline. Revisit clock choice and sampling after that.</p>
 <p>A trace represents end-to-end causality as spans. Use a monotonic clock for elapsed time within one process and check clock skew before comparing across processes. Propagate trace and parent identifiers through <code>traceparent</code> to correlate authentication, queuing, inference, and completion. Record generation phases or sample events to avoid overwhelming the exporter with a span for every token.</p>
 <pre><code class="language-text">Client root span → Gateway span → Engine queue/prefill span → Stream spans
 </code></pre>

@@ -1,8 +1,17 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 085 · Triton Program、Tile 与 Mask · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-084.html">上一课</a><a href="day-086.html">下一课</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="../en/lessons/day-085.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>Day 085/112 — Triton Program、Tile 与 Mask</h1>
 <p>Week 13 · 计划进度 85/112 · 60 分钟。实际验收看本地进度记录。</p>
+<h2>学习目标</h2>
+<ul>
+<li>说清 GPU 为什么把一长串数据分组处理。</li>
+<li>给 19 个元素画出每组 8 个的分法，推算最后一组有几个位置应跳过。</li>
+</ul>
 <h2>理论与阅读（20 分钟）</h2>
+<h3>先用比喻理解</h3>
+<p>想象把 19 本书装进每盒 8 格的箱子。一共用 3 盒，最后一盒只有 3 格放了书，剩余 5 格就跳过。GPU 执行的小程序叫 <strong>kernel</strong>，每组数据叫 <strong>tile</strong>。<strong>Program ID</strong> 是箱号，<strong>lane</strong> 是盒内的位置，<strong>mask</strong> 是一张真假清单，告诉每个位置能不能读写。</p>
+<h3>原理与阅读路线</h3>
+<p>第一遍只顺着图找出箱号、开始位置和空格。源码阅读聚焦官方向量加法示例里计算位置和屏蔽空格的两处代码。</p>
 <p>GPU kernel 以 tile 为工作单元。Program ID 决定当前 tile 的起始 offset，向量 lane 决定 tile 内的位置。输入长度无法整除 tile 时，最后一个 program 仍按相同形状执行，越界位置靠 mask 屏蔽。MLX 与 Triton 使用不同运行时，今天先实现平台无关的索引参考。</p>
-<p>必读 <a href="https://triton-lang.org/main/getting-started/tutorials/index.html">Vector Addition，读 program ID、offset 和 mask 取值</a>。阅读时把正文中的关键机制映射到下面的数据流，写出一个适用边界。</p>
+<p>对照阅读 <a href="https://triton-lang.org/main/getting-started/tutorials/index.html">Vector Addition，读 program ID、offset 和 mask 取值</a>。阅读时把正文中的关键机制映射到下面的数据流，写出一个适用边界。</p>
 <pre><code class="language-text">长度 N → ceil(N/B) 个 program → offsets → mask → load/store
 </code></pre>
 <h2>动手实验（30 分钟）</h2>
@@ -12,7 +21,7 @@
 </code></pre>
 <p><strong>预期结果</strong> — tiles=3 masked=5。</p>
 <p><strong>源码阅读</strong> — 在脚本中跟踪 <code>masked_tiles()</code>，沿图标出输入、关键状态和输出。</p>
-<p><strong>动手改动</strong> — 把 19 改成 16，预测第二次输出；再试 1 检查只有最后一个 lane 有效的情况。</p>
+<p><strong>动手改动</strong> — 把 19 改成 16，预测第二次输出；再试 1 检查只有第一个 lane 有效的情况。</p>
 <p><strong>故障排查</strong> — GPU 尾块错位时先用 N=1、B+1 做正确性测试，再检查 load 和 store 是否使用了同一 mask。</p>
 <p>可选上机：使用 <a href="https://github.com/gpu-mode/Triton-Puzzles">GPU MODE Triton Puzzles</a> 的 notebook，按 README 启动 Triton interpreter，完成最前面的 mask/offset 练习。支持 Triton 的设备再跑官方 Vector Addition，比较 GPU 输出与 CPU 参考。</p>
 <h2>知识考核与验收（10 分钟）</h2>

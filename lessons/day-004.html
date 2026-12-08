@@ -1,6 +1,19 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 004 · Embedding 与 RoPE · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-003.html">上一课</a><a href="day-005.html">下一课</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="../en/lessons/day-004.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>Day 004/112 — Embedding 与 RoPE</h1>
 <p>第 1/16 周 · 课程进度 4/112 · 60 分钟</p>
+<h2>学习目标</h2>
+<ul>
+<li>区分 Token 编号与所在位置。</li>
+<li>用钟表指针解释相对位置。</li>
+<li>运行实验并验证同时移动两个位置后的分数。</li>
+</ul>
 <h2>理论与阅读 · 20 分钟</h2>
+<h3>先用比喻理解</h3>
+<p>目录编号告诉你是哪本书，摘要描述它的特征。<strong>Embedding（嵌入）</strong>把 Token 编号查表成一组特征数字，叫<strong>向量（Vector）</strong>。同一个词出现在两处，查表结果相同。两个钟表指针从 1 点和 3 点一起转到 3 点和 5 点，夹角没变。<strong>RoPE（旋转位置编码）</strong>按所在位置旋转 Q 和 K 的分量，让注意力分数的旋转部分取决于相对距离。</p>
+<h3>原理与阅读路线</h3>
+<ul>
+<li><strong>第一遍先看。</strong> 先在图里指出查表和旋转，解释哪步知道所在位置。</li>
+<li><strong>有余力再读。</strong> 读讲义中的二维旋转，再回来看保存过的 Key 为何要沿用同一位置规则。</li>
+</ul>
 <p>Embedding 将 token ID 查表成向量。RoPE 则给 Q、K 的成对分量做位置相关的旋转。每对使用自己的频率，点积 qᵀR(m)ᵀR(n)k = qᵀR(n−m)k，因此分数的旋转项依赖相对位置。已旋转的 K 可以进入 KV Cache；续写时新 Q/K 需要接续绝对位置。若换了 RoPE 参数、模型版本或位置语义，旧 cache 即使形状兼容也无法安全复用。</p>
 <pre><code class="language-text">IDs → embedding → Q/K → rotate(position IDs) → QKᵀ
                            rotated K → KV Cache

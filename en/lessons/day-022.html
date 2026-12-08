@@ -1,6 +1,18 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 022 · vLLM Architecture and the Request Lifecycle · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-021.html">Previous lesson</a><a href="day-023.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-022.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 022/112 — vLLM Architecture and the Request Lifecycle</h1>
 <p>Week 4/16 · Lesson 22/112 · 60 minutes</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Trace a request through the API, scheduling, and model execution.</li>
+<li>Use the local model to distinguish a responsive API from a request that receives its first token promptly.</li>
+</ul>
 <h2>Theory and reading · 20 minutes</h2>
+<h3>Start with an analogy</h3>
+<p>Think of vLLM as a clinic. Reception takes requests and updates visitors, a coordinator assigns rooms, and clinicians do the work. The <strong>API server</strong> is reception, the <strong>engine core</strong> manages scheduling and cache resources, and a <strong>worker</strong> runs the model. Reception can answer whether the clinic is open even when no clinician is ready. <strong>Time to first token (TTFT)</strong> measures how long a caller waits from sending the request to seeing the first piece of the answer.</p>
+<h3>How it works and what to read</h3>
+<ul>
+<li><strong>First pass.</strong> Read the architecture diagram and name the roles of reception, coordination, and execution.</li>
+<li><strong>Go deeper when ready.</strong> Then read the API and worker process boundaries and identify where the local experiment can spend time waiting.</li>
+</ul>
 <p>vLLM V1 separates the HTTP/OpenAI API frontend, Engine Core, and model workers. The frontend converts requests and streams responses. Engine Core tracks processed tokens for each request, schedules the token budget, and manages KV blocks. Workers execute the scheduled model work. A healthy HTTP probe only confirms that the frontend responds. TTFT can reveal trouble earlier when requests queue up or a worker stalls.</p>
 <pre><code class="language-text">HTTP frontend → engine core → scheduler + KV manager → model worker
       ↑                                                   │

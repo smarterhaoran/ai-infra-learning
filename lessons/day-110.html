@@ -1,8 +1,17 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 110 · Capstone：依赖故障、Readiness 与降级 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-109.html">上一课</a><a href="day-111.html">下一课</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="../en/lessons/day-110.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>Day 110/112 — Capstone：依赖故障、Readiness 与降级</h1>
 <p>Week 16 · 计划进度 110/112 · 60 分钟。实际验收看本地进度记录。</p>
+<h2>学习目标</h2>
+<ul>
+<li>解释入口还活着时，为什么用户仍可能拿到 503。</li>
+<li>根据实验分别判断网关进程状态和完成推理的能力。</li>
+</ul>
 <h2>理论与阅读（20 分钟）</h2>
+<h3>先用比喻理解</h3>
+<p>餐厅开着门、前台也有人，厨房停电却做不了菜。<strong>Liveness</strong> 问进程是否活着、是否需要重启，<strong>readiness</strong> 问它现在是否该接流量，<strong>503</strong> 表示暂时无法完成请求。重启前台不会恢复厨房供电，还可能导致入口一起下线。</p>
+<h3>原理与阅读路线</h3>
+<p>先验证实验里的两个状态码各在回答什么。读部署说明时再画出依赖出事后请求该去哪儿、何时恢复。</p>
 <p>故障演练模拟上游推理不可用，入口仍可接流量并给出 503。Liveness 决定何时重启，readiness 决定是否可接流量。上游故障直接绑定 liveness 容易让健康的入口同时反复重启。</p>
-<p>必读 <a href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/">Progressing Deployment 与 Failed Deployment；结合探针定义</a>。阅读时把正文中的关键机制映射到下面的数据流，写出一个适用边界。</p>
+<p>对照阅读 <a href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/">Progressing Deployment 与 Failed Deployment；结合探针定义</a>。阅读时把正文中的关键机制映射到下面的数据流，写出一个适用边界。</p>
 <pre><code class="language-text">upstream failure → bounded error → signal → route away or degrade
 </code></pre>
 <h2>动手实验（30 分钟）</h2>

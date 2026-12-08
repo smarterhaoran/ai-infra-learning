@@ -1,6 +1,19 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 028 · 第四周综合考核：推理引擎选型 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-027.html">上一课</a><a href="day-029.html">下一课</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="../en/lessons/day-028.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>Day 028/112 — 第四周综合考核：推理引擎选型</h1>
 <p>第 4/16 周 · 课程进度 28/112 · 60 分钟</p>
+<h2>学习目标</h2>
+<ul>
+<li>把目标用户和请求类型写成一小段负载描述。</li>
+<li>用两组样本理解中位数和最慢请求为何能给出不同结论。</li>
+<li>根据给出的服务目标说明如何选择引擎和配置。</li>
+</ul>
 <h2>理论与阅读 · 20 分钟</h2>
+<h3>先用比喻理解</h3>
+<p>两家快餐店都服务同样数量的顾客。第一家多数上餐快，偶尔等很久；第二家一般慢一点，却很少出现长等待。<strong>Workload（工作负载）</strong>描述订单大小、种类和到达频率，<strong>SLO（服务水平目标）</strong>描述用户可以接受的等待。<strong>p50</strong> 是中位数，<strong>p95</strong> 是大约 95% 的观测值不超过的时间。五个样本中的最慢值可演示取舍，真实 p95 要根据足够数据估计。先定「首片多久到、后续输出多久出一片」，再挑服务。</p>
+<h3>原理与阅读路线</h3>
+<ul>
+<li><strong>第一遍先看。</strong> 先用两组小样本分别选最快的常见情形和最慢情形。</li>
+<li><strong>有余力再读。</strong> 再复读官方 benchmark 的到达率与分位数参数，写下同一负载下才可比较的条件。</li>
+</ul>
 <p>以一个有 TTFT 和 ITL 目标的内网推理 endpoint 为例，定义 workload 后再选择调度和缓存配置。长文档重复前缀与独立短问答之间的收益机制不同；记录请求速率、长度、缓存预热、观测窗口与排队时延。小样本用最大值只帮助验证统计逻辑，生产 p95 需要足够样本。</p>
 <pre><code class="language-text">user workload + SLO → serve API → scheduler/cache/worker → repeatable benchmark → engine decision
 </code></pre>

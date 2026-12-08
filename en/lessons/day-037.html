@@ -1,7 +1,18 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 037 · Symmetric Quantization, Scale, and Error · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-036.html">Previous lesson</a><a href="day-038.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-037.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 037/112 — Symmetric Quantization, Scale, and Error</h1>
 <p>Week 6 · 2027-01-13 Australia/Brisbane · 60 minutes</p>
 <p><code>Day 037/112</code> is the scheduled lesson. Track verified completion in your local <code>progress.csv</code>.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Use a ruler with fixed tick spacing to explain converting a value to an integer code and back to an approximation.</li>
+<li>Change an extreme value and compare the number of zero codes and the mean error.</li>
+</ul>
 <h2>Theory and reading (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>On a ruler with a mark every 10 cm, 16 cm rounds to 20 cm. A mark every 1 cm records it more precisely. If you have a limited number of marks and need a longer ruler, the marks may be farther apart.</p>
+<p>With a step of 0.25, 0.30 maps to code 1 and restores to 0.25, an error of 0.05. A larger extreme value can force a wider step, causing small values to round to zero.</p>
+<p><strong>Symmetric quantization</strong> uses the same step on both sides of zero. The <strong>scale</strong> is the spacing between marks. An <strong>outlier</strong> can force a much longer ruler. <strong>MAE</strong> averages the absolute errors across the values.</p>
+<h3>How it works and what to read</h3>
+<p>Map round and restore in the diagram to recording a mark number and converting it back. Identify INT8 in the reference. The next lesson covers how AWQ protects important weights.</p>
 <p>Symmetric uniform quantization maps a weight w to q ≈ round(w/s) and reconstructs it as q·s. A representative magnitude sets the step size. Outliers can widen the steps, causing small weights to round to zero. For a real model, also evaluate logits and task quality.</p>
 <pre><code class="language-text">Floats → scale estimation → round/clamp → integer codes → restore
 </code></pre>

@@ -1,6 +1,15 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 075 · Collective 顺序、Rank 与超时排查 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-074.html">上一课</a><a href="day-076.html">下一课</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="../en/lessons/day-075.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>Day 075/112 — Collective 顺序、Rank 与超时排查</h1>
 <p>2027-02-20（Australia/Brisbane） · Week 11 · 60 分钟。Day 编号表示计划进度，个人验收以本地进度表为准。</p>
+<h2>学习目标</h2>
+<ul>
+<li>用简单例子解释为什么一个参与者做错步骤可能让其他人等住。</li>
+<li>用脚本找出第一处通信分叉，并说出会先核对哪两项记录。</li>
+</ul>
 <h2>理论（20 分钟）</h2>
+<h3>先用比喻理解</h3>
+<p>想象三个人合作接力，约好每一站交接哪种接力棒。如果第二站有一个人换了棒，其他人即使步骤正确也可能一直等。<strong>Rank（进程编号）</strong> 认出每个执行者。<strong>Process group（进程组）</strong> 是这场接力的参与名单，<strong>collective（集合通信）</strong> 是大家要一起参加的操作。实验里编号 2 在第 2 步参加了不同操作。其他地方的 <strong>timeout（超时）</strong> 只表示有人等太久，第一处不一致更能帮助定位。</p>
+<h3>原理与阅读路线</h3>
+<p><strong>第一遍。</strong> 先读日志怎样识别第一个异常，并与脚本第 2 步对照。网络配置与 MPI 问题留到顺序和组已确认后。</p>
 <p>进程组通信要求参与 rank 以兼容顺序发起 collective。有 rank 先抛异常、张量形状不一致、group 不同，其他 rank 可能在通信等待。先记录首个异常与每个 rank 的 op 序列，再调查链路和超时配置。</p>
 <pre><code class="language-text">rank0 C1→C2。rank1 C1→C2。rank2 C1→不同操作 → 排查
 </code></pre>

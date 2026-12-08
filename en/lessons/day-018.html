@@ -1,6 +1,18 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 018 · SM Occupancy and Register Pressure · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-017.html">Previous lesson</a><a href="day-019.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-018.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 018/112 — SM Occupancy and Register Pressure</h1>
 <p>Week 3/16 · Lesson 18/112 · 60 minutes</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Explain why giving each thread more of a fixed resource can leave room for fewer threads.</li>
+<li>Compare the occupancy limits for the lab's three register configurations.</li>
+</ul>
 <h2>Theory and reading · 20 minutes</h2>
+<h3>Start with an analogy</h3>
+<p>A workshop has a fixed number of drawers. If each person needs two, more people can work there than when everyone needs eight. A <strong>register</strong> stores a thread's temporary numbers nearby. An <strong>SM</strong> is a hardware unit that hosts multiple teams of threads. <strong>Occupancy</strong> compares resident warps with the maximum the SM can host. Giving each worker too few drawers can force them to store some items farther away, a <strong>spill</strong>. Higher occupancy can come with extra work.</p>
+<h3>How it works and what to read</h3>
+<ul>
+<li><strong>First pass.</strong> Start with the simulated limits for 32 and 64 registers per thread.</li>
+<li><strong>Go deeper when ready.</strong> Read about the other limits in the Occupancy section and distinguish resident capacity from actual speed.</li>
+</ul>
 <p>Occupancy is the number of active warps divided by the maximum warps per SM. Thread, register, shared-memory, and per-SM block limits jointly determine residency. Reducing the register count can increase residency but may spill to local memory and increase traffic. Performance also depends on instruction parallelism and workload latency.</p>
 <pre><code class="language-text">kernel registers / shared memory / threads → resident blocks per SM → active warps
 </code></pre>

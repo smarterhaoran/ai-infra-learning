@@ -1,6 +1,18 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 011 · LayerNorm, RMSNorm, and Numerical Stability · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-010.html">Previous lesson</a><a href="day-012.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-011.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 011/112 — LayerNorm, RMSNorm, and Numerical Stability</h1>
 <p>Week 2/16 · Lesson 11/112 · 60 minutes</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Use a small set of numbers to distinguish centering from scaling.</li>
+<li>Run the script and use the output's mean and mean square to tell the normalization methods apart.</li>
+</ul>
 <h2>Theory and reading · 20 minutes</h2>
+<h3>Start with an analogy</h3>
+<p>Start with readings of 2, 4, and 6. Subtract their average of 4 to get −2, 0, and 2. That moves the center to zero. Then scale the whole set. <strong>LayerNorm</strong> centers and scales. <strong>RMSNorm</strong> scales by the root mean square (RMS) and can leave the values centered above zero. <strong>Epsilon (ε)</strong> is a small value included in the denominator calculation to keep near-zero inputs from making division unstable.</p>
+<h3>How it works and what to read</h3>
+<ul>
+<li><strong>First pass.</strong> Predict which output will have a mean near zero, then run the lab.</li>
+<li><strong>Go deeper when ready.</strong> Use the PyTorch formulas to locate RMS and standard deviation and find where eps enters.</li>
+</ul>
 <p>LayerNorm subtracts the mean before dividing by the standard deviation. RMSNorm scales by the root mean square, leaving inputs uncentered. Both commonly apply a learned per-channel scale. Epsilon stabilizes division for near-zero vectors. For low-precision implementations, check the accumulation dtype, epsilon placement, and differences between fused and reference kernels.</p>
 <pre><code class="language-text">x → mean / second moment → normalize → per-channel scale → projection
 </code></pre>

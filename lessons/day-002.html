@@ -1,6 +1,19 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 002 · Tokenizer、BPE 与 Vocabulary · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-001.html">上一课</a><a href="day-003.html">下一课</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="../en/lessons/day-002.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>Day 002/112 — Tokenizer、BPE 与 Vocabulary</h1>
 <p>Week 1 · 计划进度 2/112 · 60 分钟。实际验收看本地进度记录。</p>
+<h2>学习目标</h2>
+<ul>
+<li>在重复文字里手动合并一对相邻片段。</li>
+<li>运行 Python 实验，确认编码后能还原原文。</li>
+<li>解释为什么同一句话加上聊天角色标签后会使用更多 Token。</li>
+</ul>
 <h2>理论与阅读（20 分钟）</h2>
+<h3>先用比喻理解</h3>
+<p>给一套印章编号。假如「哈」「哈」经常连用，可以另做一枚「哈哈」的印章，给它一个新编号，同样一段话就能少盖几次。<strong>BPE</strong> 反复合并常见的相邻片段，实验实际从字节开始。<strong>词表（Vocabulary）</strong>是印章和编号的对照表，<strong>Token ID</strong> 是某个片段的编号。<strong>Chat Template（聊天模板）</strong>像信纸上预印的角色栏，外围的角色标签和分隔符也是送给模型的输入。</p>
+<h3>原理与阅读路线</h3>
+<ul>
+<li><strong>第一遍先看。</strong> 跟完 BPE 文档里的第一次合并，然后跑纯 Python 脚本。</li>
+<li><strong>有余力再读。</strong> 对比真实 Tokenizer 报告的字符数、字节数和 Token 数。Embedding 表的内存公式可留到 Day 4 前再看。</li>
+</ul>
 <p>字符先经 UTF-8 编成字节。Byte-level BPE 从 256 个可能字节出发，在训练语料上反复合并最频繁的相邻符号对，记录合并优先级与新增 token。在线编码复用模型自带的 merge rules，解码将 token 展开为字节。Tokenizer 在模型外独立运行，但 token ID 必须和模型训练使用的词表一致。</p>
 <pre><code class="language-text">training corpus → byte pairs → ranked merges + vocabulary
 messages → chat template → UTF-8/subword encoding → token IDs → embedding lookup

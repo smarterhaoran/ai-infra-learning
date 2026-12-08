@@ -1,6 +1,19 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 003 · Transformers and Self-Attention · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-002.html">Previous lesson</a><a href="day-004.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-003.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 003/112 — Transformers and Self-Attention</h1>
 <p>Week 1/16 · Lesson 3/112 · 60 minutes</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Explain how the model focuses on relevant context.</li>
+<li>Identify which words are visible at a given position.</li>
+<li>Test whether adding a new token affects earlier positions.</li>
+</ul>
 <h2>Theory and reading · 20 minutes</h2>
+<h3>Start with an analogy</h3>
+<p>When reading “The key went into the box because it…,” you look back at “key” and “box” and weigh how relevant each is. This is <strong>self-attention</strong>. The <strong>query (Q)</strong> is like the current question, the <strong>key (K)</strong> is like a lookup label, and the <strong>value (V)</strong> is like the retrieved content. All three are vectors of numbers. Now cover the text after the current position with a sheet of paper. Appending “was too big” gives earlier positions no new information. The sheet represents the <strong>causal mask</strong>.</p>
+<h3>How it works and what to read</h3>
+<ul>
+<li><strong>First pass.</strong> Identify the masked positions, then read Karpathy's explanation of the causal mask.</li>
+<li><strong>Go deeper when ready.</strong> Revisit score scaling and how softmax converts scores into weights that add up to one.</li>
+</ul>
 <p>A decoder-only Transformer uses causal self-attention so position i can attend to positions 0 through i. QKᵀ measures the similarity of each query–key pair. Dividing by √d_head keeps logit variance from growing with dimension. Apply softmax per row over the key dimension and use the probabilities to weight V. Apply the causal mask before softmax so blocked positions receive zero probability. A pre-norm decoder block places attention and the MLP in separate residual sublayers.</p>
 <pre><code class="language-text">token IDs → embedding → norm → Q/K/V → masked QKᵀ → softmax × V → residual → MLP → logits
 </code></pre>

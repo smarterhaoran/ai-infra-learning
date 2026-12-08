@@ -1,7 +1,18 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 044 · Extended Resource、Requests 与 Limits · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-043.html">上一课</a><a href="day-045.html">下一课</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="../en/lessons/day-044.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>Day 044/112 — Extended Resource、Requests 与 Limits</h1>
 <p>第 7 周 · 2027-01-20 Australia/Brisbane · 60 分钟</p>
 <p><code>Day 044/112</code> 是计划位置。学习状态以本地 <code>progress.csv</code> 的验收记录为准。</p>
+<h2>学习目标</h2>
+<ul>
+<li>看懂申请一块 GPU 时 <code>limits</code> 和 <code>requests</code> 各表示什么。</li>
+<li>解释脚本里四种申请为什么有效或无效，找出一个可用的 Pod 声明。</li>
+</ul>
 <h2>理论与阅读（20 分钟）</h2>
+<h3>先用比喻理解</h3>
+<p>预约柜台可以说要一整间会议室。工作人员分给你一间，你也最多能用这间。把设备当作整件分配时，表格没法登记“半间”，也不能预留一间、临时再要求上限两间。</p>
+<p>Pod 声明 <code>limits</code> 为 1 且省略 GPU <code>requests</code> 时，实际请求是 1。若分别填 1 与 2，或者填 0.5 块普通 GPU，实验会判为无效。</p>
+<p><strong>Extended resource</strong> 是 Kubernetes 以资源名表示的额外设备容量。<strong>Request</strong> 是调度器需要为任务找到的数量，<strong>limit</strong> 是容器被准许使用的数量。硬件切分或共享时插件可以广告另一种资源，声明规则仍以该资源为准。</p>
+<h3>原理与阅读路线</h3>
+<p>先在脚本输出分别圈出 request、limit 和 effective。去官方示例找 1 块 GPU 的写法，CPU 和内存用不同规则的部分留作之后比较。</p>
 <p>GPU extended resource 以设备整数计量。在 container 的 GPU limits 中声明数量，省略的 request 会默认等于 limit。两者都填写时必须相等。CPU/内存可以独立设置。硬件切分通过另一种资源广告表示。</p>
 <pre><code class="language-text">Pod limits → effective requests → Scheduler filter → kubelet Allocate
 </code></pre>

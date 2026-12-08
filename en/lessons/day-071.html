@@ -1,6 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 071 · Tensor Parallelism: Sharding and AllReduce · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-070.html">Previous lesson</a><a href="day-072.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-071.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 071/112 — Tensor Parallelism: Sharding and AllReduce</h1>
 <p>2027-02-16 Australia/Brisbane · Week 11 · 60 minutes. The day number shows the course schedule. Record your actual progress in your local ledger.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Explain aloud or sketch how two workers can split one computation and combine their results.</li>
+<li>Calculate two shard results and verify that their sum equals the full result.</li>
+</ul>
 <h2>Theory (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>Two people split a pile of receipts they need to add. Each produces subtotals for the same accounts. Combining the subtotals gives the full answer. In <strong>tensor parallelism (TP)</strong>, workers share the work inside one model layer. A <strong>shard</strong> is one slice of that layer's numbers, and a <strong>rank</strong> is the worker's ID in its group. Say the ranks compute <code>[1, 2]</code> and <code>[3, 3]</code>. <strong>AllReduce</strong> sums the matching elements and gives the total <code>[4, 5]</code> to each rank. When workers each own different output columns instead, they may need to gather columns.</p>
+<h3>How it works and what to read</h3>
+<p><strong>First pass.</strong> Calculate the partial sums and check why their shapes match. Trace the parallel-group source after you can explain both ways of splitting the layer.</p>
 <p>For a linear layer Y=XW, sharding W along the input dimension gives each rank same-shaped partial sums. AllReduce adds those contributions. Sharding along the output dimension gives each rank different columns. Whether the next layer needs AllGather depends on its layout. Tensor parallelism reduces per-GPU weight memory. Frequent collectives make a fast, low-latency interconnect important.</p>
 <pre><code class="language-text">X0×W0 + X1×W1 → Partial sums by rank → AllReduce → Full Y
 </code></pre>

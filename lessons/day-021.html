@@ -1,6 +1,18 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 021 · 第三周综合考核：GPU 瓶颈分析 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-020.html">上一课</a><a href="day-022.html">下一课</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="../en/lessons/day-021.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>Day 021/112 — 第三周综合考核：GPU 瓶颈分析</h1>
 <p>第 3/16 周 · 课程进度 21/112 · 60 分钟</p>
+<h2>学习目标</h2>
+<ul>
+<li>从一个小例子数出运算次数和搬运字节数。</li>
+<li>用理论上界描述可能的瓶颈，并写清哪些数据是估算。</li>
+</ul>
 <h2>理论与阅读 · 20 分钟</h2>
+<h3>先用比喻理解</h3>
+<p>你调查早餐出得慢，先数一个盘子需要多少食材、厨师要操作几次。对于两个 32 位数字求和，读两个 4 字节值、写一个 4 字节值，至少动 12 字节，却只做一次浮点加法（一个 <strong>FLOP</strong>）。<strong>瓶颈（Bottleneck）</strong>是最先限制速度的环节。假设补货速度固定，就可算带宽上界，再用硬件测量检查这个假设。</p>
+<h3>原理与阅读路线</h3>
+<ul>
+<li><strong>第一遍先看。</strong> 先不用 GPU，算一遍 12 字节来自哪里，再写出速度估计。</li>
+<li><strong>有余力再读。</strong> 如果有 profiler，核对实际流量和内核耗时如何支持或推翻估计。</li>
+</ul>
 <p>先核对工作量，再决定观察指标。对 FP32 vector add，每元素约 1 FLOP，读两个值并写一个值，理想至少 12 B；以 1 TB/s 带宽为前提，上界约 83.3 GFLOP/s，不计缓存复用、write allocation、launch 或传输。生成一份一页诊断记录，包含假设、预测、测量边界和证据。</p>
 <pre><code class="language-text">correctness checks → bytes/FLOPs → roofline hypothesis → trace → revised model
 </code></pre>

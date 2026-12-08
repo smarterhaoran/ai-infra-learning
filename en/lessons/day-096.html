@@ -1,6 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 096 · Retrieval Evaluation and Recall@k · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-095.html">Previous lesson</a><a href="day-097.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-096.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 096/112 — Retrieval Evaluation and Recall@k</h1>
 <p>Week 14 · Day 96/112 in the plan · 60 minutes. Record your own completion in the local progress tracker.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Calculate the share of relevant documents found near the top of a search result.</li>
+<li>Compare two methods on the same queries and explain how you would separately check answer quality.</li>
+</ul>
 <h2>Theory and Reading (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>You are looking for two specific books and can pick only three. If one of those three is on the list, <strong>Recall@3</strong> is 1/2. The <strong>gold set</strong> lists the sources known to be relevant, and <strong>k</strong> limits how many returned positions you inspect. Finding a source and understanding it well enough to answer correctly are separate checks.</p>
+<h3>How it works and what to read</h3>
+<p>Calculate recall for one query by hand. In the reading, identify the questions answered by retrieval evaluation and by answer evaluation.</p>
 <p>Keep the queries and reference labels fixed. Define the denominator and candidate depth consistently. When each query has one relevant document, Recall@k can be expressed as the fraction of queries with a hit. With multiple relevant documents, divide relevant results retrieved by the total number relevant to that query, then aggregate according to the agreed procedure. Report answer quality separately.</p>
 <p>Required reading <a href="https://github.com/DataTalksClub/llm-zoomcamp"><strong>Module 4: Evaluation, focusing on offline retrieval evaluation and answer evaluation</strong></a>. Map the mechanism to the data flow below and record one limit of the model or technique.</p>
 <pre><code class="language-text">Fixed queries and reference labels → retrieve k → compare expected IDs → aggregate

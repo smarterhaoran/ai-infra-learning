@@ -1,6 +1,18 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 021 · Week 3 Review: GPU Bottleneck Analysis · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-020.html">Previous lesson</a><a href="day-022.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-021.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 021/112 — Week 3 Review: GPU Bottleneck Analysis</h1>
 <p>Week 3/16 · Lesson 21/112 · 60 minutes</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Count arithmetic operations and bytes moved in a small example.</li>
+<li>Use a theoretical limit to describe a possible bottleneck and label the estimates.</li>
+</ul>
 <h2>Theory and reading · 20 minutes</h2>
+<h3>Start with an analogy</h3>
+<p>To find why breakfast is slow, count the ingredients and the steps a cook takes for one plate. Adding two 32-bit values reads two four-byte values and writes one. That moves at least 12 bytes for one floating-point addition, or one <strong>FLOP</strong>. The <strong>bottleneck</strong> is whichever limit caps speed first. Use a hypothetical delivery rate to estimate a bandwidth ceiling, then check the assumption with hardware measurements when available.</p>
+<h3>How it works and what to read</h3>
+<ul>
+<li><strong>First pass.</strong> Start without a GPU and account for the twelve bytes, then write down the speed estimate.</li>
+<li><strong>Go deeper when ready.</strong> If you have a profiler, see whether measured traffic and kernel time support the estimate.</li>
+</ul>
 <p>Verify the work before choosing metrics. FP32 vector addition does about one FLOP per element, reads two values, and writes one, for an ideal minimum of 12 B per element. At 1 TB/s, the ideal bound is about 83.3 GFLOP/s. That approximation excludes cache reuse, write allocation, launch costs, and transfers. Prepare a one-page diagnosis with assumptions, predictions, measurement boundaries, and evidence.</p>
 <pre><code class="language-text">correctness checks → bytes/FLOPs → roofline hypothesis → trace → revised model
 </code></pre>

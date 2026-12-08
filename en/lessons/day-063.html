@@ -1,6 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 063 · Week 9 Review: Gateway Policy and Failure Regression · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-062.html">Previous lesson</a><a href="day-064.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-063.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 063/112 — Week 9 Review: Gateway Policy and Failure Regression</h1>
 <p>2027-02-08 Australia/Brisbane · Week 9 · 60 minutes. The day number shows the course schedule. Record your actual progress in your local ledger.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Make a two-team table showing which requests should be allowed, denied, rerouted, or interrupted.</li>
+<li>Run the gateway check, add one assertion, and identify one behavior that still needs a real deployment test.</li>
+</ul>
 <h2>Theory (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>Imagine rehearsing a concert at the venue before opening the doors. You give the ushers different passes and rehearse what happens if the main entrance closes. A <strong>policy matrix</strong> is the rehearsal sheet, with one row per input and expected outcome. A <strong>fixture</strong> is a controlled stand-in the lab can test against. A <strong>regression test</strong> repeats those scenarios after a change. For example, a valid key with no access to a model should still get 403 after you change fallback behavior.</p>
+<h3>How it works and what to read</h3>
+<p><strong>First pass.</strong> Identify the routing choice and failure-handling steps. Confirm the behavior of multiple model groups separately on LiteLLM.</p>
 <p>At the organization's service boundary, combine the request contract, revocable identity, budgets and rate limits, cross-deployment fallback, and auditing. Turn these policies into a repeatable matrix that covers allow, deny, retry, and interruption across teams, request modes, and failure stages.</p>
 <pre><code class="language-text">Red and blue tenant teams → Gateway policy matrix → Synthetic backend → Regression results
 </code></pre>

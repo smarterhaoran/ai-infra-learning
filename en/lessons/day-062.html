@@ -1,6 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 062 · RPM, TPM, and Multi-Tenant Admission · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-061.html">Previous lesson</a><a href="day-063.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-062.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 062/112 — RPM, TPM, and Multi-Tenant Admission</h1>
 <p>2027-02-07 Australia/Brisbane · Week 9 · 60 minutes. The day number shows the course schedule. Record your actual progress in your local ledger.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Use a mix of long and short requests to show why request count alone is insufficient.</li>
+<li>Use request count and token count over the same window to identify what blocks traffic in the lab.</li>
+</ul>
 <h2>Theory (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>At a ferry, there can be a limit on vehicles and a separate limit on total weight. Three trucks might be within the first limit and over the second. In model serving, <strong>RPM</strong> counts requests per minute and <strong>TPM</strong> counts tokens, the model's units of text, per minute. A customer group sharing the service is a <strong>tenant</strong>. <strong>Admission control</strong> checks whether an arriving request can use the available capacity. If a tenant goes over the token limit, the gateway may respond with HTTP 429 even when the request count is low.</p>
+<h3>How it works and what to read</h3>
+<p><strong>First pass.</strong> Find the request and token limits that apply to keys and teams. Compare window and burst algorithms after working the example.</p>
 <p>A long prompt can saturate prefill at a low request rate. A high output cap extends decode and KV occupancy. Admission commonly combines per-tenant RPM, input and output TPM, a cap on outstanding requests, and a wait limit. Compare how fixed windows and token buckets handle bursts, set a Retry-After policy for 429 responses, and limit retries.</p>
 <pre><code class="language-text">Tenant traffic → Request and token buckets → Bounded wait queue → Inference replicas
 </code></pre>

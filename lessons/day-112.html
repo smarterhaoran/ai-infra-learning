@@ -1,8 +1,17 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 112 · 最终验收：Enterprise LLM Platform 与面试 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-111.html">上一课</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="../en/lessons/day-112.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>Day 112/112 — 最终验收：Enterprise LLM Platform 与面试</h1>
 <p>Week 16 · 计划进度 112/112 · 60 分钟。实际验收看本地进度记录。</p>
+<h2>学习目标</h2>
+<ul>
+<li>从用户发出请求讲到模型回答，串起本期平台的各个环节。</li>
+<li>展示一份验收清单，给每项结果标明证据或待测条件。</li>
+</ul>
 <h2>理论与阅读（20 分钟）</h2>
+<h3>先用比喻理解</h3>
+<p>想象你向新同事交接一套餐饮配送系统。图上标出接单、备货、配送、计时及故障时切回旧流程；还得拿出一张表，说明哪些亲手跑过，哪些只是预计。<strong>Capstone</strong> 是整合前面所学的结课项目，<strong>acceptance matrix</strong> 是逐项列出要求、证据和状态的表。小型本机演示可以说明流程，多机 GPU 吞吐需要在对应环境测。</p>
+<h3>原理与阅读路线</h3>
+<p>第一遍用三分钟从请求走到回答，只讲为什么需要每一站。复盘时再用 SLO 和发布回滚的阅读材料解释两项设计取舍。</p>
 <p>最终证据包包含拓扑、决策记录、可复现命令、隔离与回滚结果、时延和成本数据。给每项标注本机实测、分析模型或生产待验。面试讲述从需求与 SLO 开始，推导单机容量、队列和 GPU 放置，再说明治理取舍。</p>
-<p>必读 <a href="https://sre.google/workbook/alerting-on-slos/">Alerting on SLOs 的多窗口策略，结合最终架构讲述</a>。阅读时把正文中的关键机制映射到下面的数据流，写出一个适用边界。</p>
+<p>对照阅读 <a href="https://sre.google/workbook/alerting-on-slos/">Alerting on SLOs 的多窗口策略，结合最终架构讲述</a>。阅读时把正文中的关键机制映射到下面的数据流，写出一个适用边界。</p>
 <pre><code class="language-text">request → auth/quota → serving/router → GPU scheduling &amp; distributed decode → telemetry/SLO → scale/rollback
 </code></pre>
 <h2>动手实验（30 分钟）</h2>

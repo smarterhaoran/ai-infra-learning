@@ -1,8 +1,17 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 095 · Context Packing 与引用预算 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-094.html">上一课</a><a href="day-096.html">下一课</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="../en/lessons/day-095.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>Day 095/112 — Context Packing 与引用预算</h1>
 <p>Week 14 · 计划进度 95/112 · 60 分钟。实际验收看本地进度记录。</p>
+<h2>学习目标</h2>
+<ul>
+<li>给一个回答分出固定说明、资料和输出三项空间。</li>
+<li>实验中看出哪份资料放得下，以及来源标签用了多少空间。</li>
+</ul>
 <h2>理论与阅读（20 分钟）</h2>
+<h3>先用比喻理解</h3>
+<p>考试答题纸只有十格。题目说明占两格，你要留三格答题，最多只剩五格抄资料。<strong>Context window</strong> 是模型一次能容纳的总空间，单位是 <strong>token</strong>，即模型自己切分出的文字单位。<strong>Context packing</strong> 是把优先资料及来源标签放进剩余空间。脚本用简化格数，真实尺寸要数渲染后整份输入的 token。</p>
+<h3>原理与阅读路线</h3>
+<p>先在纸上做一次 10 − 2 − 3。再看实验里来源标签如何占位。最后阅读实际的提示拼接过程。</p>
 <p>Prompt budget 要为 system/chat template 和最大生成长度预留空间。剩余 token 用于检索内容，相关性、去重与预算共同决定选入。训练和线上应使用同一 tokenizer 测量完整渲染结果。</p>
-<p>必读 <a href="https://github.com/DataTalksClub/llm-zoomcamp">Module 1: Agentic RAG，读将检索上下文填入 prompt 的步骤</a>。阅读时把正文中的关键机制映射到下面的数据流，写出一个适用边界。</p>
+<p>对照阅读 <a href="https://github.com/DataTalksClub/llm-zoomcamp">Module 1: Agentic RAG，读将检索上下文填入 prompt 的步骤</a>。阅读时把正文中的关键机制映射到下面的数据流，写出一个适用边界。</p>
 <pre><code class="language-text">ranked chunks → dedup → token budget → citation labels → model
 </code></pre>
 <h2>动手实验（30 分钟）</h2>

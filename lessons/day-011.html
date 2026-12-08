@@ -1,6 +1,18 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 011 · LayerNorm、RMSNorm 与数值稳定性 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-010.html">上一课</a><a href="day-012.html">下一课</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="../en/lessons/day-011.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>Day 011/112 — LayerNorm、RMSNorm 与数值稳定性</h1>
 <p>第 2/16 周 · 课程进度 11/112 · 60 分钟</p>
+<h2>学习目标</h2>
+<ul>
+<li>用一组数字区分「移到零附近」和「统一大小」。</li>
+<li>运行脚本，用输出均值和平方均值区分两种归一化。</li>
+</ul>
 <h2>理论与阅读 · 20 分钟</h2>
+<h3>先用比喻理解</h3>
+<p>一排温度读数是 2、4、6。减去平均值 4，得到 −2、0、2，这是把中心放到零。再调整数字的整体尺度。<strong>LayerNorm</strong> 会做中心化和缩放，<strong>RMSNorm</strong> 按数字的平方均值之根（RMS）缩放，整体可以仍偏正。<strong>Epsilon（ε）</strong>是放进分母计算里的极小安全值，避免一组接近全零的输入造成除法不稳定。</p>
+<h3>原理与阅读路线</h3>
+<ul>
+<li><strong>第一遍先看。</strong> 先猜哪组输出均值会接近零，再运行实验。</li>
+<li><strong>有余力再读。</strong> 用 PyTorch 的公式确认 RMS 和标准差从哪里来，留意 eps 的位置。</li>
+</ul>
 <p>LayerNorm 先减均值，再除以标准差；RMSNorm 不做中心化，按输入平方均值的根归一化。两者常施加可训练逐通道 scale。epsilon 防止近零向量出现不稳定除法；低精度实现应关注累加 dtype、epsilon 的放置及融合核与参考实现的误差。</p>
 <pre><code class="language-text">x → mean / second moment → normalize → per-channel scale → projection
 </code></pre>

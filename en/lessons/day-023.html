@@ -1,6 +1,18 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 023 · Continuous Batching and Token Budgets · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-022.html">Previous lesson</a><a href="day-024.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-023.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 023/112 — Continuous Batching and Token Budgets</h1>
 <p>Week 4/16 · Lesson 23/112 · 60 minutes</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Use short and long jobs to explain why a fixed batch can leave slots idle.</li>
+<li>Compare when jobs enter the lab's two schedules and explain when continuous batching fills an open slot.</li>
+</ul>
 <h2>Theory and reading · 20 minutes</h2>
+<h3>Start with an analogy</h3>
+<p>Imagine two sandwich presses. One sandwich finishes quickly and the other needs several rounds. If you wait until both finish to take the next order, a press sits idle. <strong>Static batching</strong> waits for batch boundaries. <strong>Continuous batching</strong> can reuse an empty slot between iterations. The <strong>token budget</strong> limits how many tokens of work fit in one round. Available cache and request slots can also limit the schedule.</p>
+<h3>How it works and what to read</h3>
+<ul>
+<li><strong>First pass.</strong> Draw a timeline for short and long jobs, then compare their entry times in the lab.</li>
+<li><strong>Go deeper when ready.</strong> Read the scheduler's per-step token limit to understand why a free slot cannot always be filled immediately.</li>
+</ul>
 <p>Static batching admits several requests at a batch boundary. Slots freed by short requests can sit idle until the longest request finishes. Continuous batching recycles capacity between iterations to admit waiting requests. vLLM also applies a per-step token budget, a maximum sequence count, and KV capacity limits. Input and output lengths and concurrency change the result.</p>
 <pre><code class="language-text">waiting queue → per-step scheduler → active slots → decode step → free slots → waiting queue
 </code></pre>

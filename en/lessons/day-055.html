@@ -1,7 +1,18 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 055 · OpenShift AI Deployment Contracts and Version Discovery · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-054.html">Previous lesson</a><a href="day-056.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-055.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 055/112 — OpenShift AI Deployment Contracts and Version Discovery</h1>
 <p>Week 8 · 2027-01-31 Australia/Brisbane · 60 minutes</p>
 <p><code>Day 055/112</code> is the scheduled position in the course. For your actual progress, use the validation record in your local <code>progress.csv</code>.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Explain why a tutorial's version does not establish that your cluster has the same deployment API.</li>
+<li>Find the model deployment APIs in each lab inventory and choose the next check for each case.</li>
+</ul>
 <h2>Theory and reading (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>An airport guide may say a route has self-service baggage drop. You still check the terminal and which machines are actually open. Choose the procedure from the resources available at your location.</p>
+<p>Inventory A does not list <code>LLMInferenceService</code>. Inventory B does. B is ready for the next deployment check. For A, verify installation, the exposed APIs, and access before choosing a different path.</p>
+<p><strong>OpenShift AI</strong> supplies model development and serving capabilities for OpenShift. <strong>API discovery</strong> checks which resource types the cluster reports. A <strong>Hardware Profile</strong> describes an available compute configuration. A listed API still needs a permissions check and a compatible runtime.</p>
+<h3>How it works and what to read</h3>
+<p>Read the two local inventories first. Check the prerequisites in the versioned guide. Before a real deployment, verify the target cluster's API, serving template, and hardware.</p>
 <p>OpenShift AI integrates KServe with cluster model deployment and hardware profiles. Installed versions and components determine the available InferenceService and LLMInferenceService APIs, runtimes, gateways, and identity paths. Use API discovery on an existing cluster. The local fixture covers deployment choices without an OpenShift subscription.</p>
 <pre><code class="language-text">Platform configuration → enabled APIs + Hardware Profile → model CR → runtime + endpoint
 </code></pre>

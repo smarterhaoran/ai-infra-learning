@@ -1,7 +1,18 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 049 · Week 7 Review: Troubleshoot Pending GPU Pods · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-048.html">Previous lesson</a><a href="day-050.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-049.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 049/112 — Week 7 Review: Troubleshoot Pending GPU Pods</h1>
 <p>Week 7 · 2027-01-25 Australia/Brisbane · 60 minutes</p>
 <p><code>Day 049/112</code> is the scheduled position in the course. For your actual progress, use the validation record in your local <code>progress.csv</code>.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Locate a GPU workload startup problem in admission, placement, or node-side startup.</li>
+<li>Name the first piece of evidence to inspect for every lab event.</li>
+</ul>
 <h2>Theory and reading (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>Organizing an event means getting the application approved, finding a venue, then bringing equipment and opening the doors. A closed venue might mean no room was assigned or the equipment did not arrive. Check where the sequence stopped.</p>
+<p>For <code>FailedScheduling</code> with insufficient GPUs, start with node allocations. For <code>FailedMount</code>, a node may already be assigned, so check the storage that holds the files and whether it is available.</p>
+<p><strong>Admission</strong> decides whether to accept a declaration. The <strong>scheduler</strong> chooses a node for a Pod. The node's <strong>kubelet</strong> prepares images, storage, and devices and asks the runtime to start the container. An <strong>event</strong> usually tells you more about the failed stage than Pending alone.</p>
+<h3>How it works and what to read</h3>
+<p>Hide the suggested checks and classify each event by stage and first evidence. Consult device plugin health details for GPU-specific symptoms. Follow separate paths for image and storage failures.</p>
 <p>Group events by admission, scheduling, kubelet, and runtime. GPU resource names and node capacity are only part of the scheduling decision. PVCs, images, and topology can cause failures at other stages. Use node descriptions, Pod events, and device plugin logs to trace the failure.</p>
 <pre><code class="language-text">API admission → Scheduler → kubelet → image/storage/device setup → Container
 </code></pre>

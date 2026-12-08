@@ -1,6 +1,19 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 007 · Week 1 Review: The Inference Request Path · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-006.html">Previous lesson</a><a href="day-008.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-007.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 007/112 — Week 1 Review: The Inference Request Path</h1>
 <p>Week 1/16 · Lesson 7/112 · 60 minutes</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Draw the path from input text to the first token and the rest of the reply.</li>
+<li>Predict which stages a long prompt and long reply mainly affect.</li>
+<li>Use the lab output to explain evidence about a request's processing and memory.</li>
+</ul>
 <h2>Theory and reading · 20 minutes</h2>
+<h3>Start with an analogy</h3>
+<p>Review the request as a kitchen order. It queues, gets read and prepared, and goes out dish by dish. The <strong>tokenizer</strong> turns text into a list the kitchen can read, <strong>prefill</strong> processes that list, and <strong>decode</strong> writes the reply one token at a time. A long article with a one-word answer takes more preparation and little output. A short instruction for a long essay has the opposite pattern. The <strong>context budget</strong> is like desk space for notes, and input and output both use it.</p>
+<h3>How it works and what to read</h3>
+<ul>
+<li><strong>First pass.</strong> Explain the long-input and long-output cases from the diagram before reading the answers.</li>
+<li><strong>Go deeper when ready.</strong> Use Lecture 7 to revisit masking, Lecture 8 to revisit tokenization, and Tiny-LLM to trace them through inference.</li>
+</ul>
 <p>Review a request from text to tokens and from prefill to decode. Break its latency into queueing, prompt preparation, prefill, decode, and output transport. Prompt and output tokens both consume the context budget. A capacity estimate must distinguish a theoretical KV limit from available accelerator memory. Use a long prompt to demonstrate the tokenizer, causal mask, and KV cache.</p>
 <pre><code class="language-text">client → tokenizer → prefill → first token → per-step decode → response stream
                          └── sequence KV ────────┘

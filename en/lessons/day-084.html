@@ -1,6 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 084 · Week 12 Checkpoint: llm-d Routing and Rollback · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-083.html">Previous lesson</a><a href="day-085.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-084.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 084/112 — Week 12 Checkpoint: llm-d Routing and Rollback</h1>
 <p>2027-03-01 (Australia/Brisbane) · Week 12 · 60 minutes. The day number shows where you are in the plan. Record your own completion in the local progress tracker.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Explain the sequence of routing filters, selection, and monitoring.</li>
+<li>Draft a baseline, candidate improvement, and rollback plan that handles an empty pool and a cache transfer failure.</li>
+</ul>
 <h2>Theory (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>Think of trying a new bus route. First record how the regular route works. Try the change on a comparable trip and keep a plan to restore the regular route if riders wait longer or miss transfers. A <strong>baseline</strong> is the known setup you compare with. A <strong>candidate</strong> is the setup under test. <strong>Rollback</strong> returns traffic to a known usable setup. In the lab, simulate an empty pool as a fault before a server is chosen and a cache handoff failure as a fault after routing.</p>
+<h3>How it works and what to read</h3>
+<p><strong>First pass.</strong> Identify the baseline and candidate routes first. After setting rollback criteria, use the infrastructure matrix to list checks needing a real deployment.</p>
 <p>Combine eligibility, scoring, KV transfer, and priority in one repeatable exercise. First document a single-pool baseline, then write a testable hypothesis for cache-aware routing or disaggregation. Prepare to return to the baseline if TTFT, failures, or fairness regress. Validate real CRDs, Gateway provider, accelerators, and network capabilities separately.</p>
 <pre><code class="language-text">HTTPRoute → InferencePool → EPP → prefill/decode pools → observability → rollback
 </code></pre>

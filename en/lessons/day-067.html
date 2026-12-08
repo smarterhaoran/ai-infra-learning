@@ -1,6 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 067 · SLIs, Error Budgets, and Multiwindow Burn Rates · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-066.html">Previous lesson</a><a href="day-068.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-067.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 067/112 — SLIs, Error Budgets, and Multiwindow Burn Rates</h1>
 <p>2027-02-12 Australia/Brisbane · Week 10 · 60 minutes. The day number shows the course schedule. Record your actual progress in your local ledger.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Convert a 99% service target into an allowed failure proportion.</li>
+<li>Calculate the burn rate in two windows and decide whether this exercise's alert fires.</li>
+</ul>
 <h2>Theory (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>Imagine a meal-delivery service setting a target of at least 99 deliveries out of 100 meeting its promise. An <strong>SLI</strong> is the measured share that meets the promise, and an <strong>SLO</strong> is the target for that share. The <strong>error budget</strong> allows up to 1 bad delivery per 100 at that target. If 4% are bad over six hours and 8% in half an hour, the <strong>burn rates</strong>, or speeds of consuming the budget relative to the allowance, are 4× and 8×. A rule requiring both windows to exceed 6× stays quiet in this example.</p>
+<h3>How it works and what to read</h3>
+<p><strong>First pass.</strong> Start with what each window tells you and plug in the lab values. Read about detection and recovery trade-offs when you design production thresholds.</p>
 <p>A 99% SLO allows 1% of eligible requests to fail. Divide the observed bad-event rate by 1% to calculate the burn rate. A long window confirms significant budget consumption. A short window confirms it is still happening. Requiring both conditions avoids alerts on brief spikes alone. With no traffic the ratio has no denominator, so monitor sample volume and collection health.</p>
 <pre><code class="language-text">Eligible and good requests → Long and short windows → Burn rates → Alert when both exceed threshold
 </code></pre>

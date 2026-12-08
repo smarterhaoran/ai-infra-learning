@@ -1,6 +1,15 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 063 · 第 9 周验收：网关策略与故障回归 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-062.html">上一课</a><a href="day-064.html">下一课</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="../en/lessons/day-063.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>Day 063/112 — 第 9 周验收：网关策略与故障回归</h1>
 <p>2027-02-08（Australia/Brisbane） · Week 9 · 60 分钟。Day 编号表示计划进度，个人验收以本地进度表为准。</p>
+<h2>学习目标</h2>
+<ul>
+<li>为两个团队写一张表，说明哪些请求应放行、拒绝、切换或中断。</li>
+<li>跑一遍网关检查，新增一条断言并写清哪一项需要真实环境验收。</li>
+</ul>
 <h2>理论（20 分钟）</h2>
+<h3>先用比喻理解</h3>
+<p>想象正式演出前做一次场馆演练。让检票员分别处理几种票，再模拟主门故障看能不能改走备用门。<strong>策略矩阵（policy matrix）</strong> 是演练表，每行写一组输入和一个预期结果。<strong>Fixture（测试替身）</strong> 是实验可控的模拟对象。<strong>Regression test（回归测试）</strong> 是改完策略再跑同样场景。比如改了后备切换规则后，没有大模型权限的有效密钥仍然应该得到 403。</p>
+<h3>原理与阅读路线</h3>
+<p><strong>第一遍。</strong> 先区分文档的路由选择与失败处理两个步骤。多个模型组的实际行为留到可用的 LiteLLM 环境下确认。</p>
 <p>以组织服务边界串联调用契约、可撤销身份、预算与速率、跨目标 fallback 和审计。把策略做成可重复的矩阵，以不同团队、模式和故障阶段覆盖 allow、deny、可重试与中断四类结果。</p>
 <pre><code class="language-text">红蓝队租户 → Gateway 策略矩阵 → 合成后端 → 回归结果
 </code></pre>

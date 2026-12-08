@@ -1,6 +1,15 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 082 · 请求公平性、优先级与流量保护 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-081.html">上一课</a><a href="day-083.html">下一课</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="../en/lessons/day-082.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>Day 082/112 — 请求公平性、优先级与流量保护</h1>
 <p>2027-02-27（Australia/Brisbane） · Week 12 · 60 分钟。Day 编号表示计划进度，个人验收以本地进度表为准。</p>
+<h2>学习目标</h2>
+<ul>
+<li>说明一条先来先办的队列为何可能让少量交互请求等很久。</li>
+<li>分配四个实验名额并对比独立保留与全体共享，再给出安全借用空位的条件。</li>
+</ul>
 <h2>理论（20 分钟）</h2>
+<h3>先用比喻理解</h3>
+<p>想象诊所只有四个号，一家公司先一次约了八个常规检查号，后来有两位在前台等候的来访者。走同一条 <strong>FIFO（先入先出）</strong> 队列，前四个都会给公司订单。<strong>Batch traffic（批处理流量）</strong> 常成批到来且能等。<strong>Interactive traffic（交互流量）</strong> 有用户在等回复。<strong>Admission slot（准入名额）</strong> 允许一个请求先进入服务。若各类保留两个名额，就有两位常规预约和两位现场等候者先得到服务。真实请求占用的时间和显存也各不相同。</p>
+<h3>原理与阅读路线</h3>
+<p><strong>第一遍。</strong> 先用四个名额数清谁能进去，再看文档里所用版本是否支持对应的服务质量策略。</p>
 <p>单一 FIFO 在 batch 流量集中到达时可能抢占交互请求的等待与生成预算。以明确的租户份额对准入做隔离，再决定空闲份额能否借用。请求 slot 可概念验证，生产需结合 token、KV 和并发占用处理长请求。</p>
 <pre><code class="language-text">Batch 与 Interactive → 独立 admission 或共享余量 → Ready Pool
 </code></pre>

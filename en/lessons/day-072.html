@@ -1,6 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 072 · Pipeline Parallelism: Stages, Fill, and Bubbles · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-071.html">Previous lesson</a><a href="day-073.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-072.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 072/112 — Pipeline Parallelism: Stages, Fill, and Bubbles</h1>
 <p>2027-02-17 Australia/Brisbane · Week 11 · 60 minutes. The day number shows the course schedule. Record your actual progress in your local ledger.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Explain with a production line how different devices can each run one part of the model.</li>
+<li>Draw a timeline for three stations processing four groups and count the busy and idle slots.</li>
+</ul>
 <h2>Theory (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>Imagine a sandwich shop with stations for bread, filling, and wrapping. Until the first sandwich reaches the wrapping station, that station waits. Once the line fills, the stations can work on different sandwiches at the same time. A <strong>stage</strong> runs a consecutive set of model layers. A <strong>microbatch</strong> is a small group of requests passed through the stages together, and an <strong>activation</strong> is an intermediate result handed to the next stage. A <strong>bubble</strong> is idle time while the line fills or drains. With three equal stations and four groups, the ideal schedule takes six time slots. A single request still needs the previous token before it can generate the next one.</p>
+<h3>How it works and what to read</h3>
+<p><strong>First pass.</strong> Work through the three stations and slot count first, then read how to build a stage. Save scheduling variants until after you can draw the timeline.</p>
 <p>Pipeline parallelism splits consecutive layers into stages and sends activations point to point. For equal stage durations and negligible transfer time, s stages and m microbatches take s+m−1 forward-pass slots, with stage utilization m/(s+m−1). Autoregressive requests still depend on the previous token in the same sequence. Concurrent requests can fill idle slots at the cost of queueing.</p>
 <pre><code class="language-text">Microbatches → Stage A → Activation → Stage B → Stage C
 </code></pre>

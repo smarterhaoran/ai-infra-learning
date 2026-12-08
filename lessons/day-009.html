@@ -1,6 +1,18 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 009 · Autograd、Eval 与 Inference Mode · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-008.html">上一课</a><a href="day-010.html">下一课</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="../en/lessons/day-009.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>Day 009/112 — Autograd、Eval 与 Inference Mode</h1>
 <p>第 2/16 周 · 课程进度 9/112 · 60 分钟</p>
+<h2>学习目标</h2>
+<ul>
+<li>区分切换模型行为与关闭梯度记录。</li>
+<li>从实验输出指出 eval 后什么变了，以及 inference_mode 又关闭了什么。</li>
+</ul>
 <h2>理论与阅读 · 20 分钟</h2>
+<h3>先用比喻理解</h3>
+<p>想象练琴和演出用同一首歌。练习时你有意略去部分音符训练适应能力，还会记录哪里需要改进；演出时恢复完整乐谱，是否记录演奏是另一个选择。<strong>Dropout</strong> 在训练时随机略去一些信号。<strong>Eval Mode</strong> 切换到正式演奏的规则。<strong>Autograd</strong> 保存计算来回答「改变某个参数，结果会变多少」这个问题。<strong>Inference Mode</strong> 停止这类跟踪，减少纯推理用不到的记录。</p>
+<h3>原理与阅读路线</h3>
+<ul>
+<li><strong>第一遍先看。</strong> 只改一次开关，观察输出值与是否跟踪梯度这两件事。</li>
+<li><strong>有余力再读。</strong> 再读 Grad Modes 表格，比较普通模式、no_grad 与 inference_mode 的范围。</li>
+</ul>
 <p>module.training 控制 Dropout 等 train/eval 行为，grad mode 则控制构图。推理入口需要分别设定 model.eval() 与 torch.inference_mode()。仅 eval 仍可能保留 autograd 轨迹。inference_mode 进一步跳过 view tracking 和版本计数，因此在这个上下文产生的 tensor 有额外的 autograd 使用约束。</p>
 <pre><code class="language-text">request → model.eval() semantics → inference_mode context → forward → result
 </code></pre>

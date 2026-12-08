@@ -1,6 +1,18 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 019 · CUDA Streams, Events, and Transfer Overlap · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-018.html">Previous lesson</a><a href="day-020.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-019.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 019/112 — CUDA Streams, Events, and Transfer Overlap</h1>
 <p>Week 3/16 · Lesson 19/112 · 60 minutes</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Mark which computation must wait for which copy on a timeline.</li>
+<li>Explain when transfer and compute can overlap and when a timer measures only submission.</li>
+</ul>
 <h2>Theory and reading · 20 minutes</h2>
+<h3>Start with an analogy</h3>
+<p>A stock handler delivers the first batch to a bench before a worker can start on it. While the worker processes that batch, the handler can deliver the next. A <strong>stream</strong> is an ordered queue of tasks. An <strong>event</strong> is a signal like “batch one arrived” that another queue can wait for. Timing only the act of submitting the instructions measures submission. Waiting until the work finishes measures elapsed time. The hardware also needs to support concurrent work for the overlap to occur.</p>
+<h3>How it works and what to read</h3>
+<ul>
+<li><strong>First pass.</strong> Trace the two lanes in the diagram and mark each copy-to-compute dependency.</li>
+<li><strong>Go deeper when ready.</strong> Read the hardware requirements and the role of pinned memory. Separate device timing from host submission timing.</li>
+</ul>
 <p>Operations in one stream have ordered dependencies. Work in different streams can overlap when dependencies are met and the hardware supports it. Use pinned host memory for asynchronous transfers and events to express copy-to-compute dependencies. A host wall-clock interval around an asynchronous launch often measures only CPU enqueue time. Synchronize on events or wait for the complete request to measure the relevant stage.</p>
 <pre><code class="language-text">copy stream      H2D[0] → H2D[1] → H2D[2]
                     │         │         │

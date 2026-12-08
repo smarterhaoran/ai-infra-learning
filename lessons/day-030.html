@@ -1,7 +1,18 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 030 · 冷启动、热请求与计时边界 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-029.html">上一课</a><a href="day-031.html">下一课</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="../en/lessons/day-030.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>Day 030/112 — 冷启动、热请求与计时边界</h1>
 <p>第 5 周 · 2027-01-06 Australia/Brisbane · 60 分钟</p>
 <p><code>Day 030/112</code> 是计划位置。学习状态以本地 <code>progress.csv</code> 的验收记录为准。</p>
+<h2>学习目标</h2>
+<ul>
+<li>说明为什么同一个问题第一次问可能更慢，即使模型写字速度相同。</li>
+<li>用脚本分开报告总等待和每秒输出的 token 数，并解释只改加载时间后的结果。</li>
+</ul>
 <h2>理论与阅读（20 分钟）</h2>
+<h3>先用比喻理解</h3>
+<p>刚开门的面包店要先启动烤箱、搬出配料。营业中再次下同样的单，设备已经准备就绪，但烤面包的速度可能完全一样。</p>
+<p>实验里第一次总共 1300 ms，第二次 580 ms。两次生成时都是每秒 30 个 token。差出来的 720 ms 属于启动准备，不能据此说模型刚才写字更慢。</p>
+<p><strong>冷启动</strong>是模型还未准备好，运行程序要从磁盘读入参数并初始化。<strong>热请求</strong>到来时模型已加载。<strong>前缀复用</strong>还可能省掉读重复开头的工作，所以控制实验时也要保持提问条件一致。</p>
+<h3>原理与阅读路线</h3>
+<p>先从图上圈出 Load 和 Token eval。阅读 Ollama 时先找到 <code>load_duration</code> 和 <code>eval_duration</code>，做可选实测再核对时间单位与其他字段。</p>
 <p>冷启动包含读权重、分配内存和 runtime 初始化。热请求还可能引入 prefix reuse，需分别记录模型驻留和前缀状态。Ollama 计时字段使用纳秒，客户端 wall time 同时包含网络和解析。</p>
 <pre><code class="language-text">Disk weights → Load → Resident runtime → Prompt eval → Token eval → Response
 </code></pre>

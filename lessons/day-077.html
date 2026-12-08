@@ -1,6 +1,15 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 077 · 第 11 周验收：分布式推理部署决策 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-076.html">上一课</a><a href="day-078.html">下一课</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="../en/lessons/day-077.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>Day 077/112 — 第 11 周验收：分布式推理部署决策</h1>
 <p>2027-02-22（Australia/Brisbane） · Week 11 · 60 分钟。Day 编号表示计划进度，个人验收以本地进度表为准。</p>
+<h2>学习目标</h2>
+<ul>
+<li>遇到模型装不进一张卡或用户等待太长时，分别说出先比较什么方案。</li>
+<li>为两台双卡机器画一个方案，写出内存、流量和异常退出时要验证的指标。</li>
+</ul>
 <h2>理论（20 分钟）</h2>
+<h3>先用比喻理解</h3>
+<p>想象大批印刷订单。设备放不进一个车间时，想办法拆一道工序或分开几道工序。设备都放得下但订单积压时，可以考虑多开几个完整车间。<strong>TP（张量并行）</strong> 拆同一层的工作，<strong>PP（流水线并行）</strong> 把层分成先后阶段，<strong>DP（数据并行）</strong> 用完整副本接不同请求。先看症状：单卡装不下先算内存和拆分，能装下但排队长先看请求和服务能力。最后要靠实测选方案。</p>
+<h3>原理与阅读路线</h3>
+<p><strong>第一遍。</strong> 先对照本周三种方案复盘，再读初始化与通信库如何连接进程。Gloo 实跑属选做，不用备 GPU 就能完成必做题。</p>
 <p>以“模型单卡 OOM”和“模型已装下，用户 p95 超标”两种需求对比 TP、PP、DP。给出显存估算、通信放置、吞吐上限与失败域。负载、链路拓扑和真实 benchmark 决定选择，CPU 验证只检查数值语义和公式。</p>
 <pre><code class="language-text">模型大小 + 请求分布 + 链路拓扑 → TP/PP/DP 组合 → 性能与故障验收
 </code></pre>

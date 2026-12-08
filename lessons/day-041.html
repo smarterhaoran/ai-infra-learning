@@ -1,7 +1,18 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 041 · SGLang RadixAttention 与前缀复用比较 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-040.html">上一课</a><a href="day-042.html">下一课</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="../en/lessons/day-041.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>Day 041/112 — SGLang RadixAttention 与前缀复用比较</h1>
 <p>第 6 周 · 2027-01-17 Australia/Brisbane · 60 分钟</p>
 <p><code>Day 041/112</code> 是计划位置。学习状态以本地 <code>progress.csv</code> 的验收记录为准。</p>
+<h2>学习目标</h2>
+<ul>
+<li>用短 token 列表指出哪些请求能复用已算过的开头。</li>
+<li>调整实验的请求顺序，比较直接复用和需要重新计算的位置数。</li>
+</ul>
 <h2>理论与阅读（20 分钟）</h2>
+<h3>先用比喻理解</h3>
+<p>走同一条步道的一群人，可以共用从入口延伸到岔口的地图。岔口之后各走各的路，即使两条路后来经过相同的标记，入口不同也不能原样套用整张图。</p>
+<p>处理过 <code>(1, 2, 3, 4)</code> 后，<code>(1, 2, 8, 9)</code> 可以复用前两个位置。换成 <code>(9, 2, 3, 4)</code> 时虽然结尾很像，开头已经不同，因此这个示例命中为零。</p>
+<p><strong>Prefix</strong> 是从第一个 token 开始的一段连续开头。<strong>Prefix cache</strong> 保存这一段的中间计算。<strong>Trie</strong> 或前缀树按共同开头组织分叉。实验每步比较一个 token，真实引擎的块大小和驱逐会改变有效命中。</p>
+<h3>原理与阅读路线</h3>
+<p>先用笔圈两个序列从左边数到第一次不同的位置。看共享前缀基准的输入样例，等有可比负载后再读引擎的索引与复用粒度。</p>
 <p>Prefix cache 在 tokenizer 后复用共享前缀的 K/V。SGLang 的 radix 思路用共享路径组织前缀，vLLM 以 KV block 为复用粒度。脚本模拟逐 token trie，关注匹配长度。公平 A/B 需固定模型、模板、并发、到达率和缓存状态。</p>
 <pre><code class="language-text">Token IDs → prefix lookup → reuse K/V → prefill suffix → decode
 </code></pre>

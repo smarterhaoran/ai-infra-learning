@@ -1,7 +1,18 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 050 · KServe InferenceService and Deployment Modes · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-049.html">Previous lesson</a><a href="day-051.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-050.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 050/112 — KServe InferenceService and Deployment Modes</h1>
 <p>Week 8 · 2027-01-26 Australia/Brisbane · 60 minutes</p>
 <p><code>Day 050/112</code> is the scheduled position in the course. For your actual progress, use the validation record in your local <code>progress.csv</code>.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Explain in one sentence how KServe turns a model deployment declaration into a running service.</li>
+<li>Find the format and mode in the lab declaration and name one status to verify on a real cluster.</li>
+</ul>
 <h2>Theory and reading (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>Imagine submitting an order to a cafeteria. You specify the dish and service requirements. The staff act on the order by preparing the kitchen and opening a counter. If the order changes, they revise the setup.</p>
+<p>The lab's declaration chooses <code>sklearn</code> and Standard mode. The local file is like an order before submission. You can inspect its fields, then use the cluster's reported status to check whether it opened a service.</p>
+<p><strong>KServe</strong> manages model services on Kubernetes. An <strong>InferenceService</strong> describes the deployment. A <strong>controller</strong> repeatedly compares desired and actual state and tries to close the gap, a process called <strong>reconciliation</strong>. Standard and Knative organize resources differently, and installed versions and settings determine availability.</p>
+<h3>How it works and what to read</h3>
+<p>Identify the model and mode in the output and explain the diagram from left to right. Read the mode comparison before checking child resources and scaling options on a real cluster.</p>
 <p>An InferenceService declares the model and its predictor. The controller reconciles related resources and status to match that desired state. Standard mode uses a Kubernetes Deployment and Service. Knative mode adds Revisions and request-driven autoscaling. Verify API names and related objects against the installed version and mode.</p>
 <pre><code class="language-text">InferenceService spec → KServe controller → workload + Service → status conditions
 </code></pre>

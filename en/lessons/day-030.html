@@ -1,7 +1,18 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 030 · Cold Starts, Warm Requests, and Timing Boundaries · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-029.html">Previous lesson</a><a href="day-031.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-030.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 030/112 — Cold Starts, Warm Requests, and Timing Boundaries</h1>
 <p>Week 5 · 2027-01-06 Australia/Brisbane · 60 minutes</p>
 <p><code>Day 030/112</code> is the scheduled lesson. Track verified completion in your local <code>progress.csv</code>.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Explain why the first answer to a question can take longer even when the model writes at the same speed.</li>
+<li>Use the lab to report total latency and output tokens per second separately. Explain what changes when you adjust only loading time.</li>
+</ul>
 <h2>Theory and reading (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>When a bakery opens, staff turn on the oven and bring out ingredients. Once it is open, the same order skips that preparation. The baking itself may run at the same speed.</p>
+<p>The lab's first request takes 1300 ms in total and the second takes 580 ms. Both generate 30 tokens per second. The 720 ms difference comes from startup in this example.</p>
+<p>A <strong>cold start</strong> means the runtime must load model parameters from storage and initialize before serving. A <strong>warm request</strong> finds the model already loaded. <strong>Prefix reuse</strong> can also save work on repeated prompt openings, so keep the prompt conditions consistent in a controlled test.</p>
+<h3>How it works and what to read</h3>
+<p>First locate Load and Token eval in the diagram. Find <code>load_duration</code> and <code>eval_duration</code> in the Ollama response. Check the time units and remaining fields if you do the optional measurement.</p>
 <p>A cold start can include reading weights, allocating memory, and initializing the runtime. Warm requests may also reuse prefixes, so record model residency and prefix state separately. Ollama timing fields use nanoseconds. Client wall-clock time also includes networking and response parsing.</p>
 <pre><code class="language-text">Disk weights → Load → Resident runtime → Prompt eval → Token eval → Response
 </code></pre>

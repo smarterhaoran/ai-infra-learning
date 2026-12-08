@@ -1,7 +1,18 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 046 · NVIDIA MIG, Time-Slicing, and Resource Accounting · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-045.html">Previous lesson</a><a href="day-047.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-046.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 046/112 — NVIDIA MIG, Time-Slicing, and Resource Accounting</h1>
 <p>Week 7 · 2027-01-22 Australia/Brisbane · 60 minutes</p>
 <p><code>Day 046/112</code> is the scheduled position in the course. For your actual progress, use the validation record in your local <code>progress.csv</code>.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Use exclusive access, hardware partitioning, and taking turns to explain the three GPU resource names.</li>
+<li>Increase the number of shared slots and explain whether the physical GPU count or a specific isolation guarantee changes.</li>
+</ul>
 <h2>Theory and reading (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>A studio can host one group exclusively, split into smaller rooms with separate equipment, or let groups take turns in the same room. The number of bookings differs from the number of independent rooms.</p>
+<p>Increasing the lab's shared slots from 8 to 16 allows more workloads to ask for access. The physical GPU count stays the same, and a slot still does not promise dedicated memory.</p>
+<p><strong>Exclusive access</strong> assigns a whole device. <strong>MIG</strong> partitions supported GPUs into hardware profiles. <strong>Time-slicing</strong> shares compute time. Each resource name should communicate which boundary a consumer receives.</p>
+<h3>How it works and what to read</h3>
+<p>Match the three resource names to the three modes first. In the NVIDIA guide, read the time-slicing isolation notes. Look up supported MIG profiles when you know your target GPU.</p>
 <p>MIG partitions supported GPUs into device profiles with memory and compute resources determined by the partition layout. Time-slicing shares time on a physical GPU among workloads. Advertised replicas are scheduling slots and do not guarantee memory isolation or a fixed throughput. Document these isolation boundaries when exposing resource names to tenants.</p>
 <pre><code class="language-text">Physical GPU → MIG profiles OR shared replicas → vendor resource key → Pod
 </code></pre>

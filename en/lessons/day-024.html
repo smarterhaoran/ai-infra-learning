@@ -1,6 +1,19 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 024 · PagedAttention and KV Block Tables · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-023.html">Previous lesson</a><a href="day-025.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-024.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 024/112 — PagedAttention and KV Block Tables</h1>
 <p>Week 4/16 · Lesson 24/112 · 60 minutes</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Use cabinets to explain why cache blocks can live in nonadjacent places.</li>
+<li>Compare unused capacity with paging and with fixed reservation.</li>
+<li>Use the mapping table to locate one position in a sequence.</li>
+</ul>
 <h2>Theory and reading · 20 minutes</h2>
+<h3>Start with an analogy</h3>
+<p>As a traveler's luggage grows, an airport can give them one locker at a time and keep a list: their first locker is number 7, their second is number 2. A <strong>KV block</strong> is a locker that holds a fixed number of tokens' data. The <strong>block table</strong> maps the logical order to actual lockers. <strong>PagedAttention</strong> looks up stored data using that table. The final locker might still be partly empty.</p>
+<h3>How it works and what to read</h3>
+<ul>
+<li><strong>First pass.</strong> Write the logical position, locker number, and slot for a sample token, then compare wasted space.</li>
+<li><strong>Go deeper when ready.</strong> Read how shared full blocks and indirect indexing affect the implementation in the paper.</li>
+</ul>
 <p>Paged allocation stores keys and values in physical blocks holding a fixed number of tokens. Each sequence has a logical-to-physical block table. As a request grows, the system appends physical blocks instead of reserving a contiguous region for the full maximum context. The last block of each active sequence may be partly empty. Kernels must support indirect indexing into noncontiguous blocks. Sharing complete blocks also needs protections such as reference counts and copy-on-write.</p>
 <pre><code class="language-text">logical token index → block id + slot → block table → physical KV block
 </code></pre>

@@ -1,7 +1,18 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 039 · FP8 KV Cache and Long-Context Capacity · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-038.html">Previous lesson</a><a href="day-040.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-039.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 039/112 — FP8 KV Cache and Long-Context Capacity</h1>
 <p>Week 6 · 2027-01-15 Australia/Brisbane · 60 minutes</p>
 <p><code>Day 039/112</code> is the scheduled position in the course. For your actual progress, use the validation record in your local <code>progress.csv</code>.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Explain why a smaller numeric format for the same chat's cache can free GPU memory.</li>
+<li>Compute the cache size per session and apply the result to the fixed cache budget from Day 33.</li>
+</ul>
 <h2>Theory and reading (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>When solving several related problems, you save intermediate results on note cards. A shorter notation fits more notes in the same box. Dropping digits can lose detail or make large values difficult to represent.</p>
+<p>For the same context length, the lab's 16-bit cache takes 1 GiB per session and the 8-bit cache takes 0.5 GiB. For the cache alone, the same space can hold twice as many. Check long-text accuracy separately.</p>
+<p>The <strong>KV cache</strong> stores intermediate values for reuse. A <strong>dtype</strong> specifies the numeric representation. <strong>FP8</strong> describes floating-point formats that use eight bits per value. The <strong>context</strong> is the sequence of tokens the model can use for the current request. Generated tokens also use cache slots.</p>
+<h3>How it works and what to read</h3>
+<p>First verify that the lab compares cache memory alone. Find <code>--kv-cache-dtype</code> and its backend restrictions. Revisit how E4M3 and E5M2 allocate bits once the memory calculation is clear.</p>
 <p>A smaller KV dtype can increase the number of resident tokens and change memory bandwidth during cache reads and numerical error. E4M3 and E5M2 trade dynamic range against precision. The execution backend must support the chosen dtype and scaling path. Evaluate long-context quality separately.</p>
 <pre><code class="language-text">Prefill K/V → dtype + scale → cache blocks → attention reads cached K/V
 </code></pre>

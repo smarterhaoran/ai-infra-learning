@@ -1,6 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 070 · Week 10 Review: Inference SLOs and On-Call Runbooks · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-069.html">Previous lesson</a><a href="day-071.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-070.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 070/112 — Week 10 Review: Inference SLOs and On-Call Runbooks</h1>
 <p>2027-02-15 Australia/Brisbane · Week 10 · 60 minutes. The day number shows the course schedule. Record your actual progress in your local ledger.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Write a user-visible success condition for interactive model requests and specify how failures count.</li>
+<li>Run the measurement checks and write three actions an on-call engineer can follow for one alert.</li>
+</ul>
 <h2>Theory (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>Imagine a cafe promising that customers see their first dish within ten minutes. Measuring only meals that reached the table hides orders the kitchen lost. An <strong>SLI</strong> is the observed share meeting the promise, including eligible failures in the denominator. An <strong>alert</strong> signals that someone might need to act. A <strong>runbook</strong> is the checklist they can actually follow. For serving, write the promise around first visible text, count eligible 5xx responses as bad, and decide who checks the queue when the alert goes off.</p>
+<h3>How it works and what to read</h3>
+<p><strong>First pass.</strong> Give one 5xx example and one first-token delay example, then define the denominator. Read how two windows can keep a handful of requests from paging on-call.</p>
 <p>Connect user-visible performance to signals the on-call engineer can act on. Define eligible requests, traffic tiers, and thresholds. Validate collection and low-traffic alert behavior. Document separate response paths for queue saturation, OOM, and upstream failures.</p>
 <pre><code class="language-text">Client SLI → Error budget → Alert → SRE runbook → Lab review
 </code></pre>

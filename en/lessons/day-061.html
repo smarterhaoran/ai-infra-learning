@@ -1,6 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 061 · Gateway Auditing, Field Allowlists, and Cost Attribution · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-060.html">Previous lesson</a><a href="day-062.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-061.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 061/112 — Gateway Auditing, Field Allowlists, and Cost Attribution</h1>
 <p>2027-02-06 Australia/Brisbane · Week 9 · 60 minutes. The day number shows the course schedule. Record your actual progress in your local ledger.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>List the record fields needed for usage accounting and explain why original user text can stay out.</li>
+<li>Run the lab with extra text in the input and inspect the output field set.</li>
+</ul>
 <h2>Theory (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>Picture a delivery receipt. To bill a department, you need a package ID, who sent it, and how many units shipped. The package contents can stay in the box. An <strong>audit log</strong> records the facts needed for investigation. A <strong>field allowlist</strong> names the exact fields a recorder may keep. The lab allows request ID, team, model, status, and total tokens. Text from the <strong>prompt</strong>, the user's input to the model, stays out even when a new field containing it appears.</p>
+<h3>How it works and what to read</h3>
+<p><strong>First pass.</strong> Start with the guidance on minimizing collection. Review Collector filtering examples after you can verify the output fields.</p>
 <p>Audit logs correlate tenants, requested aliases, usage, and errors. An allowlist limits the risk of prompts, Authorization headers, or generated content entering shared logging systems. Suppress sensitive content before collection, and enforce least privilege, retention periods, and appropriate access audits for audit storage.</p>
 <pre><code class="language-text">Request context → Audit field allowlist → Log collection → Cost aggregation
 </code></pre>

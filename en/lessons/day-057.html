@@ -1,6 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 057 · LiteLLM Proxy and the Chat API Contract · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-056.html">Previous lesson</a><a href="day-058.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-057.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 057/112 — LiteLLM Proxy and the Chat API Contract</h1>
 <p>2027-02-02 Australia/Brisbane · Week 9 · 60 minutes. The day number shows the course schedule. Record your actual progress in your local ledger.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Explain how an app can use one entry point to call different models.</li>
+<li>Send a local request and find the returned model name and total token count.</li>
+</ul>
 <h2>Theory (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>Imagine a hotel reception desk. You ask for a quiet room. The receptionist chooses a suitable room from the rooms currently available. In our example, an app asks for <code>chat-small</code>. LiteLLM Proxy, the <strong>gateway</strong> that accepts and forwards the request, selects the actual model server. A <strong>model alias</strong> is the stable name the app asks for. An <strong>API contract</strong> is the agreed request and response format, such as returning <code>model</code> and <code>usage</code>. <code>usage</code> counts <strong>tokens</strong>, the text units the model processes, rather than whole requests. The contract also covers how partial answers arrive when they are streamed.</p>
+<h3>How it works and what to read</h3>
+<p><strong>First pass.</strong> Follow one request from client to gateway to model and find a contract field on each side. Save differences in streaming events and tool calls for a second pass.</p>
 <p>The gateway maps a model alias to a backend deployment so the client contract can stay stable as models move. The same JSON structure can still conceal differences in streaming events, tool calls, and token accounting. Record the requested alias and the model version that actually served the request in separate fields for investigation and rollback.</p>
 <pre><code class="language-text">Client → LiteLLM model alias → Provider adapter → Inference server
 </code></pre>

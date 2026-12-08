@@ -1,6 +1,18 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 010 · Multi-Head and Grouped-Query Attention · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-009.html">Previous lesson</a><a href="day-011.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-010.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 010/112 — Multi-Head and Grouped-Query Attention</h1>
 <p>Week 2/16 · Lesson 10/112 · 60 minutes</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Distinguish separate queries from the information those queries share.</li>
+<li>Use the lab's element counts to explain how GQA reduces K/V storage.</li>
+</ul>
 <h2>Theory and reading · 20 minutes</h2>
+<h3>Start with an analogy</h3>
+<p>Imagine four reporters working on a story. Each has their own questions, and each could carry a separate reference book. An <strong>attention head</strong> is one way of asking about the input. In <strong>multi-head attention (MHA)</strong>, each query head has its own keys and values. <strong>Grouped-query attention (GQA)</strong> groups the four reporters into two teams with one book per team. Everyone still selects information for their own question. The lab compares the size of compact K/V arrays with explicitly duplicated ones.</p>
+<h3>How it works and what to read</h3>
+<ul>
+<li><strong>First pass.</strong> Count the query heads and K/V sets in the diagram, then connect them to 12 and 24 in the lab.</li>
+<li><strong>Go deeper when ready.</strong> Read PyTorch's shape and GQA requirements to see when the compact layout applies.</li>
+</ul>
 <p>PyTorch scaled dot-product attention (SDPA) commonly uses [B,H,T,D]. Q and KV may have different sequence lengths T. Multi-head attention (MHA) has a distinct set of keys and values per query head. Grouped-query attention (GQA) shares each KV head among a group of query heads. Their softmax computations stay independent. The savings come from smaller KV projections and storage. Explicit repetition is a useful baseline that expands the intermediate tensors.</p>
 <pre><code class="language-text">Q heads [q0 q1 | q2 q3]
           ↓  ↓    ↓  ↓

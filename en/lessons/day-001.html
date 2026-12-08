@@ -1,6 +1,21 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 001 · Local LLM Serving with Ollama · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-002.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-001.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 001/112 — Local LLM Serving with Ollama</h1>
 <p>Week 1 · Scheduled progress 1/112 · 60 minutes. Track completion in your local progress log.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Explain the roles of the model, Ollama, and the client.</li>
+<li>Ask your local Ollama server a question and find its answer in the response.</li>
+<li>Compare the first and later calls to distinguish load time from generation time.</li>
+</ul>
 <h2>Theory and reading (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>A large language model (LLM) learns from large amounts of text. It predicts the next small piece of text from what it has seen so far, then repeats that to write a reply.</p>
+<p>Think of local inference as a bakery. You are the <strong>client</strong>, the counter takes orders using a set of rules called an <strong>API</strong>, and the kitchen does the work. The <strong>model</strong> is like a learned procedure. Its <strong>weights</strong> are the numbers saved after training. The <strong>inference engine</strong> makes calculations with those numbers, and <strong>Ollama</strong> provides the counter and kitchen in one local tool. Qwen3 is today's model. If you ask “What is a Pod?”, the <strong>tokenizer</strong> turns your text into small pieces called <strong>tokens</strong>, which can be parts of words, whole words, or punctuation. <strong>Prefill</strong> is like reading the order and preparing ingredients. The <strong>KV cache</strong> holds reusable calculations, and <strong>decode</strong> writes the reply one piece at a time.</p>
+<p><strong>Your first win.</strong> Check the service and send the sample request. Once you can find the answer in message.content, you have run local inference. Loading the model into memory for the first request is like getting out the ingredients when the bakery opens. That is a <strong>cold load</strong>. Record what happened, then check the timing fields to confirm the cause. If the reply works and the benchmark is still pending, save the request and reply as local evidence and record PARTIAL.</p>
+<h3>How it works and what to read</h3>
+<ul>
+<li><strong>First pass.</strong> Find how to start Ollama in Quickstart, then identify the model, question, and reply in the Chat API example.</li>
+<li><strong>Go deeper when ready.</strong> Label the three timings as loading, reading the order, and writing the reply. BF16 and 4-bit represent weights using different numbers of bits. For today, notice the effect on memory. TTFT is time to first token. The script measures the entire request. After the first reply works, compare four benchmark timings: total client time, model load, prompt processing, and generation.</li>
+</ul>
 <p>A model consists of a computation graph and weights. The tokenizer maps strings to entries in the model vocabulary, the inference engine runs the graph using the weights, and the model server exposes that path as an API. Ollama acts as both the model server and the local inference runtime in this lab. Modern autoregressive models process input tokens in parallel and build the KV cache during <strong>prefill</strong>. They generate tokens one step at a time during <strong>decode</strong>, reusing previously computed keys and values. Long inputs generally raise prefill and KV cache costs, and long outputs require more decode iterations.</p>
 <pre><code class="language-text">client → /api/chat → chat template → tokenizer → prefill → KV cache
                                                    ↓

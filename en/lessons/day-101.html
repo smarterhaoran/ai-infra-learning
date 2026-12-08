@@ -1,6 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 101 · Telemetry Data Minimization · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-100.html">Previous lesson</a><a href="day-102.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-101.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 101/112 — Telemetry Data Minimization</h1>
 <p>Week 15 · Day 101/112 in the plan · 60 minutes. Record your own completion in the local progress tracker.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Choose the request fields that are useful for troubleshooting and appropriate to retain.</li>
+<li>Explain why one metric label per user can make monitoring expensive.</li>
+</ul>
 <h2>Theory and Reading (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>A restaurant wants to know how long an order took and whether it was returned. Its monthly report does not need every conversation or credit-card number. <strong>Telemetry</strong> is the observation data a service records, an <strong>allowlist</strong> specifies which fields may be recorded, and <strong>cardinality</strong> is the number of distinct values a label can take. Millions of user IDs can create millions of metric combinations.</p>
+<h3>How it works and what to read</h3>
+<p>Cover the sensitive fields in the example, then check the script's allowlist and explain what each of the three retained fields helps you diagnose.</p>
 <p>Prompts, completions, authentication values, and dynamic user identifiers can expose sensitive data or create high cardinality. Use an allowlist to define the telemetry contract. Use synthetic inputs or aggregated metrics in evidence shared publicly. Classify and control any necessary resource identifiers in paths.</p>
 <p>Required reading <a href="https://genai.owasp.org/llm-top-10/"><strong>Prevention and mitigation in LLM02 Sensitive Information Disclosure</strong></a>. Map the mechanism to the data flow below and record one limit of the model or technique.</p>
 <pre><code class="language-text">Request context → bounded allowlist → metric or event → retention

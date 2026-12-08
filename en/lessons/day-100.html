@@ -1,6 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 100 · OIDC and JWT Verification Boundaries · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-099.html">Previous lesson</a><a href="day-101.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-100.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 100/112 — OIDC and JWT Verification Boundaries</h1>
 <p>Week 15 · Day 100/112 in the plan · 60 minutes. Record your own completion in the local progress tracker.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Explain why readable JWT contents still need verification.</li>
+<li>Predict what happens to an expired credential and one issued for another service.</li>
+</ul>
 <h2>Theory and Reading (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>Anyone can read the seat number on a concert ticket. The attendant still needs to check who issued it, whether it is genuine, the venue, and the date. A <strong>JWT</strong> is a token that carries claims. The <strong>issuer</strong> issued it, the <strong>audience</strong> identifies the intended service, and the <strong>signature</strong> lets the recipient verify integrity with a trusted key. <strong>OIDC</strong> gives an application a way to verify a user's identity through a trusted provider.</p>
+<h3>How it works and what to read</h3>
+<p>Match the two rejections in the exercise to an expired ticket and a wrong venue. On a deeper pass, distinguish signature verification from claim validation.</p>
 <p>Decoding a JWT payload only reads its contents. Authentication requires keys from a trusted issuer, an explicit algorithm allowlist, and signature verification. Check audience, time constraints, issuer, and application-required claims. Then map the external subject to an internal tenant.</p>
 <p>Required reading <a href="https://www.rfc-editor.org/rfc/rfc8725.html"><strong>RFC 8725 sections 3.1, 3.8, and 3.9 on algorithms, issuers, and audiences</strong></a>. Map the mechanism to the data flow below and record one limit of the model or technique.</p>
 <pre><code class="language-text">Bearer token → signature and issuer → audience and time → subject mapping → authorization

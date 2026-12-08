@@ -1,7 +1,18 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 049 · Week 7 复盘与 GPU Pending 排障 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-048.html">上一课</a><a href="day-050.html">下一课</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="../en/lessons/day-049.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>Day 049/112 — Week 7 复盘与 GPU Pending 排障</h1>
 <p>第 7 周 · 2027-01-25 Australia/Brisbane · 60 分钟</p>
 <p><code>Day 049/112</code> 是计划位置。学习状态以本地 <code>progress.csv</code> 的验收记录为准。</p>
+<h2>学习目标</h2>
+<ul>
+<li>把 GPU 任务未启动的问题定位到申请受理、找节点或节点启动三个阶段中的一处。</li>
+<li>用实验事件给每种失败写下第一个要查的证据。</li>
+</ul>
 <h2>理论与阅读（20 分钟）</h2>
+<h3>先用比喻理解</h3>
+<p>办一场活动先提交申请，通过后找场地，然后才搬器材和开门。没开门可能是场地没选到，也可能是器材送不到。先找卡在哪一步，再找那一步的负责人。</p>
+<p>看到 <code>FailedScheduling</code> 与 GPU 数不足时，先看节点分配。若是 <code>FailedMount</code>，节点可能已经选好，要转向模型文件所在的存储和可用性。</p>
+<p><strong>Admission</strong> 决定是否受理资源声明。<strong>Scheduler</strong> 为 Pod 找节点。节点上的 <strong>kubelet</strong> 负责准备镜像、存储和设备，再让运行环境启动容器。<strong>事件</strong>里的原因比单独看到 Pending 更能提示卡在哪一步。</p>
+<h3>原理与阅读路线</h3>
+<p>看每条事件先遮住建议，只猜阶段和第一份证据。然后读 Device Plugin 健康信息核对 GPU 症状。镜像与存储的故障沿各自链路检查。</p>
 <p>把事件按 admission、scheduler、kubelet、runtime 分类。GPU 资源键和节点容量只属于 scheduler 的一部分判断，PVC、镜像或拓扑都可能在其他阶段失败。可用节点描述、Pod events、plugin 日志组合成证据链。</p>
 <pre><code class="language-text">API admission → Scheduler → kubelet → image/storage/device setup → Container
 </code></pre>

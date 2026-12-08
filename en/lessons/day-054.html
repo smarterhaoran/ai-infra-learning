@@ -1,7 +1,18 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 054 · KServe Rollouts, Rollbacks, and Per-Version SLOs · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-053.html">Previous lesson</a><a href="day-055.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-054.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 054/112 — KServe Rollouts, Rollbacks, and Per-Version SLOs</h1>
 <p>Week 8 · 2027-01-30 Australia/Brisbane · 60 minutes</p>
 <p><code>Day 054/112</code> is the scheduled position in the course. For your actual progress, use the validation record in your local <code>progress.csv</code>.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Use numbers to explain how healthy aggregate metrics can hide a candidate release that should pause.</li>
+<li>Recalculate error rates by version and support a decision to continue, hold, or roll back.</li>
+</ul>
 <h2>Theory and reading (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>A store pilots new software at one checkout. The pilot checkout might make frequent mistakes while the other nine work normally. The overall total can still look healthy, so examine the pilot separately.</p>
+<p>The lab's stable version fails 3 of 900 requests. The candidate fails 4 of 100. The combined rate is 0.70%, while the candidate's own rate is 4%. A passing overall result can still justify holding the rollout.</p>
+<p><strong>Stable</strong> is the current production version. A <strong>canary</strong> is a candidate receiving limited traffic. A <strong>traffic split</strong> determines the share sent to each version. <strong>Rollback</strong> restores traffic or deployment to a previously working version.</p>
+<h3>How it works and what to read</h3>
+<p>Compute the per-version rates before the aggregate. Check the mode and version requirements in the release notes, then use your installed API to verify the traffic fields and rollback mechanism.</p>
 <p>A gradual rollout tracks error rate, TTFT, and quality separately for the candidate and stable versions. Blended metrics can hide failures in a low-traffic candidate. Routing features depend on KServe version and deployment mode. Inspect the CRD before choosing traffic weights and a rollback mechanism.</p>
 <pre><code class="language-text">Client → version-weighted routing → stable/canary → per-version signals → promote or rollback
 </code></pre>

@@ -1,6 +1,15 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 081 · Prefill/Decode 分离与 KV 传输下界 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-080.html">上一课</a><a href="day-082.html">下一课</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="../en/lessons/day-081.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>Day 081/112 — Prefill/Decode 分离与 KV 传输下界</h1>
 <p>2027-02-26（Australia/Brisbane） · Week 12 · 60 分钟。Day 编号表示计划进度，个人验收以本地进度表为准。</p>
+<h2>学习目标</h2>
+<ul>
+<li>用比喻说明为什么准备输入和逐段回答可以由两组机器承担。</li>
+<li>算出一份缓存搬运的理想下界，并指出这个数还没包括哪些真实开销。</li>
+</ul>
 <h2>理论（20 分钟）</h2>
+<h3>先用比喻理解</h3>
+<p>想象图书馆一组人先读完一摞资料，把做好的笔记交给另一组人，后者一句一句回答来电者。<strong>Prefill（预填充）</strong> 批量处理输入，<strong>decode（解码）</strong> 逐步写出回答。要交接的中间笔记是 <strong>KV cache（键值缓存）</strong>。两组机器分开时，就算网线每秒能传 10 GiB，搬 1 GiB 也至少要约 100 ms。这是链路空闲且跑满的理想情况。</p>
+<h3>原理与阅读路线</h3>
+<p><strong>第一遍。</strong> 先算缓存大小和链路传输时间，再读资料中分离的收益与限制。Connector 实现可以在真的要部署时再追。</p>
 <p>Prefill 有批量矩阵计算，Decode 小步读取权重与 KV。不同硬件和并发策略可独立选择。分离后还需把 KV 交给 decode，体积近似 2×layers×KV heads×head dim×dtype bytes×tokens。Transfer、排队与布置可以抵消独立调度收益。</p>
 <pre><code class="language-text">请求 → Prefill Pool → KV connector/互联 → Decode Pool → token 流
 </code></pre>

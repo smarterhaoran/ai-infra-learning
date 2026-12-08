@@ -1,6 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 093 · Lexical Retrieval and Candidate Recall · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-092.html">Previous lesson</a><a href="day-094.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-093.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 093/112 — Lexical Retrieval and Candidate Recall</h1>
 <p>Week 14 · Day 93/112 in the plan · 60 minutes. Record your own completion in the local progress tracker.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Use one query to explain how a search engine finds candidate documents.</li>
+<li>Predict why a simple frequency score can overrank a page that repeats a word.</li>
+</ul>
 <h2>Theory and Reading (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>A library catalog points from "cache" to A and C, and from "timeout" to B and C. A query for "cache timeout" now has three candidates. A frequency score might put A, which repeats "cache" 10 times, ahead of C, which mentions both terms. An <strong>inverted index</strong> maps words back to documents, a <strong>ranker</strong> orders the candidates, and <strong>BM25</strong> is a scoring method that reduces the advantage of repetition.</p>
+<h3>How it works and what to read</h3>
+<p>Follow which documents become candidates and which one ranks first. Then look at the keyword scoring rule in the reading.</p>
 <p>An inverted index generates candidates from a term-to-document mapping. Raw term counts favor repetition. BM25 incorporates term-frequency saturation, inverse document frequency, and length normalization. Determine whether the problem is scoring or a missing candidate before tuning the ranker or adding documents.</p>
 <p>Required reading <a href="https://github.com/DataTalksClub/llm-zoomcamp"><strong>Module 1: Agentic RAG, focusing on keyword search and retrieval exercises</strong></a>. Map the mechanism to the data flow below and record one limit of the model or technique.</p>
 <pre><code class="language-text">Query terms → candidate postings → scores → top k

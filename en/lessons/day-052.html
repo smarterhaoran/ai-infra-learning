@@ -1,7 +1,18 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 052 · Model Artifacts, Storage Initializers, and Cold Starts · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-051.html">Previous lesson</a><a href="day-053.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-052.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 052/112 — Model Artifacts, Storage Initializers, and Cold Starts</h1>
 <p>Week 8 · 2027-01-28 Australia/Brisbane · 60 minutes</p>
 <p><code>Day 052/112</code> is the scheduled position in the course. For your actual progress, use the validation record in your local <code>progress.csv</code>.</p>
+<h2>Learning objectives</h2>
+<ul>
+<li>Describe the order of downloading files, loading a model, and accepting requests.</li>
+<li>Use the lab digest to check which artifact matches. Identify the startup stages that should be timed separately.</li>
+</ul>
 <h2>Theory and reading (20 minutes)</h2>
+<h3>Start with an analogy</h3>
+<p>Before a new bakery opens, a recipe package arrives, staff check that it is the agreed version, and the kitchen prepares it. Opening time depends on delivery and setup as well as the baker's speed.</p>
+<p>The lab's v1 content matches the recorded fingerprint. The changed v2 content no longer matches. Pinning a model version or digest lets you establish whether two runs used the same artifact.</p>
+<p>A <strong>model artifact</strong> is the actual deployable file or bundle. A <strong>storage initializer</strong> retrieves it before the serving process starts. A <strong>digest</strong> fingerprints the file contents. <strong>Readiness</strong> indicates whether a service can start receiving traffic.</p>
+<h3>How it works and what to read</h3>
+<p>Mark where download finishes, loading finishes, and traffic starts. Find the storage URI in the API reference first. Read credential and storage-specific details when connecting a real backend.</p>
 <p>When the URI and runtime configuration select a storage initializer, the init container downloads the model before the main process starts. Object storage and container images are two ways to deliver model artifacts. Pin the artifact revision or digest to reproduce failures, support rollback, and avoid mixing tenant credentials.</p>
 <pre><code class="language-text">Storage URI + identity → initializer → shared files → runtime load → readiness
 </code></pre>
