@@ -1,0 +1,9 @@
+/AGENTS.md
+/progress.csv
+/study-notes/
+/sources/
+/.venv/
+/dist/
+__pycache__/
+*.py[cod]
+.DS_Store

@@ -1,0 +1,113 @@
+day,date,week,module,topic,lesson
+1,2026-12-08,1,LLM Fundamentals,本地 LLM 服务与 Ollama,lessons/day-001.md
+2,2026-12-09,1,LLM Fundamentals,Tokenizer、BPE 与 Vocabulary,lessons/day-002.md
+3,2026-12-10,1,LLM Fundamentals,Transformer 与 Self-Attention,lessons/day-003.md
+4,2026-12-11,1,LLM Fundamentals,Embedding 与 RoPE,lessons/day-004.md
+5,2026-12-12,1,LLM Fundamentals,Prefill 与 Decode,lessons/day-005.md
+6,2026-12-13,1,LLM Fundamentals,KV Cache,lessons/day-006.md
+7,2026-12-14,1,LLM Fundamentals,第一周综合考核,lessons/day-007.md
+8,2026-12-15,2,PyTorch & Model Internals,PyTorch Tensor、Stride 与 Device,lessons/day-008.md
+9,2026-12-16,2,PyTorch & Model Internals,Autograd、Eval 与 Inference Mode,lessons/day-009.md
+10,2026-12-17,2,PyTorch & Model Internals,Multi-Head Attention 与 GQA,lessons/day-010.md
+11,2026-12-18,2,PyTorch & Model Internals,LayerNorm、RMSNorm 与数值稳定性,lessons/day-011.md
+12,2026-12-19,2,PyTorch & Model Internals,Transformer MLP 与 SwiGLU,lessons/day-012.md
+13,2026-12-20,2,PyTorch & Model Internals,模型权重、State Dict 与 Weight Tying,lessons/day-013.md
+14,2026-12-21,2,PyTorch & Model Internals,第二周综合考核：Decoder Block,lessons/day-014.md
+15,2026-12-22,3,GPU & CUDA,CUDA 执行模型：Grid、Block 与 Warp,lessons/day-015.md
+16,2026-12-23,3,GPU & CUDA,CUDA 内存层次与 Coalescing,lessons/day-016.md
+17,2026-12-24,3,GPU & CUDA,GPU 性能上界与 Roofline,lessons/day-017.md
+18,2026-12-25,3,GPU & CUDA,SM Occupancy 与 Register Pressure,lessons/day-018.md
+19,2026-12-26,3,GPU & CUDA,CUDA Streams、Events 与传输重叠,lessons/day-019.md
+20,2026-12-27,3,GPU & CUDA,Tiled Matmul 与 Shared Memory,lessons/day-020.md
+21,2026-12-28,3,GPU & CUDA,第三周综合考核：GPU 瓶颈分析,lessons/day-021.md
+22,2026-12-29,4,vLLM Architecture,vLLM 架构与请求生命周期,lessons/day-022.md
+23,2026-12-30,4,vLLM Architecture,Continuous Batching 与 Token Budget,lessons/day-023.md
+24,2026-12-31,4,vLLM Architecture,PagedAttention 与 KV Block Table,lessons/day-024.md
+25,2027-01-01,4,vLLM Architecture,Chunked Prefill 与延迟权衡,lessons/day-025.md
+26,2027-01-02,4,vLLM Architecture,vLLM Prefix Cache 与复用边界,lessons/day-026.md
+27,2027-01-03,4,vLLM Architecture,SGLang RadixAttention 与引擎对比,lessons/day-027.md
+28,2027-01-04,4,vLLM Architecture,第四周综合考核：推理引擎选型,lessons/day-028.md
+29,2027-01-05,5,Benchmark & Capacity Planning,流式基准与 TTFT、ITL、TPOT,lessons/day-029.md
+30,2027-01-06,5,Benchmark & Capacity Planning,冷启动、热请求与计时边界,lessons/day-030.md
+31,2027-01-07,5,Benchmark & Capacity Planning,Open-loop 负载、并发与排队拐点,lessons/day-031.md
+32,2027-01-08,5,Benchmark & Capacity Planning,SLO、尾延迟与推理 Goodput,lessons/day-032.md
+33,2027-01-09,5,Benchmark & Capacity Planning,KV Cache 显存预算与最大并发,lessons/day-033.md
+34,2027-01-10,5,Benchmark & Capacity Planning,Workload Mix 与分层基准,lessons/day-034.md
+35,2027-01-11,5,Benchmark & Capacity Planning,Week 5 复盘与容量评审,lessons/day-035.md
+36,2027-01-12,6,Quantization & Optimization,Weight-Only Quantization 与显存账本,lessons/day-036.md
+37,2027-01-13,6,Quantization & Optimization,对称量化、Scale 与误差,lessons/day-037.md
+38,2027-01-14,6,Quantization & Optimization,Group-wise Quantization、AWQ 与 Outliers,lessons/day-038.md
+39,2027-01-15,6,Quantization & Optimization,FP8 KV Cache 与长上下文容量,lessons/day-039.md
+40,2027-01-16,6,Quantization & Optimization,Speculative Decoding 与接受率,lessons/day-040.md
+41,2027-01-17,6,Quantization & Optimization,SGLang RadixAttention 与前缀复用比较,lessons/day-041.md
+42,2027-01-18,6,Quantization & Optimization,Week 6 复盘与优化 ADR,lessons/day-042.md
+43,2027-01-19,7,Kubernetes GPU Infrastructure,GPU Device Plugin 与节点资源广告,lessons/day-043.md
+44,2027-01-20,7,Kubernetes GPU Infrastructure,Extended Resource、Requests 与 Limits,lessons/day-044.md
+45,2027-01-21,7,Kubernetes GPU Infrastructure,Node Affinity、Taints 与 GPU 节点隔离,lessons/day-045.md
+46,2027-01-22,7,Kubernetes GPU Infrastructure,NVIDIA MIG、Time-Slicing 与资源口径,lessons/day-046.md
+47,2027-01-23,7,Kubernetes GPU Infrastructure,NUMA 拓扑与 GPU 拓扑约束,lessons/day-047.md
+48,2027-01-24,7,Kubernetes GPU Infrastructure,Namespace GPU 配额、优先级与抢占,lessons/day-048.md
+49,2027-01-25,7,Kubernetes GPU Infrastructure,Week 7 复盘与 GPU Pending 排障,lessons/day-049.md
+50,2027-01-26,8,KServe & OpenShift AI,KServe InferenceService 与部署模式,lessons/day-050.md
+51,2027-01-27,8,KServe & OpenShift AI,ServingRuntime 选择与协议兼容,lessons/day-051.md
+52,2027-01-28,8,KServe & OpenShift AI,模型工件、Storage Initializer 与冷启动,lessons/day-052.md
+53,2027-01-29,8,KServe & OpenShift AI,V2 Inference Smoke Test 与 Readiness,lessons/day-053.md
+54,2027-01-30,8,KServe & OpenShift AI,KServe 渐进发布、回滚与分版本 SLO,lessons/day-054.md
+55,2027-01-31,8,KServe & OpenShift AI,OpenShift AI 部署契约与版本发现,lessons/day-055.md
+56,2027-02-01,8,KServe & OpenShift AI,Week 8 复盘与模型交付 Runbook,lessons/day-056.md
+57,2027-02-02,9,LiteLLM & Enterprise AI Gateway,LiteLLM Proxy 与聊天 API 契约,lessons/day-057.md
+58,2027-02-03,9,LiteLLM & Enterprise AI Gateway,Virtual Key、身份和模型授权,lessons/day-058.md
+59,2027-02-04,9,LiteLLM & Enterprise AI Gateway,预算预留、扣减与并发,lessons/day-059.md
+60,2027-02-05,9,LiteLLM & Enterprise AI Gateway,Fallback、Deadline 与流式边界,lessons/day-060.md
+61,2027-02-06,9,LiteLLM & Enterprise AI Gateway,网关审计、字段白名单与成本归属,lessons/day-061.md
+62,2027-02-07,9,LiteLLM & Enterprise AI Gateway,RPM、TPM 与多租户准入,lessons/day-062.md
+63,2027-02-08,9,LiteLLM & Enterprise AI Gateway,第 9 周验收：网关策略与故障回归,lessons/day-063.md
+64,2027-02-09,10,AI Observability & SRE,LLM 请求指标：TTFT、TPOT 与 ITL,lessons/day-064.md
+65,2027-02-10,10,AI Observability & SRE,Prometheus Histogram 与可聚合延迟,lessons/day-065.md
+66,2027-02-11,10,AI Observability & SRE,OpenTelemetry 与跨组件 Trace,lessons/day-066.md
+67,2027-02-12,10,AI Observability & SRE,SLI、错误预算与多窗口 Burn Rate,lessons/day-067.md
+68,2027-02-13,10,AI Observability & SRE,指标标签基数与遥测成本,lessons/day-068.md
+69,2027-02-14,10,AI Observability & SRE,推理延迟事故：区分排队、计算与中断,lessons/day-069.md
+70,2027-02-15,10,AI Observability & SRE,第 10 周验收：推理 SLO 与值班手册,lessons/day-070.md
+71,2027-02-16,11,Distributed Inference & NCCL,Tensor Parallelism：分片与 AllReduce,lessons/day-071.md
+72,2027-02-17,11,Distributed Inference & NCCL,Pipeline Parallelism：分层、填充与气泡,lessons/day-072.md
+73,2027-02-18,11,Distributed Inference & NCCL,Data Parallelism：服务副本与模型内存,lessons/day-073.md
+74,2027-02-19,11,Distributed Inference & NCCL,NCCL Ring AllReduce 与带宽下界,lessons/day-074.md
+75,2027-02-20,11,Distributed Inference & NCCL,Collective 顺序、Rank 与超时排查,lessons/day-075.md
+76,2027-02-21,11,Distributed Inference & NCCL,互联拓扑与 TP/PP 放置,lessons/day-076.md
+77,2027-02-22,11,Distributed Inference & NCCL,第 11 周验收：分布式推理部署决策,lessons/day-077.md
+78,2027-02-23,12,llm-d & Intelligent Scheduling,llm-d：InferencePool 与 EPP 入口选择,lessons/day-078.md
+79,2027-02-24,12,llm-d & Intelligent Scheduling,Queue-aware 与 Prefix-aware Scoring,lessons/day-079.md
+80,2027-02-25,12,llm-d & Intelligent Scheduling,Prefix Cache 命中、隔离与失效,lessons/day-080.md
+81,2027-02-26,12,llm-d & Intelligent Scheduling,Prefill/Decode 分离与 KV 传输下界,lessons/day-081.md
+82,2027-02-27,12,llm-d & Intelligent Scheduling,请求公平性、优先级与流量保护,lessons/day-082.md
+83,2027-02-28,12,llm-d & Intelligent Scheduling,评测路由策略：固定工作负载与对照,lessons/day-083.md
+84,2027-03-01,12,llm-d & Intelligent Scheduling,第 12 周验收：llm-d 路由与回滚方案,lessons/day-084.md
+85,2027-03-02,13,CUDA Kernel & Triton,Triton Program、Tile 与 Mask,lessons/day-085.md
+86,2027-03-03,13,CUDA Kernel & Triton,Coalescing 与内存事务,lessons/day-086.md
+87,2027-03-04,13,CUDA Kernel & Triton,Roofline 与 Prefill / Decode 瓶颈,lessons/day-087.md
+88,2027-03-05,13,CUDA Kernel & Triton,Tiled Matmul 与累加精度,lessons/day-088.md
+89,2027-03-06,13,CUDA Kernel & Triton,Online Softmax 与 FlashAttention,lessons/day-089.md
+90,2027-03-07,13,CUDA Kernel & Triton,Kernel Fusion 与 Launch 成本,lessons/day-090.md
+91,2027-03-08,13,CUDA Kernel & Triton,第 13 周验收：Kernel 正确性与性能假设,lessons/day-091.md
+92,2027-03-09,14,RAG & Evaluation,RAG 摄取、切块与 Provenance,lessons/day-092.md
+93,2027-03-10,14,RAG & Evaluation,Lexical Retrieval 与候选召回,lessons/day-093.md
+94,2027-03-11,14,RAG & Evaluation,Embedding、Hybrid 与 Ranking 基线,lessons/day-094.md
+95,2027-03-12,14,RAG & Evaluation,Context Packing 与引用预算,lessons/day-095.md
+96,2027-03-13,14,RAG & Evaluation,Retrieval Evaluation 与 Recall@k,lessons/day-096.md
+97,2027-03-14,14,RAG & Evaluation,Grounding、拒答与安全来源,lessons/day-097.md
+98,2027-03-15,14,RAG & Evaluation,第 14 周验收：可回归的 RAG,lessons/day-098.md
+99,2027-03-16,15,"Security, Scaling & Cost",企业租户授权与最小权限,lessons/day-099.md
+100,2027-03-17,15,"Security, Scaling & Cost",OIDC / JWT 验证边界,lessons/day-100.md
+101,2027-03-18,15,"Security, Scaling & Cost",遥测数据最小化,lessons/day-101.md
+102,2027-03-19,15,"Security, Scaling & Cost",基于排队压力的 HPA,lessons/day-102.md
+103,2027-03-20,15,"Security, Scaling & Cost",单位成本、吞吐与 SLO Goodput,lessons/day-103.md
+104,2027-03-21,15,"Security, Scaling & Cost",Canary、安全发布与回滚信号,lessons/day-104.md
+105,2027-03-22,15,"Security, Scaling & Cost",第 15 周验收：治理、扩缩容与成本,lessons/day-105.md
+106,2027-03-23,16,System Design & Interview,Capstone：本地推理网关与后端契约,lessons/day-106.md
+107,2027-03-24,16,System Design & Interview,Capstone：租户身份和授权验收,lessons/day-107.md
+108,2027-03-25,16,System Design & Interview,Capstone：配额与过载行为,lessons/day-108.md
+109,2027-03-26,16,System Design & Interview,Capstone：指标契约与 SLO 设计,lessons/day-109.md
+110,2027-03-27,16,System Design & Interview,Capstone：依赖故障、Readiness 与降级,lessons/day-110.md
+111,2027-03-28,16,System Design & Interview,Capstone：灰度验证与生产拓扑 ADR,lessons/day-111.md
+112,2027-03-29,16,System Design & Interview,最终验收：Enterprise LLM Platform 与面试,lessons/day-112.md

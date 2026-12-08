@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AI Infrastructure Academy 的 16 周中文课程、实验与验收指南。">
+  <title>AI Infrastructure Academy</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>AI Infrastructure Academy</h1>
+      <p>16 周 · 112 天 · 每日 60 分钟 · 从本地推理到 Enterprise LLM Platform</p>
+      <p>计划日期 2026-12-08 至 2027-03-29（Australia/Brisbane）。每周第七天为验收与复盘。</p>
+      <nav>
+        <a href="lessons/day-001.html">从 Day 001 开始</a>
+        <a href="guide.html">学习指南与实验环境</a>
+        <a href="roadmap.csv" download>下载路线图</a>
+      </nav>
+    </header>
+    <label for="search">按天数、主题或模块找课程</label>
+    <input id="search" type="search" placeholder="例如 KV Cache、Day 006 或 Week 12">
+    <p id="empty" role="status" hidden>没有找到课程。</p>
+    <div id="weeks"><!-- COURSE_INDEX --></div>
+  </main>
+</body>
+</html>
