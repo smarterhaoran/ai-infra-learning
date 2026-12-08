@@ -7,7 +7,7 @@ A 16-week, 112-day hands-on course. Start with local LLM inference, then work th
 
 ## How to study
 
-Spend 20 minutes on theory and primary sources, 30 minutes on the lab, and 10 minutes on the review questions. Each lesson links to the relevant reading and lab source. On the seventh day of each week, rerun the key experiments, assess what you learned, and record what still needs verification. Start with the local exercises while you arrange access to specialized hardware.
+Spend 20 minutes on theory and reading, 30 minutes on the lab, and 10 minutes on the review questions. If you are new to LLMs, start with the learning objectives and the analogy. Try explaining the idea in your own words, then follow the reading route to the details you need for that lesson. Start with the named section of the reference and revisit deeper implementation details as needed. Predict one lab result before you run it, then check your prediction against the output. On the seventh day of each week, rerun the key experiments, assess what you learned, and record what still needs verification. Start with the local exercises while you arrange access to specialized hardware.
 
 | Weeks | Focus | Portfolio artifacts |
 | --- | --- | --- |
