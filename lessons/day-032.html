@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 032 · SLO、尾延迟与推理 Goodput · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-031.html">上一课</a><a href="day-033.html">下一课</a></nav><article class="article-body"><h1>Day 032/112 — SLO、尾延迟与推理 Goodput</h1>
+<p>第 5 周 · 2027-01-08 Australia/Brisbane · 60 分钟</p>
+<p><code>Day 032/112</code> 是计划位置。学习状态以本地 <code>progress.csv</code> 的验收记录为准。</p>
+<h2>理论与阅读（20 分钟）</h2>
+<p>Goodput 计算同时满足目标的成功请求数，再除以时间。TTFT 和 TPOT 单独的 p95 达标不能直接推出联合达标率，因为两组慢请求可能不重叠。错误和超时应保留为分母中的尝试。</p>
+<pre><code class="language-text">Requests → successful outcomes → joint SLO check → goodput
+</code></pre>
+<p>阅读 <strong>Understanding the Latency Metrics 与 --goodput</strong>，将阅读中的对象或指标映射到上面的链路。 <a href="https://docs.vllm.ai/en/stable/benchmarking/cli/">vLLM Benchmark CLI</a></p>
+<h2>动手实验（30 分钟）</h2>
+<p>在仓库根目录用 Python 3 运行。Mac 或 Fedora 可用，实验默认使用标准库，无需云账号。本实验使用合成请求数据，输出用于复核容量假设。Day 30 的可选 Ollama 命令会产生本机实测。 <a href="../labs/weeks/week-05.py">实验源码</a></p>
+<pre><code class="language-bash">python3 labs/weeks/week-05.py 32
+</code></pre>
+<p>预期结果</p>
+<pre><code class="language-text">accepted/s=2.5 success/s=2.0 goodput/s=1.0
+</code></pre>
+<p>逐条写出失败原因。将 TTFT 放宽至 120ms，再将 TPOT 门槛放宽至 35ms，说明增益。</p>
+<h3>源码与排障</h3>
+<p>在实验源码中定位 <code>goodput</code>，记录传入的参数如何决定结果。</p>
+<p>定位 calculate_metrics，找到请求成功条件和 SLO 门槛如何组合。 <a href="https://github.com/vllm-project/vllm/blob/main/vllm/benchmarks/serve.py">vLLM serve.py</a></p>
+<p>仪表盘吞吐正常但用户反馈卡顿时，按输入长度或请求类型比较分层 goodput。</p>
+<h2>总结与验收（10 分钟）</h2>
+<p>先独立回答，再对照参考答案。</p>
+<ol>
+<li><strong>失败请求是否算成功吞吐？</strong> 不算。</li>
+<li><strong>为什么同时检查多个门槛？</strong> 每项指标可以由不同请求违反。</li>
+<li><strong>测量窗口为何重要？</strong> 它是 goodput 的时间分母。</li>
+</ol>
+<p>验收需要保留基线和变更后结果，解释关键差异以及本次实验的验证边界。个人证据保存在本地 <code>study-notes/day-032.md</code>，提交时仅保存可公开的实验改动。</p>
+<ul>
+<li>GitHub 文件路径 <code>lessons/day-032.md</code> 和 <code>labs/weeks/week-05.py</code></li>
+<li>Commit message <code>lab(day-032): record reproducible inference exercise</code></li>
+</ul></article></main></body></html>

@@ -1,0 +1,33 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 031 · Open-loop 负载、并发与排队拐点 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-030.html">上一课</a><a href="day-032.html">下一课</a></nav><article class="article-body"><h1>Day 031/112 — Open-loop 负载、并发与排队拐点</h1>
+<p>第 5 周 · 2027-01-07 Australia/Brisbane · 60 分钟</p>
+<p><code>Day 031/112</code> 是计划位置。学习状态以本地 <code>progress.csv</code> 的验收记录为准。</p>
+<h2>理论与阅读（20 分钟）</h2>
+<p>Open-loop 驱动器按到达过程注入流量，过载时出现排队或拒绝。Closed-loop 固定活跃并发，服务变慢会自动降低发送速率。稳定系统中 Little's law 将平均在系统请求数与到达率、平均驻留时长相连。</p>
+<pre><code class="language-text">arrival clock → Queue → Worker → completion
+</code></pre>
+<p>阅读 <strong>Performance Benchmarking 与 request rate</strong>，将阅读中的对象或指标映射到上面的链路。 <a href="https://docs.vllm.ai/en/stable/benchmarking/cli/">vLLM Benchmark CLI</a></p>
+<h2>动手实验（30 分钟）</h2>
+<p>在仓库根目录用 Python 3 运行。Mac 或 Fedora 可用，实验默认使用标准库，无需云账号。本实验使用合成请求数据，输出用于复核容量假设。Day 30 的可选 Ollama 命令会产生本机实测。 <a href="../labs/weeks/week-05.py">实验源码</a></p>
+<pre><code class="language-bash">python3 labs/weeks/week-05.py 31
+</code></pre>
+<p>预期结果</p>
+<pre><code class="language-text">arrival=12.50 req/s p95_queue=0ms
+arrival=20.00 req/s p95_queue=0ms
+arrival=28.57 req/s p95_queue=420ms
+</code></pre>
+<p>加入 55ms 和 45ms 两个到达间隔，再改成交替的 30ms 与 70ms 服务时间。记录队列分位数。</p>
+<h3>源码与排障</h3>
+<p>在实验源码中定位 <code>load_curve</code>，记录传入的参数如何决定结果。</p>
+<p>若压测时队列空而客户端慢，检查连接池、驱动机 CPU 和实际发送速率。</p>
+<h2>总结与验收（10 分钟）</h2>
+<p>先独立回答，再对照参考答案。</p>
+<ol>
+<li><strong>固定 50ms 服务时间的理论吞吐？</strong> 20 req/s。</li>
+<li><strong>为何线上避免长期满载？</strong> 波动会积累等待。</li>
+<li><strong>开放环路能测到什么？</strong> 设计到达压力下的延迟和拒绝。</li>
+</ol>
+<p>验收需要保留基线和变更后结果，解释关键差异以及本次实验的验证边界。个人证据保存在本地 <code>study-notes/day-031.md</code>，提交时仅保存可公开的实验改动。</p>
+<ul>
+<li>GitHub 文件路径 <code>lessons/day-031.md</code> 和 <code>labs/weeks/week-05.py</code></li>
+<li>Commit message <code>lab(day-031): record reproducible inference exercise</code></li>
+</ul></article></main></body></html>

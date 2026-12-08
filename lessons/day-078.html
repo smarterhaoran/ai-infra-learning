@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 078 · llm-d：InferencePool 与 EPP 入口选择 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-077.html">上一课</a><a href="day-079.html">下一课</a></nav><article class="article-body"><h1>Day 078/112 — llm-d：InferencePool 与 EPP 入口选择</h1>
+<p>2027-02-23（Australia/Brisbane） · Week 12 · 60 分钟。Day 编号表示计划进度，个人验收以本地进度表为准。</p>
+<h2>理论（20 分钟）</h2>
+<p>Inference Gateway 根据路由关联的 InferencePool 约束候选实例。Endpoint Picker 在候选中看 ready、队列和缓存等信息，再选较合适的模型服务器。把资源注册、请求约束、后端健康与评分拆开观察，避免把所有路由失败归为 GPU 过载。</p>
+<pre><code class="language-text">客户端 → Gateway/HTTPRoute → InferencePool → EPP → 推理 Pod
+</code></pre>
+<p>阅读范围为 README 的 Concepts and Definitions 与 llm-d 的 Optimized Baseline。 <a href="https://github.com/kubernetes-sigs/gateway-api-inference-extension">Gateway API Inference Extension</a> · <a href="https://github.com/llm-d/llm-d">llm-d</a></p>
+<h2>实验（30 分钟）</h2>
+<p>必做实验使用 Python 3.10+、合成状态与固定负载。真实 llm-d/Kubernetes 的性能或收敛须在自有环境另外测量。从仓库根目录运行 <a href="../labs/weeks/week-12.py">实验脚本</a>。</p>
+<pre><code class="language-bash">python3 labs/weeks/week-12.py pool
+</code></pre>
+<p>运行候选资格检查，把 b 切换为 ready、c 保持另一个 pool，更新断言。写出 pool 空时 503 应检查的配置证据。</p>
+<p>预期结果为 <code>eligible=['a']</code>。调整实验输入时同步修改对应断言，先写下预测值。</p>
+<h3>源码走读与排障</h3>
+<p>对照实验 eligible() 与 Inference Extension 的池选择机制。真实环境用 kubectl api-resources 核对 CRD，再 inspect HTTPRoute 状态、selector、Ready 与 EPP 连接。</p>
+<h3>有自有 Kubernetes 集群时的核对</h3>
+<p>先从 llm-d Quickstart 选择符合当前 Gateway provider 与加速卡的 Optimized Baseline。只在允许部署的实验集群使用其版本化安装步骤。安装后可执行这些只读命令来巡视入口资源。</p>
+<pre><code class="language-bash">kubectl config current-context
+kubectl api-resources --api-group=inference.networking.k8s.io
+kubectl get httproute,inferencepool -A
+</code></pre>
+<p>检查 Gateway 控制器的 HTTPRoute Conditions 与 InferencePool 的 selector 是否关联预期模型 Pod。当前资源种类和状态取决于已安装的 CRD 版本。</p>
+<h2>总结与考核（10 分钟）</h2>
+<ol>
+<li>InferencePool 应表达什么？</li>
+<li>评分是否要处理未就绪端点？</li>
+<li>可用端点非空却没有响应，接着看什么？</li>
+</ol>
+<h3>参考答案</h3>
+<ol>
+<li>服务路由策略的候选模型端点集合及 picker 关联。</li>
+<li>先过滤，再评分。</li>
+<li>Gateway 与 EPP 的配置/连通、picker 日志及转发链。</li>
+</ol>
+<h3>验收与交付</h3>
+<p>运行必做命令、完成一个变体，记录预测、实际输出和一个适用限制。验收通过后由学员确认状态。</p>
+<p>个人验收记录保存到 <code>study-notes/day-078.md</code>。可公开的合成测试和去标识技术总结可放在 GitHub 仓库的 <code>labs/day-078/</code>。建议提交信息为 <code>lab: complete day-078 exercise</code>。</p></article></main></body></html>

@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 087 · Roofline 与 Prefill / Decode 瓶颈 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-086.html">上一课</a><a href="day-088.html">下一课</a></nav><article class="article-body"><h1>Day 087/112 — Roofline 与 Prefill / Decode 瓶颈</h1>
+<p>Week 13 · 计划进度 87/112 · 60 分钟。实际验收看本地进度记录。</p>
+<h2>理论与阅读（20 分钟）</h2>
+<p>Arithmetic intensity 是 FLOP 除以经过所选内存层的字节数。Roofline 给出 min(峰值计算, 带宽×intensity) 的上界。长 prompt 或大 batch 可以重用权重提高 intensity。单 token decode 常更受权重、KV 读取带宽影响，实际点还可能受 launch 或小形状限制。</p>
+<p>必读 <a href="https://triton-lang.org/main/getting-started/tutorials/index.html">Fused Softmax，比较 naive 与 fused 的读写次数</a>。阅读时把正文中的关键机制映射到下面的数据流，写出一个适用边界。</p>
+<pre><code class="language-text">FLOP / bytes → intensity → 两种资源上界 → 实测差距
+</code></pre>
+<h2>动手实验（30 分钟）</h2>
+<p>Python 3.9+，CPU 参考和分析模型。此路径不依赖 CUDA；用支持 Triton 的设备可另外复做官方 GPU 教程。</p>
+<p>在仓库根目录运行，<a href="../labs/weeks/week-13.py">打开实验源码</a>。</p>
+<pre><code class="language-bash">python3 labs/weeks/week-13.py 87
+</code></pre>
+<p><strong>预期结果</strong> — 4、40、80 FLOP/B 对应 2、20、20 TFLOP/s。</p>
+<p><strong>源码阅读</strong> — 在脚本中跟踪 <code>roofline()</code>，沿图标出输入、关键状态和输出。</p>
+<p><strong>动手改动</strong> — 把带宽减半，重新找 ridge point，并在记录中写清单位。</p>
+<p><strong>故障排查</strong> — 实际速度低于上界时先核对计时范围、输入形状和数据精度，再看缓存与 occupancy。</p>
+<h2>知识考核与验收（10 分钟）</h2>
+<p>先在不看答案时口述，再核对实验输出和改动。</p>
+<ol start="0">
+<li><strong>ridge point 是什么？</strong> 峰值 FLOP/s 除以字节/s。</li>
+<li><strong>更高 intensity 是否保证更快？</strong> 还受 tiling、launch、资源占用等约束。</li>
+<li><strong>prefill 和 decode 为何分开分析？</strong> 矩阵形状和重用机会不同。</li>
+</ol>
+<p>归档至 <code>study-notes/day-087.md</code>，附环境、原始输出、修改结果和一个实测局限。Commit message: <code>study(day-087): record week 13 lab evidence</code>。自测并保存证据后，由学员确认验收。</p></article></main></body></html>

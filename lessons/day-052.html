@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 052 · 模型工件、Storage Initializer 与冷启动 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-051.html">上一课</a><a href="day-053.html">下一课</a></nav><article class="article-body"><h1>Day 052/112 — 模型工件、Storage Initializer 与冷启动</h1>
+<p>第 8 周 · 2027-01-28 Australia/Brisbane · 60 分钟</p>
+<p><code>Day 052/112</code> 是计划位置。学习状态以本地 <code>progress.csv</code> 的验收记录为准。</p>
+<h2>理论与阅读（20 分钟）</h2>
+<p>当 URI 和 runtime 配置对应到 storage initializer，initContainer 下载模型后 main 进程才启动。模型工件可从对象存储或镜像等交付。固定工件 revision 或 digest 有助于重现故障、做回滚和避免混用租户凭证。</p>
+<pre><code class="language-text">Storage URI + identity → initializer → shared files → runtime load → readiness
+</code></pre>
+<p>阅读 <strong>StorageInitializerSpec 与 ModelSpec.storageUri</strong>，将阅读中的对象或指标映射到上面的链路。 <a href="https://kserve.github.io/website/docs/reference/crd-api">KServe CRD API</a></p>
+<h2>动手实验（30 分钟）</h2>
+<p>在仓库根目录用 Python 3 运行。Mac 或 Fedora 可用，实验默认使用标准库，无需云账号。本实验使用合成控制面案例。Day 53 会执行本机 loopback HTTP；KServe controller 与 OpenShift 平台的验收需要真实集群。 <a href="../labs/weeks/week-08.py">实验源码</a></p>
+<pre><code class="language-bash">python3 labs/weeks/week-08.py 52
+</code></pre>
+<p>预期结果</p>
+<pre><code class="language-text">artifact=academy-example-artifact-v1 sha256_matches=True
+artifact=academy-example-artifact-v2 sha256_matches=False
+</code></pre>
+<p>比较两个 fixture 的 SHA-256，修改 artifact 版本再比较。设计下载、解包、模型加载和 readiness 的分段时间记录。</p>
+<h3>源码与排障</h3>
+<p>在实验源码中定位 <code>storage_gate</code>，记录传入的参数如何决定结果。</p>
+<p>Init 容器失败时先看自己的日志和事件，再查身份、连通性、对象地址、空间与分发摘要。</p>
+<h2>总结与验收（10 分钟）</h2>
+<p>先独立回答，再对照参考答案。</p>
+<ol>
+<li><strong>Init 失败时 main 会启动吗？</strong> 成功完成所需 init 前不会。</li>
+<li><strong>摘要匹配能证明是谁发布的吗？</strong> 只证明内容与预期一致，来源需独立证据。</li>
+<li><strong>为什么权重下载应从 TTFT 拆出？</strong> 它属于服务冷启动，需单独归因。</li>
+</ol>
+<p>验收需要保留基线和变更后结果，解释关键差异以及本次实验的验证边界。个人证据保存在本地 <code>study-notes/day-052.md</code>，提交时仅保存可公开的实验改动。</p>
+<ul>
+<li>GitHub 文件路径 <code>lessons/day-052.md</code> 和 <code>labs/weeks/week-08.py</code></li>
+<li>Commit message <code>lab(day-052): record reproducible inference exercise</code></li>
+</ul></article></main></body></html>

@@ -1,0 +1,28 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 006 · KV Cache · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-005.html">上一课</a><a href="day-007.html">下一课</a></nav><article class="article-body"><h1>Day 006/112 — KV Cache</h1>
+<p>第 1/16 周 · 课程进度 6/112 · 60 分钟</p>
+<h2>理论与阅读 · 20 分钟</h2>
+<p>每个 token 每层持久化一份 K 和一份 V。标准 dense cache 的理论字节量为 2 × L × T × H_kv × D × B，其中 L 是层数，T 是实际保留的 token 数，H_kv 是 KV heads，D 是 head dimension，B 是元素字节数。多请求占用按各序列累加；分页进位、allocator、workspace 和权重再另计。GQA 让多个 Q heads 共享一个 KV head，直接压低 cache 量。</p>
+<pre><code class="language-text">request token → each layer → one K and one V → per-sequence storage
+new Q → read visible cached K/V → weighted V sum
+</code></pre>
+<p>读 <a href="https://skyzh.github.io/tiny-llm/">Tiny-LLM</a> 的 Course Roadmap 中 Week 2 Day 1，观察 chunked storage 如何随请求增长。</p>
+<h2>动手实验 · 30 分钟</h2>
+<p>用 Python 标准库复现关键数学关系，Mac 和 Fedora 都可以跑。下载 <a href="../labs/weeks/week-01.py">实验源码</a>，在仓库根目录执行。</p>
+<pre><code class="language-bash">python3 labs/weeks/week-01.py 6
+</code></pre>
+<p><strong>预期结果</strong></p>
+<p>4096 token 的 8 KV heads 是 512 MiB，32 heads 是 2048 MiB。</p>
+<p>把 B 从 2 改成 1，手算结果并验证。记录该结果假设理想定长元素，量化 scale 和对齐需要另计。</p>
+<h3>源码与排障</h3>
+<p>读 <code>kv_mib()</code> 的系数 2 和 2**20。将 <code>heads</code> 与模型配置中的 <code>num_key_value_heads</code> 核对。</p>
+<p>若实际内存远高于算式，先确认测量的是进程总量还是 active KV 分配，再检查上下文长度、块进位和权重常驻。</p>
+<h2>考核与总结 · 10 分钟</h2>
+<ol>
+<li><strong>为什么公式用 H_kv 而非 H_q？</strong> 长期保存的是 K/V，多个 Q head 可以共享它们。</li>
+<li><strong>为什么要除以 2²⁰？</strong> MiB 按 1,048,576 字节计。</li>
+<li><strong>上下文长度翻倍时该模型的 KV 容量如何变化？</strong> 其他项固定时线性翻倍。</li>
+</ol>
+<h2>验收与 GitHub 交付</h2>
+<p>在 <code>study-notes/day-006.md</code> 记录环境、命令、基线输出、改变的参数、结果和解释。保留失败与修正记录作为验收证据。
+确认实验和考核通过后，提供本地证据再将当天标记为 <code>DONE</code>。</p>
+<p>Commit Message 为 <code>lab(day-006): document KV Cache</code>。</p></article></main></body></html>

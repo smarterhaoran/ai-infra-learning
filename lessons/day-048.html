@@ -1,0 +1,34 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 048 · Namespace GPU 配额、优先级与抢占 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-047.html">上一课</a><a href="day-049.html">下一课</a></nav><article class="article-body"><h1>Day 048/112 — Namespace GPU 配额、优先级与抢占</h1>
+<p>第 7 周 · 2027-01-24 Australia/Brisbane · 60 分钟</p>
+<p><code>Day 048/112</code> 是计划位置。学习状态以本地 <code>progress.csv</code> 的验收记录为准。</p>
+<h2>理论与阅读（20 分钟）</h2>
+<p>ResourceQuota 在 admission 阶段按 namespace 限制 GPU requests。PriorityClass 影响排队顺位并可触发抢占，但不会绕过 namespace quota 或制造设备。Online 与 batch 可用不同类别、容量保留和独立队列。</p>
+<pre><code class="language-text">Admission quota → Scheduler priority → Resource fit → possible preemption
+</code></pre>
+<p>阅读 <strong>Resource Quota For Extended Resources</strong>，将阅读中的对象或指标映射到上面的链路。 <a href="https://kubernetes.io/docs/concepts/policy/resource-quotas/">Kubernetes ResourceQuota</a></p>
+<h2>动手实验（30 分钟）</h2>
+<p>在仓库根目录用 Python 3 运行。Mac 或 Fedora 可用，实验默认使用标准库，无需云账号。本实验使用合成节点及事件。真实调度、MIG 隔离和 NUMA 对齐需要从目标集群采集证据。 <a href="../labs/weeks/week-07.py">实验源码</a></p>
+<pre><code class="language-bash">python3 labs/weeks/week-07.py 48
+</code></pre>
+<p>预期结果</p>
+<pre><code class="language-text">quota_used=1 requested=1 free_on_node=0 Pending: capacity
+quota_used=2 requested=1 free_on_node=4 Rejected: quota
+quota_used=0 requested=1 free_on_node=2 Feasible
+</code></pre>
+<p>把 quota 从 2 改成 3，重跑并区分 Rejected、Pending 和 Feasible。写出两类服务的保留容量。</p>
+<h3>源码与排障</h3>
+<p>在实验源码中定位 <code>quota</code>，记录传入的参数如何决定结果。</p>
+<p>读 Non-preempting PriorityClass，说明高优先级而不抢占的 workload 仍可能等待。 <a href="https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/">Kubernetes Pod Priority and Preemption</a></p>
+<p>API 被拒时检查 ResourceQuota；资源已创建却 Pending 时检查 FailedScheduling 和候选节点。</p>
+<h2>总结与验收（10 分钟）</h2>
+<p>先独立回答，再对照参考答案。</p>
+<ol>
+<li><strong>GPU 配额键怎么写？</strong> requests.nvidia.com/gpu，资源名须匹配。</li>
+<li><strong>配额通过一定能运行吗？</strong> 还要满足节点容量与约束。</li>
+<li><strong>Priority 可以绕过配额吗？</strong> 不能。</li>
+</ol>
+<p>验收需要保留基线和变更后结果，解释关键差异以及本次实验的验证边界。个人证据保存在本地 <code>study-notes/day-048.md</code>，提交时仅保存可公开的实验改动。</p>
+<ul>
+<li>GitHub 文件路径 <code>lessons/day-048.md</code> 和 <code>labs/weeks/week-07.py</code></li>
+<li>Commit message <code>lab(day-048): record reproducible inference exercise</code></li>
+</ul></article></main></body></html>

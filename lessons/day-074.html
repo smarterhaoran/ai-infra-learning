@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 074 · NCCL Ring AllReduce 与带宽下界 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-073.html">上一课</a><a href="day-075.html">下一课</a></nav><article class="article-body"><h1>Day 074/112 — NCCL Ring AllReduce 与带宽下界</h1>
+<p>2027-02-19（Australia/Brisbane） · Week 11 · 60 分钟。Day 编号表示计划进度，个人验收以本地进度表为准。</p>
+<h2>理论（20 分钟）</h2>
+<p>理想 N rank ring AllReduce 由 ReduceScatter 与 AllGather 组成，每阶段 N−1 步，每步传约 1/N 数据。每 rank 发送量约 2(N−1)/N × B，大消息主要受带宽限制，小消息则受每步启动延迟和拓扑影响。NCCL 可选其他算法。</p>
+<pre><code class="language-text">rank0 → rank1 → rank2 → rank3 → rank0。ReduceScatter 后 AllGather
+</code></pre>
+<p>阅读范围为 AllReduce、AllGather、ReduceScatter。读输出布局与 rank 语义。 <a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html">NCCL Collective Operations</a> · <a href="https://github.com/NVIDIA/nccl-tests">NCCL Tests</a></p>
+<h2>实验（30 分钟）</h2>
+<p>必做实验使用 Python 3.10+ 和 CPU。本节可练习数值语义、估算与排查。NCCL 实测需要自有 NVIDIA 环境。从仓库根目录运行 <a href="../labs/weeks/week-11.py">实验脚本</a>。</p>
+<pre><code class="language-bash">python3 labs/weeks/week-11.py ring
+</code></pre>
+<p>保持消息 64MiB，用两档带宽对比理想下界。随后将 rank 数改为 8，加每步 10µs 的启动开销，手算总和。</p>
+<p>预期结果为 <code>每 rank 96MiB，16GiB/s 时约 5.859ms，64GiB/s 时约 1.465ms</code>。调整实验输入时同步修改对应断言，先写下预测值。</p>
+<h3>源码走读与排障</h3>
+<p>走读 ring() 的 MiB/GiB 换算。真实环境如有自有 NVIDIA GPU，参阅 nccl-tests 的 Performance 解读 algbw 与 busbw，并记录拓扑。</p>
+<h2>总结与考核（10 分钟）</h2>
+<ol>
+<li>两个阶段为何都要 N−1 步？</li>
+<li>为什么把公式叫下界？</li>
+<li>为什么 PyTorch Gloo 数值实验不能测 NCCL 性能？</li>
+</ol>
+<h3>参考答案</h3>
+<ol>
+<li>每个分块需跨其余 rank 完成归约并分发。</li>
+<li>未包含同步、内核、拓扑及共享链路。</li>
+<li>后端和设备路径不同。</li>
+</ol>
+<h3>验收与交付</h3>
+<p>运行必做命令、完成一个变体，记录预测、实际输出和一个适用限制。验收通过后由学员确认状态。</p>
+<p>个人验收记录保存到 <code>study-notes/day-074.md</code>。可公开的合成测试和去标识技术总结可放在 GitHub 仓库的 <code>labs/day-074/</code>。建议提交信息为 <code>lab: complete day-074 exercise</code>。</p></article></main></body></html>

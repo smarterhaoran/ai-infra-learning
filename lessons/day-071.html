@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 071 · Tensor Parallelism：分片与 AllReduce · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-070.html">上一课</a><a href="day-072.html">下一课</a></nav><article class="article-body"><h1>Day 071/112 — Tensor Parallelism：分片与 AllReduce</h1>
+<p>2027-02-16（Australia/Brisbane） · Week 11 · 60 分钟。Day 编号表示计划进度，个人验收以本地进度表为准。</p>
+<h2>理论（20 分钟）</h2>
+<p>把线性层 Y=XW 沿 W 输入维切分时，每个 rank 得到同形状部分和，再 AllReduce 相加。按输出维切分时每个 rank 得到不同的输出列，下一层安排决定是否需要 AllGather。TP 降低单卡权重消耗，但频繁 collective 让高带宽低延迟互联很重要。</p>
+<pre><code class="language-text">X0×W0 + X1×W1 → rank 部分和 → AllReduce → 完整 Y
+</code></pre>
+<p>阅读范围为 Single-Node Multi-GPU 或 Tensor parallel deployment。 <a href="https://docs.vllm.ai/en/latest/serving/parallelism_scaling/">vLLM Parallelism and Scaling</a> · <a href="https://github.com/vllm-project/vllm/blob/main/vllm/distributed/parallel_state.py">vLLM 并行组源码</a></p>
+<h2>实验（30 分钟）</h2>
+<p>必做实验使用 Python 3.10+ 和 CPU。本节可练习数值语义、估算与排查。NCCL 实测需要自有 NVIDIA 环境。从仓库根目录运行 <a href="../labs/weeks/week-11.py">实验脚本</a>。</p>
+<pre><code class="language-bash">python3 labs/weeks/week-11.py tp
+</code></pre>
+<p>手算 X=[1,2,3] 乘 3×2 权重，运行脚本验证，再把 shard 切成 (0,) 与 (1,2)，保持输出一致。</p>
+<p>预期结果为 <code>partials=[[1, 2], [3, 3]] reduced=[4, 5]</code>。调整实验输入时同步修改对应断言，先写下预测值。</p>
+<h3>源码走读与排障</h3>
+<p>比对 vLLM 并行状态源码中 TP group 与 tensor_model_parallel_all_reduce 的入口。定位数值偏差先比较每 shard 的输入范围与输出形状。</p>
+<h2>总结与考核（10 分钟）</h2>
+<ol>
+<li>为何输入维分片需要 sum？</li>
+<li>哪个 collective 适合拼不同列？</li>
+<li>TP 首先缓解什么？</li>
+</ol>
+<h3>参考答案</h3>
+<ol>
+<li>分片计算的是同一输出分量的部分贡献。</li>
+<li>AllGather（若需要每个 rank 拿到整体）。</li>
+<li>单设备模型内存压力，也可能改善某些计算吞吐。</li>
+</ol>
+<h3>验收与交付</h3>
+<p>运行必做命令、完成一个变体，记录预测、实际输出和一个适用限制。验收通过后由学员确认状态。</p>
+<p>个人验收记录保存到 <code>study-notes/day-071.md</code>。可公开的合成测试和去标识技术总结可放在 GitHub 仓库的 <code>labs/day-071/</code>。建议提交信息为 <code>lab: complete day-071 exercise</code>。</p></article></main></body></html>

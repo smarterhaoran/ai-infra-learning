@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 027 · SGLang RadixAttention 与引擎对比 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-026.html">上一课</a><a href="day-028.html">下一课</a></nav><article class="article-body"><h1>Day 027/112 — SGLang RadixAttention 与引擎对比</h1>
+<p>第 4/16 周 · 课程进度 27/112 · 60 分钟</p>
+<h2>理论与阅读 · 20 分钟</h2>
+<p>SGLang 使用 radix tree 表示已有 token 前缀，节点或边可关联缓存位置。多条请求共享前缀时局部结构可重用，追加 token 后只需继续匹配原有分支。压缩 radix tree 允许一条边表示多个 token；本实验用未压缩 Trie 保留分支语义。对比引擎时使用相同模型、精度、负载和契约。</p>
+<pre><code class="language-text">request token path → radix lookup → longest match → reuse KV → extend suffix
+</code></pre>
+<p>读 <a href="https://arxiv.org/abs/2312.07104">SGLang 论文</a> 的 RadixAttention 段与 <a href="https://docs.sglang.io/">SGLang 官方文档</a> 的 Performance &amp; Runtime，区分 API 和 runtime 优化。</p>
+<h2>动手实验 · 30 分钟</h2>
+<p>先运行本地调度模型。ticks 和示例延迟用于解释机制，真实推理性能需另行实测。下载 <a href="../labs/weeks/week-04.py">实验源码</a>，在仓库根目录执行。</p>
+<pre><code class="language-bash">python3 labs/weeks/week-04.py 27
+</code></pre>
+<p><strong>预期结果</strong></p>
+<p>三例最长匹配长度依次为 3、3、1。</p>
+<p>插入 [1,2,8,4] 后用 [1,2,8,3] 查找，记录其路径与 [1,2,9,8] 的公共分支长度。</p>
+<h3>源码与排障</h3>
+<p><code>PrefixTrie.add()</code> 逐 token 建路径，<code>match()</code> 遇到缺失子节点停止。在论文图里找分支新增与 cache eviction 的角色。</p>
+<p>缓存实验无收益时先确保发送的是共同的 token 前缀和同一引擎实例，记录 cold/warm 及模型/tokenizer 版本，控制 request mix。</p>
+<h2>考核与总结 · 10 分钟</h2>
+<ol>
+<li><strong>Radix tree 怎样压缩路径？</strong> 没有分支的连续 token 可合成一条边。</li>
+<li><strong>与 hash block cache 相比两者的共同点是什么？</strong> 都基于相同前缀及上下文复用已计算的 K/V。</li>
+<li><strong>比较两引擎时如何控制变量？</strong> 固定模型/精度、输入输出长度、并发与请求到达过程，并分别报告 cold/warm。</li>
+</ol>
+<h2>验收与 GitHub 交付</h2>
+<p>在 <code>study-notes/day-027.md</code> 记录环境、命令、基线输出、改变的参数、结果和解释。保留失败与修正记录作为验收证据。
+确认实验和考核通过后，提供本地证据再将当天标记为 <code>DONE</code>。</p>
+<p>Commit Message 为 <code>lab(day-027): document SGLang RadixAttention 与引擎对比</code>。</p></article></main></body></html>

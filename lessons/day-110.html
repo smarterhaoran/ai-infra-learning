@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 110 · Capstone：依赖故障、Readiness 与降级 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-109.html">上一课</a><a href="day-111.html">下一课</a></nav><article class="article-body"><h1>Day 110/112 — Capstone：依赖故障、Readiness 与降级</h1>
+<p>Week 16 · 计划进度 110/112 · 60 分钟。实际验收看本地进度记录。</p>
+<h2>理论与阅读（20 分钟）</h2>
+<p>故障演练模拟上游推理不可用，入口仍可接流量并给出 503。Liveness 决定何时重启，readiness 决定是否可接流量。上游故障直接绑定 liveness 容易让健康的入口同时反复重启。</p>
+<p>必读 <a href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/">Progressing Deployment 与 Failed Deployment；结合探针定义</a>。阅读时把正文中的关键机制映射到下面的数据流，写出一个适用边界。</p>
+<pre><code class="language-text">upstream failure → bounded error → signal → route away or degrade
+</code></pre>
+<h2>动手实验（30 分钟）</h2>
+<p>Python 3.9+，使用 loopback HTTP，无外部网络依赖。可选真实后端使用本地 Ollama。示例限本机。</p>
+<p>在仓库根目录运行，<a href="../labs/weeks/week-16.py">打开实验源码</a>。</p>
+<pre><code class="language-bash">python3 labs/weeks/week-16.py 110
+</code></pre>
+<p><strong>预期结果</strong> — 推理 503，网关 /health 200。</p>
+<p><strong>源码阅读</strong> — 在脚本中跟踪 <code>unavailable() and scenario(110)</code>，沿图标出输入、关键状态和输出。</p>
+<p><strong>动手改动</strong> — 为公开平台写一条 incident runbook：识别、限制重试、隔离故障、验证恢复。</p>
+<p><strong>故障排查</strong> — 大量 503 时首先确定 gateway 和后端的健康状态、超时及剩余容量，再决定是否摘除。</p>
+<h2>知识考核与验收（10 分钟）</h2>
+<p>先在不看答案时口述，再核对实验输出和改动。</p>
+<ol start="0">
+<li><strong>liveness 200 为何还能 503？</strong> 入口进程活着，但不能完成依赖调用。</li>
+<li><strong>降级为何要限重试？</strong> 避免故障触发放大流量。</li>
+<li><strong>恢复条件？</strong> 用真实推理探针和 SLO 逐步恢复流量。</li>
+</ol>
+<p>归档至 <code>study-notes/day-110.md</code>，附环境、原始输出、修改结果和一个实测局限。Commit message: <code>study(day-110): record week 16 lab evidence</code>。自测并保存证据后，由学员确认验收。</p></article></main></body></html>

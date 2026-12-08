@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 083 · 评测路由策略：固定工作负载与对照 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-082.html">上一课</a><a href="day-084.html">下一课</a></nav><article class="article-body"><h1>Day 083/112 — 评测路由策略：固定工作负载与对照</h1>
+<p>2027-02-28（Australia/Brisbane） · Week 12 · 60 分钟。Day 编号表示计划进度，个人验收以本地进度表为准。</p>
+<h2>理论（20 分钟）</h2>
+<p>比较路由策略时固定流量到达过程、输入/输出长度、缓存预热条件和模型版本。报告 TTFT 与 ITL 的分布、SLO goodput 和 queue saturation。仅用平均耗时会掩盖长尾。当前实验以两组静态 prompt 观察策略选择，作为真实 replay 的假设生成。</p>
+<pre><code class="language-text">相同 workload → Queue-only / Cache-only / Weighted → 对照指标
+</code></pre>
+<p>阅读范围为 README 的运行 benchmark 与 workload 工作流，记录可复现参数。 <a href="https://github.com/llm-d/llm-d-benchmark">llm-d Benchmark</a></p>
+<h2>实验（30 分钟）</h2>
+<p>必做实验使用 Python 3.10+、合成状态与固定负载。真实 llm-d/Kubernetes 的性能或收敛须在自有环境另外测量。从仓库根目录运行 <a href="../labs/weeks/week-12.py">实验脚本</a>。</p>
+<pre><code class="language-bash">python3 labs/weeks/week-12.py benchmark
+</code></pre>
+<p>跑混合长短和全短两组 prompt。对照 mean/max，再加相同长度长请求，观察缓存策略。写出真实验收要固定的三项输入。</p>
+<p>预期结果为 <code>混合组 weighted 平均 35.5ms。短组 queue-only 与 weighted 都为 13.5ms</code>。调整实验输入时同步修改对应断言，先写下预测值。</p>
+<h3>源码走读与排障</h3>
+<p>实验 benchmark() 没有队列更新或网络随机性。实测时先验证 offered load 相同，按 prompt 和租户 cohort 排查策略偏差。</p>
+<h2>总结与考核（10 分钟）</h2>
+<ol>
+<li>为何同时比较两种 prompt 分布？</li>
+<li>模拟 max 能替代 p99 吗？</li>
+<li>好策略应优化什么？</li>
+</ol>
+<h3>参考答案</h3>
+<ol>
+<li>确认策略适用范围和回归面。</li>
+<li>样本太少，而且没有真实服务分布。</li>
+<li>满足目标 TTFT/ITL 的请求率，并兼顾成本与公平。</li>
+</ol>
+<h3>验收与交付</h3>
+<p>运行必做命令、完成一个变体，记录预测、实际输出和一个适用限制。验收通过后由学员确认状态。</p>
+<p>个人验收记录保存到 <code>study-notes/day-083.md</code>。可公开的合成测试和去标识技术总结可放在 GitHub 仓库的 <code>labs/day-083/</code>。建议提交信息为 <code>lab: complete day-083 exercise</code>。</p></article></main></body></html>

@@ -1,0 +1,35 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 053 · V2 Inference Smoke Test 与 Readiness · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-052.html">上一课</a><a href="day-054.html">下一课</a></nav><article class="article-body"><h1>Day 053/112 — V2 Inference Smoke Test 与 Readiness</h1>
+<p>第 8 周 · 2027-01-29 Australia/Brisbane · 60 分钟</p>
+<p><code>Day 053/112</code> 是计划位置。学习状态以本地 <code>progress.csv</code> 的验收记录为准。</p>
+<h2>理论与阅读（20 分钟）</h2>
+<p>Pod Ready 表明探针条件达成，但客户端还需验证路由、协议、模型名及输出结构。V2 模型请求包含具名 tensor、形状、dtype 与数据。脚本起一个 loopback HTTP server，用真实请求验证简单预测；完整 KServe 部署可复用相同的探测分层。</p>
+<pre><code class="language-text">Client → HTTP path → health or predict → schema validation → result
+</code></pre>
+<p>阅读 <strong>API Definitions 与 Inference Request</strong>，将阅读中的对象或指标映射到上面的链路。 <a href="https://github.com/kserve/open-inference-protocol/blob/main/specification/protocol/inference_rest.md">Open Inference Protocol HTTP/REST</a></p>
+<h2>动手实验（30 分钟）</h2>
+<p>在仓库根目录用 Python 3 运行。Mac 或 Fedora 可用，实验默认使用标准库，无需云账号。本实验使用合成控制面案例。Day 53 会执行本机 loopback HTTP；KServe controller 与 OpenShift 平台的验收需要真实集群。 <a href="../labs/weeks/week-08.py">实验源码</a></p>
+<pre><code class="language-bash">python3 labs/weeks/week-08.py 53
+</code></pre>
+<p>预期结果</p>
+<pre><code class="language-text">readiness=200
+academy-sum FP32 HTTP=200 result=4.0
+academy-sum INT32 HTTP=400 result=expected FP32 features, shape [2]
+missing FP32 HTTP=404 result=unknown model
+</code></pre>
+<p>对照 200、400 和 404 三个结果。修改输入为 3.0 和 7.5，验证 10.5，再把 shape 改成 [1] 验证错误。</p>
+<h3>源码与排障</h3>
+<p>在实验源码中定位 <code>http_smoke</code>，记录传入的参数如何决定结果。</p>
+<p>对照 KServe 官方 sklearn v2 示例的输入张量和 REST 调用方式。 <a href="https://kserve.github.io/website/docs/model-serving/predictive-inference/frameworks/sklearn">Scikit-learn REST example</a></p>
+<p>Readiness 通过而请求失败时分开检查 model name、content-type、shape 和 service path。</p>
+<h2>总结与验收（10 分钟）</h2>
+<p>先独立回答，再对照参考答案。</p>
+<ol>
+<li><strong>为什么需要端到端请求？</strong> 健康探针不覆盖业务路由和输出合同。</li>
+<li><strong>404 先查什么？</strong> 访问的 URL、Host 和模型名。</li>
+<li><strong>shape 出错如何归因？</strong> 看 tensor schema 和模型输入规格。</li>
+</ol>
+<p>验收需要保留基线和变更后结果，解释关键差异以及本次实验的验证边界。个人证据保存在本地 <code>study-notes/day-053.md</code>，提交时仅保存可公开的实验改动。</p>
+<ul>
+<li>GitHub 文件路径 <code>lessons/day-053.md</code> 和 <code>labs/weeks/week-08.py</code></li>
+<li>Commit message <code>lab(day-053): record reproducible inference exercise</code></li>
+</ul></article></main></body></html>

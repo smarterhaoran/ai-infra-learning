@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 060 · Fallback、Deadline 与流式边界 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-059.html">上一课</a><a href="day-061.html">下一课</a></nav><article class="article-body"><h1>Day 060/112 — Fallback、Deadline 与流式边界</h1>
+<p>2027-02-05（Australia/Brisbane） · Week 9 · 60 分钟。Day 编号表示计划进度，个人验收以本地进度表为准。</p>
+<h2>理论（20 分钟）</h2>
+<p>每次上游尝试都消耗客户端总 deadline。连续的超时、重试与 fallback 会放大尾延迟和请求量。stream 首个内容 token 提交以后切换供应商会破坏响应连续性，工具调用场景也要考虑重复副作用。默认在首发前做有界切换，首发后显式中断。</p>
+<pre><code class="language-text">客户端 deadline → 首选部署 → 首发前故障 → 允许时切换
+</code></pre>
+<p>阅读范围为 Fallbacks 与 Timeouts 中的模型组和超时配置。 <a href="https://docs.litellm.ai/docs/proxy/reliability">LiteLLM Fallbacks</a> · <a href="https://github.com/BerriAI/litellm/blob/main/litellm/router.py">Router 源码</a></p>
+<h2>实验（30 分钟）</h2>
+<p>必做实验使用 Python 3.10+ 与合成数据。在 loopback 契约测试外，权限、账本和路由仍为简化模型。从仓库根目录运行 <a href="../labs/weeks/week-09.py">实验脚本</a>。</p>
+<pre><code class="language-bash">python3 labs/weeks/week-09.py routes
+</code></pre>
+<p>对两种 503、deadline 不足以及 400 做决策。增测 429 且只剩 50 ms，记录为什么优先拒绝。</p>
+<p>预期结果为 <code>True False False False</code>。调整实验输入时同步修改对应断言，先写下预测值。</p>
+<h3>源码走读与排障</h3>
+<p>顺着 LiteLLM Router 源码定位 fallback 参数，再对比实验 fallback 的三条件。尾延迟升高时查每层重试次数、剩余 deadline 与 stream 首发时间。</p>
+<h2>总结与考核（10 分钟）</h2>
+<ol>
+<li>400 为什么不切换？</li>
+<li>某后端 503 是否一定能重试？</li>
+<li>如何判断重试雪崩？</li>
+</ol>
+<h3>参考答案</h3>
+<ol>
+<li>常表示输入问题，切换会增加负载且多半再次失败。</li>
+<li>需要满足剩余 deadline、请求语义和流状态。</li>
+<li>上游尝试数除以入站请求数升高，同时等待和错误随之上升。</li>
+</ol>
+<h3>验收与交付</h3>
+<p>运行必做命令、完成一个变体，记录预测、实际输出和一个适用限制。验收通过后由学员确认状态。</p>
+<p>个人验收记录保存到 <code>study-notes/day-060.md</code>。可公开的合成测试和去标识技术总结可放在 GitHub 仓库的 <code>labs/day-060/</code>。建议提交信息为 <code>lab: complete day-060 exercise</code>。</p></article></main></body></html>

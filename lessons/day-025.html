@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 025 · Chunked Prefill 与延迟权衡 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-024.html">上一课</a><a href="day-026.html">下一课</a></nav><article class="article-body"><h1>Day 025/112 — Chunked Prefill 与延迟权衡</h1>
+<p>第 4/16 周 · 课程进度 25/112 · 60 分钟</p>
+<h2>理论与阅读 · 20 分钟</h2>
+<p>长 prompt prefill 可能独占迭代，导致处于流式 decode 的请求突发停顿。Chunked Prefill 把 prompt 拆成若干段，在 decode 优先之后用剩余 token budget 填充 prefill 工作。较小预算可能改善 ITL，却会增加长请求的迭代次数；较大预算可能改善长请求 TTFT 和吞吐，同时扩大单步计算量。</p>
+<pre><code class="language-text">pending decode → reserve tokens → fill remaining budget with prompt chunk → worker step
+</code></pre>
+<p>读 <a href="https://docs.vllm.ai/en/latest/configuration/optimization/">vLLM Optimization and Tuning</a> 的 Chunked Prefill 与 Performance Tuning with Chunked Prefill。</p>
+<h2>动手实验 · 30 分钟</h2>
+<p>先运行本地调度模型。ticks 和示例延迟用于解释机制，真实推理性能需另行实测。下载 <a href="../labs/weeks/week-04.py">实验源码</a>，在仓库根目录执行。</p>
+<pre><code class="language-bash">python3 labs/weeks/week-04.py 25
+</code></pre>
+<p><strong>预期结果</strong></p>
+<p>12 prompt tokens 切成 [4,4,4]，3 个迭代各发一枚已有流的 token。</p>
+<p>分别用 budget=3 和 7 运行，记录 prefill 的迭代数和同阶段发出的 decode token 数。</p>
+<h3>源码与排障</h3>
+<p><code>chunked()</code> 每 tick 为现有 decoder 保留一个 token，再分给长 prompt。真实 scheduler 的 token 不同工作单元成本并不相等。</p>
+<p>如果缩预算后 TTFT 变差而 ITL 变好，按长短 prompt 组拆分指标，控制请求速率后再 sweep。不能把队列拥塞误归因于单条 kernel。</p>
+<h2>考核与总结 · 10 分钟</h2>
+<ol>
+<li><strong>Chunked prefill 主要缓解什么？</strong> 长 prompt 抢占过多单步资源造成的 decode 空档。</li>
+<li><strong>为什么降低预算可能拉长 TTFT？</strong> 一条 prompt 需要更多迭代完成预填充。</li>
+<li><strong>用哪些指标决定生产预算？</strong> 基于长短请求分布观察 TTFT、ITL、吞吐和 SLO 达标率。</li>
+</ol>
+<h2>验收与 GitHub 交付</h2>
+<p>在 <code>study-notes/day-025.md</code> 记录环境、命令、基线输出、改变的参数、结果和解释。保留失败与修正记录作为验收证据。
+确认实验和考核通过后，提供本地证据再将当天标记为 <code>DONE</code>。</p>
+<p>Commit Message 为 <code>lab(day-025): document Chunked Prefill 与延迟权衡</code>。</p></article></main></body></html>

@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 029 · 流式基准与 TTFT、ITL、TPOT · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-028.html">上一课</a><a href="day-030.html">下一课</a></nav><article class="article-body"><h1>Day 029/112 — 流式基准与 TTFT、ITL、TPOT</h1>
+<p>第 5 周 · 2027-01-05 Australia/Brisbane · 60 分钟</p>
+<p><code>Day 029/112</code> 是计划位置。学习状态以本地 <code>progress.csv</code> 的验收记录为准。</p>
+<h2>理论与阅读（20 分钟）</h2>
+<p>TTFT 覆盖排队、prefill、首 token 采样和传输。ITL 是相邻流式输出的间隔，TPOT 是单请求扣除首 token 后的平均时间。服务可能合并多 token 为一个 HTTP chunk，报告需说明采样边界。</p>
+<pre><code class="language-text">Client send → Queue → Prefill → first output → Decode → last output
+</code></pre>
+<p>阅读 <strong>Understanding the Latency Metrics</strong>，将阅读中的对象或指标映射到上面的链路。 <a href="https://docs.vllm.ai/en/stable/benchmarking/cli/">vLLM Benchmark CLI</a></p>
+<h2>动手实验（30 分钟）</h2>
+<p>在仓库根目录用 Python 3 运行。Mac 或 Fedora 可用，实验默认使用标准库，无需云账号。本实验使用合成请求数据，输出用于复核容量假设。Day 30 的可选 Ollama 命令会产生本机实测。 <a href="../labs/weeks/week-05.py">实验源码</a></p>
+<pre><code class="language-bash">python3 labs/weeks/week-05.py 29
+</code></pre>
+<p>预期结果</p>
+<pre><code class="language-text">TTFT=80ms ITL=[20, 23, 27]ms TPOT=23.33ms E2E=150ms
+</code></pre>
+<p>更改第三个时间点为 242，观察 E2E/TPOT 和 ITL 是否一起变化。</p>
+<h3>源码与排障</h3>
+<p>在实验源码中定位 <code>streaming</code>，记录传入的参数如何决定结果。</p>
+<p>在 vLLM 的请求结果聚合中跟踪 TTFT、ITL 和输出 token 数如何进入统计。 <a href="https://github.com/vllm-project/vllm/blob/main/vllm/benchmarks/serve.py">vLLM serve.py</a></p>
+<p>首包过快时确认是否把 role 或空 delta 当作输出。</p>
+<h2>总结与验收（10 分钟）</h2>
+<p>先独立回答，再对照参考答案。</p>
+<ol>
+<li><strong>单 token 如何算 TPOT？</strong> 无定义，记作 N/A。</li>
+<li><strong>ITL 与 TPOT 应分别聚合吗？</strong> 应分别聚合，前者权重在间隔，后者权重在请求。</li>
+<li><strong>TTFT 过高先看什么？</strong> 按排队、prefill 和传输分解。</li>
+</ol>
+<p>验收需要保留基线和变更后结果，解释关键差异以及本次实验的验证边界。个人证据保存在本地 <code>study-notes/day-029.md</code>，提交时仅保存可公开的实验改动。</p>
+<ul>
+<li>GitHub 文件路径 <code>lessons/day-029.md</code> 和 <code>labs/weeks/week-05.py</code></li>
+<li>Commit message <code>lab(day-029): record reproducible inference exercise</code></li>
+</ul></article></main></body></html>

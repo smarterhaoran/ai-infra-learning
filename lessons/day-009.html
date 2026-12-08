@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 009 · Autograd、Eval 与 Inference Mode · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-008.html">上一课</a><a href="day-010.html">下一课</a></nav><article class="article-body"><h1>Day 009/112 — Autograd、Eval 与 Inference Mode</h1>
+<p>第 2/16 周 · 课程进度 9/112 · 60 分钟</p>
+<h2>理论与阅读 · 20 分钟</h2>
+<p>module.training 控制 Dropout 等 train/eval 行为，grad mode 则控制构图。推理入口需要分别设定 model.eval() 与 torch.inference_mode()。仅 eval 仍可能保留 autograd 轨迹。inference_mode 进一步跳过 view tracking 和版本计数，因此在这个上下文产生的 tensor 有额外的 autograd 使用约束。</p>
+<pre><code class="language-text">request → model.eval() semantics → inference_mode context → forward → result
+</code></pre>
+<p>读 <a href="https://docs.pytorch.org/docs/stable/notes/autograd.html">PyTorch Autograd Mechanics</a> 的 Grad Modes 和 Evaluation Mode，核对三种 grad mode 的差异。</p>
+<h2>动手实验 · 30 分钟</h2>
+<p>用小型 PyTorch CPU tensor 验证形状、数值和模块行为。下载 <a href="../labs/weeks/week-02.py">实验源码</a>，在仓库根目录执行。</p>
+<p>先在 Mac / Fedora 建立 CPU 实验环境，首次下载需要网络。PyTorch 需支持 <code>nn.RMSNorm</code>；本课程使用 CPU tensor。</p>
+<pre><code class="language-bash">AI_INFRA_TORCH_ENV=&quot;${AI_INFRA_TORCH_ENV:-/tmp/ai-infra-torch}&quot;
+python3 -m venv &quot;$AI_INFRA_TORCH_ENV&quot;
+&quot;$AI_INFRA_TORCH_ENV/bin/python&quot; -m pip install torch numpy
+</code></pre>
+<pre><code class="language-bash">&quot;${AI_INFRA_TORCH_ENV:-/tmp/ai-infra-torch}/bin/python&quot; labs/weeks/week-02.py 9
+</code></pre>
+<p><strong>预期结果</strong></p>
+<p>training dropout 将输出置零；eval 保留梯度跟踪；inference_mode 关闭梯度跟踪。</p>
+<p>改用 torch.no_grad() 并重复断言。然后删除 model.eval()，定位首次失败断言。</p>
+<h3>源码与排障</h3>
+<p><code>inference()</code> 使用 Dropout(p=1) 放大差异。跟踪 evaluation 和 served 两条路径的 requires_grad。</p>
+<p>若重复相同输入仍随机，先检查 Dropout 和采样设置；手动调用 SDPA 时还要检查 dropout_p 是否显式设为 0。</p>
+<h2>考核与总结 · 10 分钟</h2>
+<ol>
+<li><strong>只调用 eval 会得到什么？</strong> 得到评估行为，默认仍可能构图。</li>
+<li><strong>为什么不用 torch.inference_mode 包住训练？</strong> 无法得到用于反向传播的图。</li>
+<li><strong>为什么追踪 requires_grad？</strong> 它帮助定位服务前向是否错误地记录梯度。</li>
+</ol>
+<h2>验收与 GitHub 交付</h2>
+<p>在 <code>study-notes/day-009.md</code> 记录环境、命令、基线输出、改变的参数、结果和解释。保留失败与修正记录作为验收证据。
+确认实验和考核通过后，提供本地证据再将当天标记为 <code>DONE</code>。</p>
+<p>Commit Message 为 <code>lab(day-009): document Autograd、Eval 与 Inference Mode</code>。</p></article></main></body></html>

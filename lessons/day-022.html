@@ -1,0 +1,38 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 022 · vLLM 架构与请求生命周期 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-021.html">上一课</a><a href="day-023.html">下一课</a></nav><article class="article-body"><h1>Day 022/112 — vLLM 架构与请求生命周期</h1>
+<p>第 4/16 周 · 课程进度 22/112 · 60 分钟</p>
+<h2>理论与阅读 · 20 分钟</h2>
+<p>vLLM V1 将 HTTP/OpenAI API、Engine Core 和 model worker 分开。API 前端负责转换请求和流式响应，核心跟踪每条请求已计算的 token、调度 token budget 并维护 KV 块，worker 按调度结果执行模型。HTTP 健康仅表示入口可响应；排队和 worker 被卡住时，TTFT 会更早体现问题。</p>
+<pre><code class="language-text">HTTP frontend → engine core → scheduler + KV manager → model worker
+      ↑                                                   │
+      └────────────── generated tokens / stream ──────────┘
+</code></pre>
+<p>读 <a href="https://docs.vllm.ai/en/latest/design/arch_overview/">vLLM Architecture Overview</a> 的 API Server Process、Engine Core Process、GPU Worker Processes；API 实操看 <a href="https://docs.vllm.ai/en/latest/getting_started/quickstart/">Quickstart</a> 的 Online Serving 或 <a href="https://docs.ollama.com/api/openai-compatibility">Ollama OpenAI compatibility</a> 的本地 /v1/chat/completions。</p>
+<h2>动手实验 · 30 分钟</h2>
+<p>先运行本地调度模型。ticks 和示例延迟用于解释机制，真实推理性能需另行实测。下载 <a href="../labs/weeks/week-04.py">实验源码</a>，在仓库根目录执行。</p>
+<pre><code class="language-bash">python3 labs/weeks/week-04.py 22
+</code></pre>
+<p>预期示例输出为 queue=20 ms、TTFT=53 ms、TPOT=5.0 ms。</p>
+<p>将 scheduled、prefill_finished、first_token、last_token 各后移 30 ms，比较 queue、TTFT 和 TPOT。</p>
+<h3>可选本地 API 对照</h3>
+<p>若已按 Day 1 运行 Ollama，设置 <code>AI_INFRA_MODEL</code> 为 <code>ollama list</code> 中的已安装模型 ID。把服务边界跑一遍。这个接口实验只验证 OpenAI 兼容契约；观察 vLLM 内部计数器时使用真实 vLLM。</p>
+<pre><code class="language-bash">AI_INFRA_BASE_URL=http://127.0.0.1:11434/v1
+AI_INFRA_MODEL=qwen3:0.6b  # 或 ollama list 中的其他已安装模型 ID
+curl -fsS &quot;$AI_INFRA_BASE_URL/models&quot;
+curl -fsS --max-time 120 &quot;$AI_INFRA_BASE_URL/chat/completions&quot; \
+  -H 'Content-Type: application/json' \
+  -d &quot;{\&quot;model\&quot;:\&quot;$AI_INFRA_MODEL\&quot;,\&quot;messages\&quot;:[{\&quot;role\&quot;:\&quot;user\&quot;,\&quot;content\&quot;:\&quot;Say OK.\&quot;}],\&quot;max_tokens\&quot;:64}&quot;
+</code></pre>
+<p>模型列表应包含指定 ID；聊天 JSON 应包含 <code>choices</code>。如已在本地支持的设备上安装 vLLM，则可在另一个终端启动 <code>vllm serve Qwen/Qwen2.5-0.5B-Instruct --host 127.0.0.1 --port 8000 --max-model-len 2048</code>，将上面的 base URL 换成 <code>http://127.0.0.1:8000/v1</code>，ID 换成 <code>Qwen/Qwen2.5-0.5B-Instruct</code>。模型首次下载需要网络与本地空间。</p>
+<h3>源码与排障</h3>
+<p>沿架构文档的 core.py 链接追一次调度迭代，区分用户侧流式计时和 worker forward。脚本 <code>request()</code> 用固定时间戳培养切分习惯。</p>
+<p>API 探活成功但 TTFT 飙升时，检查并发队列、模型是否完成初始化、显存分配与 worker 日志。客户端遇到 404 时先核对 v1 路径和模型 ID。</p>
+<h2>考核与总结 · 10 分钟</h2>
+<ol>
+<li><strong>哪个模块决定当步执行哪些 token？</strong> Engine Core 中的 Scheduler。</li>
+<li><strong>TTFT 与 queue time 的区别是什么？</strong> TTFT 覆盖请求接收到首 token，排队只是其中一段。</li>
+<li><strong>为什么同步/异步 API 都要先看后端调度？</strong> 接口调用方式并不决定 worker 的 batch 或 cache 分配。</li>
+</ol>
+<h2>验收与 GitHub 交付</h2>
+<p>在 <code>study-notes/day-022.md</code> 记录环境、命令、基线输出、改变的参数、结果和解释。保留失败与修正记录作为验收证据。
+确认实验和考核通过后，提供本地证据再将当天标记为 <code>DONE</code>。</p>
+<p>Commit Message 为 <code>lab(day-022): document vLLM 架构与请求生命周期</code>。</p></article></main></body></html>

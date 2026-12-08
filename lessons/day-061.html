@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 061 · 网关审计、字段白名单与成本归属 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-060.html">上一课</a><a href="day-062.html">下一课</a></nav><article class="article-body"><h1>Day 061/112 — 网关审计、字段白名单与成本归属</h1>
+<p>2027-02-06（Australia/Brisbane） · Week 9 · 60 分钟。Day 编号表示计划进度，个人验收以本地进度表为准。</p>
+<h2>理论（20 分钟）</h2>
+<p>审计日志串联租户、调用的 alias、用量与错误。用字段白名单减少 prompt、Authorization 和生成内容进入跨团队日志系统。要在采集前抑制敏感内容，并对审计存储应用最小权限、保留期限和必要的访问审计。</p>
+<pre><code class="language-text">请求上下文 → 审计字段白名单 → 日志收集 → 成本聚合
+</code></pre>
+<p>阅读范围为 Protecting sensitive data 与 Collector 处理器示例。 <a href="https://opentelemetry.io/docs/security/handling-sensitive-data/">OpenTelemetry Handling Sensitive Data</a></p>
+<h2>实验（30 分钟）</h2>
+<p>必做实验使用 Python 3.10+ 与合成数据。在 loopback 契约测试外，权限、账本和路由仍为简化模型。从仓库根目录运行 <a href="../labs/weeks/week-09.py">实验脚本</a>。</p>
+<pre><code class="language-bash">python3 labs/weeks/week-09.py audit
+</code></pre>
+<p>用实验核对审计事件，只允许固定字段。额外添加 synthetic prompt 和输出文本，再验证输出的字段集合。</p>
+<p>预期结果为 <code>JSON 只有 request_id、team、model、status、total_tokens</code>。调整实验输入时同步修改对应断言，先写下预测值。</p>
+<h3>源码走读与排障</h3>
+<p>检查 audit_record 的字段读取，新增业务属性时写字段白名单回归。若下游已收到敏感字段，从 SDK instrumentation 与 Gateway callback 逐层查来源。</p>
+<h2>总结与考核（10 分钟）</h2>
+<ol>
+<li>为什么日志与指标使用不同维度？</li>
+<li>为何先在采集端处理？</li>
+<li>成本归属应靠什么字段？</li>
+</ol>
+<h3>参考答案</h3>
+<ol>
+<li>日志用于单请求关联，指标标签应控制基数。</li>
+<li>泄露可能已发生在采集端缓存与传输。</li>
+<li>受信任的 team、实际模型版本及 usage。</li>
+</ol>
+<h3>验收与交付</h3>
+<p>运行必做命令、完成一个变体，记录预测、实际输出和一个适用限制。验收通过后由学员确认状态。</p>
+<p>个人验收记录保存到 <code>study-notes/day-061.md</code>。可公开的合成测试和去标识技术总结可放在 GitHub 仓库的 <code>labs/day-061/</code>。建议提交信息为 <code>lab: complete day-061 exercise</code>。</p></article></main></body></html>

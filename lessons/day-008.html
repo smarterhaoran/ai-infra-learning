@@ -1,0 +1,33 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 008 · PyTorch Tensor、Stride 与 Device · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-007.html">上一课</a><a href="day-009.html">下一课</a></nav><article class="article-body"><h1>Day 008/112 — PyTorch Tensor、Stride 与 Device</h1>
+<p>第 2/16 周 · 课程进度 8/112 · 60 分钟</p>
+<h2>理论与阅读 · 20 分钟</h2>
+<p>Tensor metadata 指定 shape、stride、dtype、device 和存储偏移。transpose 通常交换 shape 和 stride，共享原存储；contiguous 在布局不匹配时分配新存储并复制。对于 [B,T,H,D]，反复重排是否拷贝会影响内存流量与每 token 延迟。device 转移和 dtype 转换都可能增加临时占用。</p>
+<pre><code class="language-text">tensor metadata (shape, stride, offset) → physical storage
+transpose changes metadata → contiguous can allocate and copy
+</code></pre>
+<p>读 <a href="https://docs.pytorch.org/tutorials/beginner/basics/tensorqs_tutorial.html">PyTorch Tensors</a> 的 Attributes of a Tensor 与 Operations on Tensors。</p>
+<h2>动手实验 · 30 分钟</h2>
+<p>用小型 PyTorch CPU tensor 验证形状、数值和模块行为。下载 <a href="../labs/weeks/week-02.py">实验源码</a>，在仓库根目录执行。</p>
+<p>先在 Mac / Fedora 建立 CPU 实验环境，首次下载需要网络。PyTorch 需支持 <code>nn.RMSNorm</code>；本课程使用 CPU tensor。</p>
+<pre><code class="language-bash">AI_INFRA_TORCH_ENV=&quot;${AI_INFRA_TORCH_ENV:-/tmp/ai-infra-torch}&quot;
+python3 -m venv &quot;$AI_INFRA_TORCH_ENV&quot;
+&quot;$AI_INFRA_TORCH_ENV/bin/python&quot; -m pip install torch numpy
+</code></pre>
+<pre><code class="language-bash">&quot;${AI_INFRA_TORCH_ENV:-/tmp/ai-infra-torch}/bin/python&quot; labs/weeks/week-02.py 8
+</code></pre>
+<p><strong>预期结果</strong></p>
+<p>原始、转置、连续三个 stride 为 (12,4,1)、(12,1,4)、(12,3,1)。</p>
+<p>对原 tensor 调用 contiguous，比较指针。再用一个非连续 view 调用 reshape，观察它能否共享原存储。</p>
+<h3>源码与排障</h3>
+<p>对照 <code>layout()</code> 中的 storage 指针和 stride，并算出 transposed[1,2,0] 的线性偏移。</p>
+<p>出现 view size incompatible 时，先确认原 stride。传给 kernel 前按所需 layout 做一次转换并检查复制成本。</p>
+<h2>考核与总结 · 10 分钟</h2>
+<ol>
+<li><strong>shape 一样就意味着 layout 一样吗？</strong> stride 可以不同，访问相同逻辑索引会走不同地址。</li>
+<li><strong>contiguous 总会复制吗？</strong> 输入已符合指定 memory format 时可复用。</li>
+<li><strong>为什么 profiling 中关注 copy？</strong> 重复复制会竞争带宽并分配额外内存。</li>
+</ol>
+<h2>验收与 GitHub 交付</h2>
+<p>在 <code>study-notes/day-008.md</code> 记录环境、命令、基线输出、改变的参数、结果和解释。保留失败与修正记录作为验收证据。
+确认实验和考核通过后，提供本地证据再将当天标记为 <code>DONE</code>。</p>
+<p>Commit Message 为 <code>lab(day-008): document PyTorch Tensor、Stride 与 Device</code>。</p></article></main></body></html>

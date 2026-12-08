@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 062 · RPM、TPM 与多租户准入 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-061.html">上一课</a><a href="day-063.html">下一课</a></nav><article class="article-body"><h1>Day 062/112 — RPM、TPM 与多租户准入</h1>
+<p>2027-02-07（Australia/Brisbane） · Week 9 · 60 分钟。Day 编号表示计划进度，个人验收以本地进度表为准。</p>
+<h2>理论（20 分钟）</h2>
+<p>长 prompt 可能吃满 prefill 容量，即便请求速率很低。高输出上限同样拖长 decode 及 KV 占用。准入通常组合 per-tenant RPM、输入/输出 TPM、outstanding 请求数与等待上限。比较固定窗口与 token bucket 的突发语义，指定 429 的 Retry-After 并限制重试。</p>
+<pre><code class="language-text">租户流量 → 请求桶与 token 桶 → 有界等待队列 → 推理副本
+</code></pre>
+<p>阅读范围为 Dynamic TPM/RPM Allocation，比较 Key 与 Team 限额。 <a href="https://docs.litellm.ai/docs/proxy/users">LiteLLM Budgets and Rate Limits</a></p>
+<h2>实验（30 分钟）</h2>
+<p>必做实验使用 Python 3.10+ 与合成数据。在 loopback 契约测试外，权限、账本和路由仍为简化模型。从仓库根目录运行 <a href="../labs/weeks/week-09.py">实验脚本</a>。</p>
+<pre><code class="language-bash">python3 labs/weeks/week-09.py rpm_tpm
+</code></pre>
+<p>比较同一个窗口内三个请求的 RPM 和 TPM 可用性，把 180 token 请求降低为 160，观察限制边界并画出补充速率与突发容量的关系。</p>
+<p>预期结果为 <code>rpm_ok=True tpm_ok=False</code>。调整实验输入时同步修改对应断言，先写下预测值。</p>
+<h3>源码走读与排障</h3>
+<p>实验的 rpm_tpm 是窗口汇总。若预算有余额却触发 429，分辨租户速率、provider 限速、上游排队与 in-flight 限制。</p>
+<h2>总结与考核（10 分钟）</h2>
+<ol>
+<li>哪种流量容易 RPM 正常而 TPM 超限？</li>
+<li>用队列等到下个窗口意味着什么？</li>
+<li>为什么要同时观察 upstream 429？</li>
+</ol>
+<h3>参考答案</h3>
+<ol>
+<li>少量大型 prompt 或长输出。</li>
+<li>占用连接和延迟预算，需要明确最大等待。</li>
+<li>配额可能来自 provider 并与团队共享。</li>
+</ol>
+<h3>验收与交付</h3>
+<p>运行必做命令、完成一个变体，记录预测、实际输出和一个适用限制。验收通过后由学员确认状态。</p>
+<p>个人验收记录保存到 <code>study-notes/day-062.md</code>。可公开的合成测试和去标识技术总结可放在 GitHub 仓库的 <code>labs/day-062/</code>。建议提交信息为 <code>lab: complete day-062 exercise</code>。</p></article></main></body></html>

@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 059 · 预算预留、扣减与并发 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-058.html">上一课</a><a href="day-060.html">下一课</a></nav><article class="article-body"><h1>Day 059/112 — 预算预留、扣减与并发</h1>
+<p>2027-02-04（Australia/Brisbane） · Week 9 · 60 分钟。Day 编号表示计划进度，个人验收以本地进度表为准。</p>
+<h2>理论（20 分钟）</h2>
+<p>RPM 和 TPM 控制时间窗口内的速率，预算控制账期内累计消费。仅在响应后计费会让并发请求同时穿过同一余额检查。可先按输出上界预留，拿到可信 usage 后冲正。进程中断时需要审计重放和孤儿预留回收。这个算法是可讨论的 admission 设计。</p>
+<pre><code class="language-text">并发请求 → 原子预留 → 推理 → 按实际用量结算
+</code></pre>
+<p>阅读范围为 Setting Team Budgets 及 Budget Reset Times and Timezones。 <a href="https://docs.litellm.ai/docs/proxy/users">LiteLLM Budgets and Rate Limits</a></p>
+<h2>实验（30 分钟）</h2>
+<p>必做实验使用 Python 3.10+ 与合成数据。在 loopback 契约测试外，权限、账本和路由仍为简化模型。从仓库根目录运行 <a href="../labs/weeks/week-09.py">实验脚本</a>。</p>
+<pre><code class="language-bash">python3 labs/weeks/week-09.py budget
+</code></pre>
+<p>两个线程同时预留 70 单位、总预算 100。把两个预留数都调为 40，更新断言并推算清算后剩余值。画出跨副本时共享账本的原子边界。</p>
+<p>预期结果为 <code>第一轮 accepted=1/2，remaining=55</code>。调整实验输入时同步修改对应断言，先写下预测值。</p>
+<h3>源码走读与排障</h3>
+<p>Budget.reserve 在锁内检查与写入，只适用于同一进程。调用中断或双记账时检查请求 ID 幂等、实际 usage 采集和预留超时。</p>
+<h2>总结与考核（10 分钟）</h2>
+<ol>
+<li>多副本为何需要共享原子账本？</li>
+<li>何时释放预留？</li>
+<li>费用上界如何估算？</li>
+</ol>
+<h3>参考答案</h3>
+<ol>
+<li>单机锁只能保护同一进程的余额。</li>
+<li>真实用量落账后退差额，失败按可核实的用量结算。</li>
+<li>输入 token × 输入费率加输出上限 × 输出费率，再考虑供应商规则。</li>
+</ol>
+<h3>验收与交付</h3>
+<p>运行必做命令、完成一个变体，记录预测、实际输出和一个适用限制。验收通过后由学员确认状态。</p>
+<p>个人验收记录保存到 <code>study-notes/day-059.md</code>。可公开的合成测试和去标识技术总结可放在 GitHub 仓库的 <code>labs/day-059/</code>。建议提交信息为 <code>lab: complete day-059 exercise</code>。</p></article></main></body></html>

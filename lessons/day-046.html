@@ -1,0 +1,33 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 046 · NVIDIA MIG、Time-Slicing 与资源口径 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-045.html">上一课</a><a href="day-047.html">下一课</a></nav><article class="article-body"><h1>Day 046/112 — NVIDIA MIG、Time-Slicing 与资源口径</h1>
+<p>第 7 周 · 2027-01-22 Australia/Brisbane · 60 分钟</p>
+<p><code>Day 046/112</code> 是计划位置。学习状态以本地 <code>progress.csv</code> 的验收记录为准。</p>
+<h2>理论与阅读（20 分钟）</h2>
+<p>MIG 将支持的 GPU 切分为设备 profile，每种 profile 的硬件内存和计算资源由切分配置确定。Time-slicing 让多个工作负载共享物理 GPU 时间，广告的 replicas 只代表可调度访问资格，不保证显存隔离或固定吞吐。向租户暴露资源名时应声明隔离边界。</p>
+<pre><code class="language-text">Physical GPU → MIG profiles OR shared replicas → vendor resource key → Pod
+</code></pre>
+<p>阅读 <strong>Shared Access to GPUs with CUDA Time-Slicing</strong>，将阅读中的对象或指标映射到上面的链路。 <a href="https://github.com/NVIDIA/k8s-device-plugin#shared-access-to-gpus-with-cuda-time-slicing">NVIDIA Device Plugin</a></p>
+<h2>动手实验（30 分钟）</h2>
+<p>在仓库根目录用 Python 3 运行。Mac 或 Fedora 可用，实验默认使用标准库，无需云账号。本实验使用合成节点及事件。真实调度、MIG 隔离和 NUMA 对齐需要从目标集群采集证据。 <a href="../labs/weeks/week-07.py">实验源码</a></p>
+<pre><code class="language-bash">python3 labs/weeks/week-07.py 46
+</code></pre>
+<p>预期结果</p>
+<pre><code class="language-text">nvidia.com/gpu slots=2 mode=exclusive
+nvidia.com/mig-1g.10gb slots=7 mode=MIG profile example
+nvidia.com/gpu.shared slots=8 mode=time-sliced
+</code></pre>
+<p>为独占、MIG 和 time-sliced 资源分别填租户、显存隔离和使用条件。把共享 slots 从 8 改成 16，说明集群物理容量是否同步变化。</p>
+<h3>源码与排障</h3>
+<p>在实验源码中定位 <code>sharing</code>，记录传入的参数如何决定结果。</p>
+<p>性能抖动时先把 scheduler slots 与真实 GPU、模型显存、同卡租户对应起来。</p>
+<h2>总结与验收（10 分钟）</h2>
+<p>先独立回答，再对照参考答案。</p>
+<ol>
+<li><strong>Time-slicing 的 8 slots 等于 8 块卡吗？</strong> 表示 8 个共享调度单位。</li>
+<li><strong>MIG 的 profile 由什么决定？</strong> GPU SKU 和配置决定。</li>
+<li><strong>可否用共享 slot 数推导延迟？</strong> 需实际测量竞争和 SLO。</li>
+</ol>
+<p>验收需要保留基线和变更后结果，解释关键差异以及本次实验的验证边界。个人证据保存在本地 <code>study-notes/day-046.md</code>，提交时仅保存可公开的实验改动。</p>
+<ul>
+<li>GitHub 文件路径 <code>lessons/day-046.md</code> 和 <code>labs/weeks/week-07.py</code></li>
+<li>Commit message <code>lab(day-046): record reproducible inference exercise</code></li>
+</ul></article></main></body></html>

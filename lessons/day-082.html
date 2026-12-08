@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 082 · 请求公平性、优先级与流量保护 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-081.html">上一课</a><a href="day-083.html">下一课</a></nav><article class="article-body"><h1>Day 082/112 — 请求公平性、优先级与流量保护</h1>
+<p>2027-02-27（Australia/Brisbane） · Week 12 · 60 分钟。Day 编号表示计划进度，个人验收以本地进度表为准。</p>
+<h2>理论（20 分钟）</h2>
+<p>单一 FIFO 在 batch 流量集中到达时可能抢占交互请求的等待与生成预算。以明确的租户份额对准入做隔离，再决定空闲份额能否借用。请求 slot 可概念验证，生产需结合 token、KV 和并发占用处理长请求。</p>
+<pre><code class="language-text">Batch 与 Interactive → 独立 admission 或共享余量 → Ready Pool
+</code></pre>
+<p>阅读范围为 README 的 QoS 和请求调度能力，确认所选版本支持的策略。 <a href="https://github.com/llm-d/llm-d-router">llm-d Router</a> · <a href="https://github.com/llm-d/llm-d-router/blob/main/docs/architecture.md">Router Architecture</a></p>
+<h2>实验（30 分钟）</h2>
+<p>必做实验使用 Python 3.10+、合成状态与固定负载。真实 llm-d/Kubernetes 的性能或收敛须在自有环境另外测量。从仓库根目录运行 <a href="../labs/weeks/week-12.py">实验脚本</a>。</p>
+<pre><code class="language-bash">python3 labs/weeks/week-12.py fairness
+</code></pre>
+<p>合成 8 个 batch 和 2 个 interactive，比较四个全局 slot 与各两个保留 slot。再只送 batch，设一个限时借用规则并说明如何收回。</p>
+<p>预期结果为 <code>全局前四个都是 batch。保留后两类各 2 个</code>。调整实验输入时同步修改对应断言，先写下预测值。</p>
+<h3>源码走读与排障</h3>
+<p>fairness() 只模拟入场名额。真实排障要区分 429 发生在 Gateway、EPP 或模型侧，并按队列期限和租户维度找偏差。</p>
+<h2>总结与考核（10 分钟）</h2>
+<ol>
+<li>公平与低延迟能否同时满足？</li>
+<li>为什么只按请求数有缺陷？</li>
+<li>为何要限制借用时长？</li>
+</ol>
+<h3>参考答案</h3>
+<ol>
+<li>在明确服务等级和有余量时可兼顾，饱和时要做取舍。</li>
+<li>请求的 token 和 KV 成本不同。</li>
+<li>避免交互流量返回时等长 batch 任务释放资源。</li>
+</ol>
+<h3>验收与交付</h3>
+<p>运行必做命令、完成一个变体，记录预测、实际输出和一个适用限制。验收通过后由学员确认状态。</p>
+<p>个人验收记录保存到 <code>study-notes/day-082.md</code>。可公开的合成测试和去标识技术总结可放在 GitHub 仓库的 <code>labs/day-082/</code>。建议提交信息为 <code>lab: complete day-082 exercise</code>。</p></article></main></body></html>

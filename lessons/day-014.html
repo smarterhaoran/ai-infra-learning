@@ -1,0 +1,34 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 014 · 第二周综合考核：Decoder Block · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-013.html">上一课</a><a href="day-015.html">下一课</a></nav><article class="article-body"><h1>Day 014/112 — 第二周综合考核：Decoder Block</h1>
+<p>第 2/16 周 · 课程进度 14/112 · 60 分钟</p>
+<h2>理论与阅读 · 20 分钟</h2>
+<p>用小型 Decoder 将 embedding、RMSNorm、因果 attention、SwiGLU、residual 和 lm_head 串成一条前向路径。各层仍保持 [B,T,D] 主干，末端把隐藏维度投影到词表。检验重点是形状、因果不变量和序列化一致性。该 toy block 有一个 attention head，共用 norm 模块，略去 RoPE 和 KV cache 用于隔离本周核心概念。</p>
+<pre><code class="language-text">IDs [B,T] → embeddings [B,T,D] → Decoder block → logits [B,T,V] → last position → next ID
+</code></pre>
+<p>复读 <a href="https://github.com/stanford-cs336/assignment1-basics">Stanford CS336 Assignment 1</a> handout 的 Transformer Language Model 与 Transformer Block 小节。</p>
+<h2>动手实验 · 30 分钟</h2>
+<p>用小型 PyTorch CPU tensor 验证形状、数值和模块行为。下载 <a href="../labs/weeks/week-02.py">实验源码</a>，在仓库根目录执行。</p>
+<p>先在 Mac / Fedora 建立 CPU 实验环境，首次下载需要网络。PyTorch 需支持 <code>nn.RMSNorm</code>；本课程使用 CPU tensor。</p>
+<pre><code class="language-bash">AI_INFRA_TORCH_ENV=&quot;${AI_INFRA_TORCH_ENV:-/tmp/ai-infra-torch}&quot;
+python3 -m venv &quot;$AI_INFRA_TORCH_ENV&quot;
+&quot;$AI_INFRA_TORCH_ENV/bin/python&quot; -m pip install torch numpy
+</code></pre>
+<pre><code class="language-bash">&quot;${AI_INFRA_TORCH_ENV:-/tmp/ai-infra-torch}/bin/python&quot; labs/weeks/week-02.py 14
+</code></pre>
+<p><strong>预期结果</strong></p>
+<p>logits=(1,3,11)，next token shape=(1,)，追加 token 前后原前缀一致。</p>
+<p>在模型里关闭 is_causal，再跑前缀检查，捕获失败后恢复。额外记录改变 batch 为 2 时 logits 的 shape。</p>
+<h3>源码与排障</h3>
+<p><code>review()</code> 将追加 token 的 logits 前缀与原 logits 比较，再调用 <code>checkpoint()</code> 验证恢复行为。</p>
+<p>若最后 token 选择失败，检查 logits[:, -1] 后 argmax 作用在 vocab 轴。比较浮点计算用 torch.testing.assert_close。</p>
+<h2>考核与总结 · 10 分钟</h2>
+<ol>
+<li><strong>Residual 为什么要求相同形状？</strong> 它把子层结果逐元素加回主干。</li>
+<li><strong>如何从 logits 选 greedy token？</strong> 切出对应序列的最后有效位置，对词表轴取 argmax。</li>
+<li><strong>如何检测因果性、权重恢复和 shape？</strong> 分别测试追加 token 不改前缀、往返输出一致、每层维度契约。</li>
+<li><strong>本模型应补上什么才能接近带缓存推理？</strong> 需要独立的 Q/K/V 和位置语义，按层保存 K/V，再用增量 query 重用历史。</li>
+</ol>
+<h2>验收与 GitHub 交付</h2>
+<p>在 <code>study-notes/day-014.md</code> 记录环境、命令、基线输出、改变的参数、结果和解释。保留失败与修正记录作为验收证据。
+复盘时记下本周最难解释的一项机制，选一个错误假设写成下周的验证任务。
+确认实验和考核通过后，提供本地证据再将当天标记为 <code>DONE</code>。</p>
+<p>Commit Message 为 <code>lab(day-014): document 第二周综合考核：Decoder Block</code>。</p></article></main></body></html>

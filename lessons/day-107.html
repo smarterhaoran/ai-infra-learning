@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 107 · Capstone：租户身份和授权验收 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-106.html">上一课</a><a href="day-108.html">下一课</a></nav><article class="article-body"><h1>Day 107/112 — Capstone：租户身份和授权验收</h1>
+<p>Week 16 · 计划进度 107/112 · 60 分钟。实际验收看本地进度记录。</p>
+<h2>理论与阅读（20 分钟）</h2>
+<p>客户端 tenant 与认证主体必须绑定。401 表示无法确认身份，403 表示身份已知但策略拒绝。生产选用 OIDC/JWT 验证与 RBAC，在入口到后端之间传递经可信通道生成的租户上下文。</p>
+<p>必读 <a href="https://www.rfc-editor.org/rfc/rfc8725.html">§3.8 Validate Issuer and Subject、§3.9 Use and Validate Audience</a>。阅读时把正文中的关键机制映射到下面的数据流，写出一个适用边界。</p>
+<pre><code class="language-text">identity → verified tenant → target match → allow or deny
+</code></pre>
+<h2>动手实验（30 分钟）</h2>
+<p>Python 3.9+，使用 loopback HTTP，无外部网络依赖。可选真实后端使用本地 Ollama。示例限本机。</p>
+<p>在仓库根目录运行，<a href="../labs/weeks/week-16.py">打开实验源码</a>。</p>
+<pre><code class="language-bash">python3 labs/weeks/week-16.py 107
+</code></pre>
+<p><strong>预期结果</strong> — 401 invalid identity, 403 tenant mismatch。</p>
+<p><strong>源码阅读</strong> — 在脚本中跟踪 <code>Handler.inference() identity branch</code>，沿图标出输入、关键状态和输出。</p>
+<p><strong>动手改动</strong> — 绘制 production trust boundary，把本机 demo key 替换为 OIDC issuer、JWKS 与 tenant mapping。</p>
+<p><strong>故障排查</strong> — 401 上升先查身份提供者和凭证，持续 403 则检查业务授权映射。</p>
+<h2>知识考核与验收（10 分钟）</h2>
+<p>先在不看答案时口述，再核对实验输出和改动。</p>
+<ol start="0">
+<li><strong>何谓可验证租户边界？</strong> 认证身份不能访问授权域外目标。</li>
+<li><strong>能信任客户端 tenant header 吗？</strong> 只可选择目标，必须核对可信上下文。</li>
+<li><strong>本地身份与生产有哪些差距？</strong> 生产需要验签、轮换、过期与审计。</li>
+</ol>
+<p>归档至 <code>study-notes/day-107.md</code>，附环境、原始输出、修改结果和一个实测局限。Commit message: <code>study(day-107): record week 16 lab evidence</code>。自测并保存证据后，由学员确认验收。</p></article></main></body></html>

@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 086 · Coalescing 与内存事务 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-085.html">上一课</a><a href="day-087.html">下一课</a></nav><article class="article-body"><h1>Day 086/112 — Coalescing 与内存事务</h1>
+<p>Week 13 · 计划进度 86/112 · 60 分钟。实际验收看本地进度记录。</p>
+<h2>理论与阅读（20 分钟）</h2>
+<p>相邻 lane 访问连续地址时，硬件能合并访存。逻辑 tile 相同也可能因布局和 stride 不同产生完全不同的请求流量。用 32 字节 sector 的简化模型推导对齐访问，事务量、缓存命中和实际带宽需要分别观测。</p>
+<p>必读 <a href="https://triton-lang.org/main/getting-started/tutorials/index.html">Matrix Multiplication，读 Pointer Arithmetic 与 stride</a>。阅读时把正文中的关键机制映射到下面的数据流，写出一个适用边界。</p>
+<pre><code class="language-text">lane → 元素偏移 → 字节地址 → sector → DRAM/cache
+</code></pre>
+<h2>动手实验（30 分钟）</h2>
+<p>Python 3.9+，CPU 参考和分析模型。此路径不依赖 CUDA；用支持 Triton 的设备可另外复做官方 GPU 教程。</p>
+<p>在仓库根目录运行，<a href="../labs/weeks/week-13.py">打开实验源码</a>。</p>
+<pre><code class="language-bash">python3 labs/weeks/week-13.py 86
+</code></pre>
+<p><strong>预期结果</strong> — stride=1 触及 4 个 sector，stride=8 触及 32 个。</p>
+<p><strong>源码阅读</strong> — 在脚本中跟踪 <code>coalescing()</code>，沿图标出输入、关键状态和输出。</p>
+<p><strong>动手改动</strong> — 给所有地址加 4 字节偏移，解释连续访问为何多一条 sector。</p>
+<p><strong>故障排查</strong> — 相同 FLOPs 下速度悬殊时，对照 tensor stride 和起始对齐，排除隐式 contiguous copy。</p>
+<h2>知识考核与验收（10 分钟）</h2>
+<p>先在不看答案时口述，再核对实验输出和改动。</p>
+<ol start="0">
+<li><strong>逻辑字节与访存字节为什么不同？</strong> sector 读取粒度使部分加载仍可能搬运整块。</li>
+<li><strong>广播访问一定慢吗？</strong> 多个 lane 可命中同一 sector。</li>
+<li><strong>sector 数能预测所有延迟吗？</strong> 还受 cache、合并规则和调度影响。</li>
+</ol>
+<p>归档至 <code>study-notes/day-086.md</code>，附环境、原始输出、修改结果和一个实测局限。Commit message: <code>study(day-086): record week 13 lab evidence</code>。自测并保存证据后，由学员确认验收。</p></article></main></body></html>

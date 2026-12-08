@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 040 · Speculative Decoding 与接受率 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-039.html">上一课</a><a href="day-041.html">下一课</a></nav><article class="article-body"><h1>Day 040/112 — Speculative Decoding 与接受率</h1>
+<p>第 6 周 · 2027-01-16 Australia/Brisbane · 60 分钟</p>
+<p><code>Day 040/112</code> 是计划位置。学习状态以本地 <code>progress.csv</code> 的验收记录为准。</p>
+<h2>理论与阅读（20 分钟）</h2>
+<p>Draft 先提议多个 token，Target 并行验证候选前缀。接受越长，每个昂贵步骤推进的 token 越多。保持目标分布的方法在拒绝时使用校正分布。本模型固定验证开销，用于说明盈亏点。</p>
+<pre><code class="language-text">Draft proposes k → Target verifies → accept prefix + correction or bonus → stream
+</code></pre>
+<p>阅读 <strong>Draft Model 与不同 speculative 方法</strong>，将阅读中的对象或指标映射到上面的链路。 <a href="https://docs.vllm.ai/en/stable/features/speculative_decoding/">vLLM Speculative Decoding</a></p>
+<h2>动手实验（30 分钟）</h2>
+<p>在仓库根目录用 Python 3 运行。Mac 或 Fedora 可用，实验默认使用标准库，无需云账号。本实验以小张量和合成样本演示机制。GPU 内核性能与任务质量需要在实际模型及目标硬件上补测。 <a href="../labs/weeks/week-06.py">实验源码</a></p>
+<pre><code class="language-bash">python3 labs/weeks/week-06.py 40
+</code></pre>
+<p>预期结果</p>
+<pre><code class="language-text">acceptance=0.938 emitted=19 speedup=2.76x
+acceptance=0.125 emitted=6 speedup=0.87x
+</code></pre>
+<p>修改接受长度和 draft 单步成本，找出盈亏平衡。验证成本翻倍后重算。</p>
+<h3>源码与排障</h3>
+<p>在实验源码中定位 <code>speculation</code>，记录传入的参数如何决定结果。</p>
+<p>实际无收益时同时测 acceptance、verify wall time、额外显存和 p95 ITL。</p>
+<h2>总结与验收（10 分钟）</h2>
+<p>先独立回答，再对照参考答案。</p>
+<ol>
+<li><strong>接受率高一定有收益吗？</strong> Draft 和验证可能太贵。</li>
+<li><strong>领域词汇怎样影响接受率？</strong> 较小 draft 可能和目标模型分歧更大。</li>
+<li><strong>为什么还要比 ITL？</strong> 验证批次可能引入流式停顿。</li>
+</ol>
+<p>验收需要保留基线和变更后结果，解释关键差异以及本次实验的验证边界。个人证据保存在本地 <code>study-notes/day-040.md</code>，提交时仅保存可公开的实验改动。</p>
+<ul>
+<li>GitHub 文件路径 <code>lessons/day-040.md</code> 和 <code>labs/weeks/week-06.py</code></li>
+<li>Commit message <code>lab(day-040): record reproducible inference exercise</code></li>
+</ul></article></main></body></html>
