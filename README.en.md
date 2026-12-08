@@ -16,6 +16,8 @@ Spend 20 minutes on theory and reading, 30 minutes on the lab, and 10 minutes on
 | 9–12 | LiteLLM, identity and quotas, observability, NCCL, distributed inference, llm-d | Gateway contract, SRE runbook, topology decisions |
 | 13–16 | Triton, RAG evaluation, governance, autoscaling, and cost | Capstone demo, acceptance matrix, interview design brief |
 
+Use the knowledge check to explain concepts taught in the lesson and show what you observed in the required lab. Optional exercises and deeper readings can wait. Use the lesson or your output to check each answer.
+
 ## Lab environment
 
 - **Base setup.** Apple Silicon macOS or Fedora, Python 3.11+, and Git. Run the lesson commands from the repository root. Each lesson lists additional dependencies where required.
