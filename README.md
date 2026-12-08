@@ -2,6 +2,7 @@
 
 16 周、112 天的中文实战课程。从本地 LLM 推理出发，逐步做性能分析、GPU 与 Kubernetes 部署、企业网关和分布式推理，最后汇总成 **Enterprise LLM Platform** 项目。计划从 2026-12-08 到 2027-03-29，以 Australia/Brisbane 为准。
 
+- [English study guide](README.en.md) · [English course website](https://smarterhaoran.github.io/ai-infra-learning/en/)
 - [从 Day 001 开始](lessons/day-001.md) · [112 天路线图](roadmap.csv)
 - [线上课程索引](https://smarterhaoran.github.io/ai-infra-learning/) · [GitHub 源码与实验](https://github.com/smarterhaoran/ai-infra-learning)
 
@@ -47,4 +48,4 @@ python scripts/build-site.py dist
 python -m http.server 8765 --bind 127.0.0.1 --directory dist
 ```
 
-浏览器打开 `http://127.0.0.1:8765/`。重复构建时请指定新的空输出目录。网站构建会验证路线图与全部讲义对应，并检查站内链接。
+浏览器打开 `http://127.0.0.1:8765/`。重复构建时请指定新的空输出目录。网站构建会核对中英文各 112 节讲义，并检查站内链接。
