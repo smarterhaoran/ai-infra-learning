@@ -34,7 +34,7 @@ artifact=academy-example-artifact-v2 sha256_matches=False
 <ol>
 <li><strong>Does the main container start if init fails?</strong> It waits for required init containers to complete successfully.</li>
 <li><strong>Does a matching digest identify the publisher?</strong> It verifies the content against an expected value. Provenance requires separate evidence.</li>
-<li><strong>Why measure model download separately from TTFT?</strong> It is part of service cold start and needs separate attribution.</li>
+<li><strong>Why record when the model download completes as a separate startup stage?</strong> It is part of service cold start and needs separate attribution.</li>
 </ol>
 <p>Save the baseline and modified results, explain the key difference, and state what the lab verifies. Keep personal evidence in local <code>study-notes/day-052.md</code>. Commit lab changes that are suitable for public release.</p>
 <ul>

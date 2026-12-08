@@ -36,7 +36,7 @@ python3 -m venv &quot;$AI_INFRA_TORCH_ENV&quot;
 <p>出现 head mismatch 时先打印 Q、K、V 的 shape，检查 Q heads 能整除 KV heads，K/V 的序列长度一致。</p>
 <h2>考核与总结 · 10 分钟</h2>
 <ol>
-<li><strong>MQA 是什么特例？</strong> 全部 query heads 共享唯一一个 KV head。</li>
+<li><strong>如果只保留一个 KV head，哪些 query heads 会共享它？</strong> 全部 query heads 共享唯一一个 KV head。</li>
 <li><strong>GQA 会减少输出 head 数吗？</strong> 每个 Q head 仍有独立输出。</li>
 <li><strong>CPU lab 为什么手动分组？</strong> 用可移植的广播模型核对语义，避免依赖特定 GPU 后端的 GQA 支持。</li>
 </ol>

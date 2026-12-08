@@ -36,7 +36,7 @@ python3 -m venv &quot;$AI_INFRA_TORCH_ENV&quot;
 <ol>
 <li><strong>Why does RMSNorm usually leave a nonzero mean?</strong> It scales by the root mean square without subtracting the mean.</li>
 <li><strong>How does shifting every component by a constant affect the two norms?</strong> Ideal LayerNorm is invariant to a per-sample constant shift. RMSNorm generally changes.</li>
-<li><strong>Why check accumulation precision in a fused FP16 kernel?</strong> Squaring and summing can overflow or lose small contributions.</li>
+<li><strong>Why check the precision of the sum of squares in a low-precision implementation?</strong> Squaring and summing can overflow or lose small contributions.</li>
 </ol>
 <h2>Acceptance and GitHub deliverables</h2>
 <p>Record the environment, commands, baseline output, modified parameters, results, and interpretation in <code>study-notes/day-011.md</code>. Keep a record of failures and fixes as evidence.

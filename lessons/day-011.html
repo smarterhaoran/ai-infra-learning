@@ -36,7 +36,7 @@ python3 -m venv &quot;$AI_INFRA_TORCH_ENV&quot;
 <ol>
 <li><strong>RMSNorm 为什么一般不会让均值变成零？</strong> 它只按 RMS 缩放，不减均值。</li>
 <li><strong>输入整体平移对两者的影响？</strong> 理想 LayerNorm 对逐样本常量平移不变，RMSNorm 通常改变。</li>
-<li><strong>FP16 融合核为什么要检查累加精度？</strong> 平方及求和可能溢出或丢失小量。</li>
+<li><strong>低精度实现为什么要检查平方和的累加精度？</strong> 平方及求和可能溢出或丢失小量。</li>
 </ol>
 <h2>验收与 GitHub 交付</h2>
 <p>在 <code>study-notes/day-011.md</code> 记录环境、命令、基线输出、改变的参数、结果和解释。保留失败与修正记录作为验收证据。

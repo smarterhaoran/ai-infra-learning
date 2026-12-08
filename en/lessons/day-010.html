@@ -36,7 +36,7 @@ python3 -m venv &quot;$AI_INFRA_TORCH_ENV&quot;
 <p>For a head mismatch, print the Q, K, and V shapes. Check that the number of query heads is divisible by the number of KV heads and that K and V have the same sequence length.</p>
 <h2>Knowledge check and recap · 10 minutes</h2>
 <ol>
-<li><strong>What is the special case called multi-query attention (MQA)?</strong> All query heads share one KV head.</li>
+<li><strong>If there is only one KV head, which query heads share it?</strong> All query heads share one KV head.</li>
 <li><strong>Does GQA reduce the number of output heads?</strong> Every query head still has its own output.</li>
 <li><strong>Why group explicitly in the CPU lab?</strong> Broadcasting gives a portable reference for semantics without relying on a GPU backend's GQA support.</li>
 </ol>

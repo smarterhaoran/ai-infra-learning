@@ -34,7 +34,7 @@ artifact=academy-example-artifact-v2 sha256_matches=False
 <ol>
 <li><strong>Init 失败时 main 会启动吗？</strong> 成功完成所需 init 前不会。</li>
 <li><strong>摘要匹配能证明是谁发布的吗？</strong> 只证明内容与预期一致，来源需独立证据。</li>
-<li><strong>为什么权重下载应从 TTFT 拆出？</strong> 它属于服务冷启动，需单独归因。</li>
+<li><strong>为什么要单独记录模型下载完成的时间？</strong> 它属于服务冷启动，需单独归因。</li>
 </ol>
 <p>验收需要保留基线和变更后结果，解释关键差异以及本次实验的验证边界。个人证据保存在本地 <code>study-notes/day-052.md</code>，提交时仅保存可公开的实验改动。</p>
 <ul>
