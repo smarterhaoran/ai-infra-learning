@@ -25,10 +25,24 @@ class Stub(BaseHTTPRequestHandler):
         if self.path != "/v1/chat/completions":
             self.send_error(404)
             return
-        request = json.loads(
-            self.rfile.read(int(self.headers["Content-Length"]))
-        )
-        data = json.dumps(completion(request["model"])).encode()
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            self.send_error(400)
+            return
+        if not 0 < length <= 65536:
+            self.send_error(400)
+            return
+        try:
+            request = json.loads(self.rfile.read(length))
+            model = request["model"]
+        except (ValueError, TypeError, KeyError):
+            self.send_error(400)
+            return
+        if not isinstance(model, str) or not model:
+            self.send_error(400)
+            return
+        data = json.dumps(completion(model)).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(data)))
