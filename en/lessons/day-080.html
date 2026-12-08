@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 080 · Prefix Cache Hits, Isolation, and Invalidation · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-079.html">Previous lesson</a><a href="day-081.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-080.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 080/112 — Prefix Cache Hits, Isolation, and Invalidation</h1>
+<p>2027-02-25 (Australia/Brisbane) · Week 12 · 60 minutes. The day number shows where you are in the plan. Record your own completion in the local progress tracker.</p>
+<h2>Theory (20 minutes)</h2>
+<p>A prefix KV cache reuses computed prefix blocks to reduce repeated prefill. The router's cache location is based on observed state, so the endpoint may need to recompute a prefix after eviction. Match identity depends on model version, token sequence, and isolation policy. Separating cache entries by tenant reduces exposure to cross-tenant cache access and timing signals.</p>
+<pre><code class="language-text">Request tokens → isolation scope and model identity → prefix-cache index → confirm hit or recompute
+</code></pre>
+<p>Read how Automatic Prefix Caching works and its limitations. Identify which prefill work it saves. <a href="https://docs.vllm.ai/en/latest/features/automatic_prefix_caching/">vLLM Automatic Prefix Caching</a></p>
+<h2>Lab (30 minutes)</h2>
+<p>The required lab uses Python 3.10+, synthetic state, and a fixed workload. Measure real llm-d/Kubernetes performance and convergence separately on your own infrastructure. Run the <a href="../../labs/weeks/week-12.py">lab script</a> from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-12.py cache
+</code></pre>
+<p>Try the same token tuple with a different tenant, then with a different <code>model_revision</code>. Swap two tokens and check whether the request still hits.</p>
+<p>Expected result: <code>True False False</code>. Write down your prediction before changing the input, then update the corresponding assertion.</p>
+<h3>Source Walkthrough and Troubleshooting</h3>
+<p>Read the identity tuple in <code>cache()</code> and list the dimensions it represents. If cache hits drop, investigate tokenizer or chat-template changes, model revision changes, and evictions.</p>
+<h2>Review and Quiz (10 minutes)</h2>
+<ol>
+<li>Why avoid matching on the raw prompt string?</li>
+<li>Does a hit make decode free?</li>
+<li>Why might a router report a hit while the endpoint recomputes?</li>
+</ol>
+<h3>Answer Key</h3>
+<ol>
+<li>Inference consumes tokens and added context. Tokenizer versions and templates can turn the same raw prompt into different token sequences.</li>
+<li>It mainly saves prefix prefill. Generating new tokens still requires decode.</li>
+<li>A stale index, eviction, restart, or route to a different pool may explain the discrepancy.</li>
+</ol>
+<h3>Acceptance and Deliverables</h3>
+<p>Run the required command, try one variant, and record your prediction, observed output, and one limitation. Confirm completion after checking the evidence.</p>
+<p>Save your personal evidence in <code>study-notes/day-080.md</code>. Publish synthetic test cases and de-identified technical notes under <code>labs/day-080/</code> in GitHub. Suggested commit message is <code>lab: complete day-080 exercise</code>.</p></article></main></body></html>

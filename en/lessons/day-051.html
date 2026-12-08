@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 051 · ServingRuntime Selection and Protocol Compatibility · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-050.html">Previous lesson</a><a href="day-052.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-051.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 051/112 — ServingRuntime Selection and Protocol Compatibility</h1>
+<p>Week 8 · 2027-01-27 Australia/Brisbane · 60 minutes</p>
+<p><code>Day 051/112</code> is the scheduled position in the course. For your actual progress, use the validation record in your local <code>progress.csv</code>.</p>
+<h2>Theory and reading (20 minutes)</h2>
+<p>A ServingRuntime is a reusable Pod template. An InferenceService deploys a specific model. An explicit runtime reference must support the model format. Automatic selection relies on <code>supportedModelFormats</code>, <code>autoSelect</code>, <code>priority</code>, and protocol compatibility. ServingRuntime scope affects lookup.</p>
+<pre><code class="language-text">InferenceService format + runtime reference → Runtime lookup → predictor Pod → client protocol
+</code></pre>
+<p>Read <strong>Explicit: Specify a runtime, and Implicit: Automatic selection</strong> and map the objects or metrics to the flow above. <a href="https://kserve.github.io/website/docs/concepts/resources/servingruntime">KServe ServingRuntime</a></p>
+<h2>Hands-on lab (30 minutes)</h2>
+<p>Run with Python 3 from the repository root. The default lab uses the standard library and works on macOS or Fedora without a cloud account. This lab uses synthetic control plane cases. Day 53 exercises a local loopback HTTP endpoint. Validating the KServe controller and OpenShift platform requires a real cluster. <a href="../../labs/weeks/week-08.py">Lab source</a></p>
+<pre><code class="language-bash">python3 labs/weeks/week-08.py 51
+</code></pre>
+<p>Expected output</p>
+<pre><code class="language-text">format=sklearn protocol=v2 usable=True
+format=onnx protocol=v2 usable=False
+format=sklearn protocol=v1 usable=False
+</code></pre>
+<p>Compare sklearn/V2, ONNX/V2, and sklearn/V1 compatibility. Change the fixture model format to ONNX and explain how that changes the options.</p>
+<h3>Source code and troubleshooting</h3>
+<p>Find <code>runtime_contract</code> in the lab source and record how its parameters determine the result.</p>
+<p>If the controller does not create a Pod, check runtime lookup and model format. For an HTTP 404, check the protocol path first.</p>
+<h2>Recap and validation (10 minutes)</h2>
+<p>Answer independently, then compare with the reference answers.</p>
+<ol>
+<li><strong>How do ServingRuntime and ClusterServingRuntime differ?</strong> ServingRuntime is namespace-scoped and ClusterServingRuntime is cluster-scoped.</li>
+<li><strong>Can an explicit reference override a model format mismatch?</strong> The referenced runtime must still support the format.</li>
+<li><strong>Why specify the protocol?</strong> V1, V2, and OpenAI APIs use different paths and schemas.</li>
+</ol>
+<p>Save the baseline and modified results, explain the key difference, and state what the lab verifies. Keep personal evidence in local <code>study-notes/day-051.md</code>. Commit lab changes that are suitable for public release.</p>
+<ul>
+<li>GitHub paths <code>lessons/en/day-051.md</code> and <code>labs/weeks/week-08.py</code></li>
+<li>Commit message <code>lab(day-051): record reproducible inference exercise</code></li>
+</ul></article></main></body></html>

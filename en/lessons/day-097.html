@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 097 · Grounding, Abstention, and Trusted Sources · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-096.html">Previous lesson</a><a href="day-098.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-097.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 097/112 — Grounding, Abstention, and Trusted Sources</h1>
+<p>Week 14 · Day 97/112 in the plan · 60 minutes. Record your own completion in the local progress tracker.</p>
+<h2>Theory and Reading (20 minutes)</h2>
+<p>RAG can retrieve material from external documents. Treat retrieved text as evidence, constrain retrieval to the authorized tenant corpus, and verify that each citation maps to a retrieved source. When authorized evidence is insufficient, abstain or route the question to a person. The offline exercise returns an excerpt and source ID.</p>
+<p>Required reading <a href="https://genai.owasp.org/llm-top-10/"><strong>Mitigations in LLM01 Prompt Injection and LLM02 Sensitive Information Disclosure</strong></a>. Map the mechanism to the data flow below and record one limit of the model or technique.</p>
+<pre><code class="language-text">Authorized corpus → retrieve → assess evidence → excerpt and citation, or abstain
+</code></pre>
+<h2>Lab (30 minutes)</h2>
+<p>Use Python 3.9+ with synthetic text and CPU-based retrieval. The lab needs no external service. It uses word counts as a teaching unit.</p>
+<p>Open the <a href="../../labs/weeks/week-14.py">lab source</a> and run the command from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-14.py 97
+</code></pre>
+<p><strong>Expected result</strong> The query <code>gateway quota</code> returns <code>gateway</code>. The query <code>expense reimbursement</code> returns <code>insufficient evidence</code>.</p>
+<p><strong>Source walkthrough</strong> Follow <code>abstain()</code> in the script. Match the inputs, key state, and outputs to the diagram.</p>
+<p><strong>Try a variant</strong> Add unrelated business terms and queries with no matches. Record false retrievals and correct abstentions.</p>
+<p><strong>Troubleshooting</strong> If weak evidence still triggers an answer, check the threshold, evidence criteria, and generation template. Use human labels to inspect false positives.</p>
+<h2>Quiz and Acceptance (10 minutes)</h2>
+<p>Answer aloud before checking the answers. Verify the lab output for the baseline and your variant.</p>
+<ol>
+<li><strong>What two conditions call for abstention?</strong> No supporting evidence is available, or none is available within the caller's authorized scope.</li>
+<li><strong>Why can't document text grant access?</strong> Authorization comes from trusted identity and policy.</li>
+<li><strong>How do you evaluate abstention?</strong> Count incorrect refusals on answerable queries and incorrect answers on unanswerable queries.</li>
+</ol>
+<p>Save the environment, raw output, variant result, and one measurement limitation in <code>study-notes/day-097.md</code>. Suggested commit message is <code>study(day-097): record week 14 lab evidence</code>. Confirm completion after saving and checking the evidence.</p></article></main></body></html>

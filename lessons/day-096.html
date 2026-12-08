@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 096 · Retrieval Evaluation 与 Recall@k · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-095.html">上一课</a><a href="day-097.html">下一课</a></nav><article class="article-body"><h1>Day 096/112 — Retrieval Evaluation 与 Recall@k</h1>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 096 · Retrieval Evaluation 与 Recall@k · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-095.html">上一课</a><a href="day-097.html">下一课</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="../en/lessons/day-096.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>Day 096/112 — Retrieval Evaluation 与 Recall@k</h1>
 <p>Week 14 · 计划进度 96/112 · 60 分钟。实际验收看本地进度记录。</p>
 <h2>理论与阅读（20 分钟）</h2>
 <p>固定 query/gold set，以分母定义和候选深度保持可比。单相关文档时 Recall@k 可统计命中率；多相关文档时按每个查询的检索命中数除以相关文档总数，再按约定聚合。生成质量单独记录。</p>
@@ -16,7 +16,7 @@
 <p><strong>故障排查</strong> — 指标突变时记录索引版本、k 值、数据切分和 tokenization，防止基准漂移。</p>
 <h2>知识考核与验收（10 分钟）</h2>
 <p>先在不看答案时口述，再核对实验输出和改动。</p>
-<ol start="0">
+<ol>
 <li><strong>Recall@1 提升等于答案正确率提升吗？</strong> 答案还受上下文打包、生成和引用影响。</li>
 <li><strong>为何要冻结评估集？</strong> 保证实验分母一致。</li>
 <li><strong>怎样排除过拟合玩具集？</strong> 保留 holdout 查询并做真实任务切片。</li>

@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 087 · Roofline Analysis for Prefill and Decode · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-086.html">Previous lesson</a><a href="day-088.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-087.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 087/112 — Roofline Analysis for Prefill and Decode</h1>
+<p>Week 13 · Day 87/112 in the plan · 60 minutes. Record your own completion in the local progress tracker.</p>
+<h2>Theory and Reading (20 minutes)</h2>
+<p>Arithmetic intensity is the number of floating-point operations divided by bytes moved through the memory level being studied. The roofline bound is the smaller of peak compute and bandwidth × intensity. Longer prompts or larger batches can improve weight reuse and raise intensity. Single-token decode often depends more on weight and KV read bandwidth, while launch overhead and small matrix shapes can further lower measured throughput.</p>
+<p>Required reading <a href="https://triton-lang.org/main/getting-started/tutorials/index.html"><strong>Fused Softmax: memory reads and writes in naive and fused implementations</strong></a>. Map the mechanism to the data flow below and record one limit of the model or technique.</p>
+<pre><code class="language-text">FLOP / bytes → intensity → compute and bandwidth bounds → compare with measurement
+</code></pre>
+<h2>Lab (30 minutes)</h2>
+<p>Use Python 3.9+ for the CPU reference and analytical model. This exercise needs no CUDA. If you have a device supported by Triton, you can also run the official GPU tutorial.</p>
+<p>Open the <a href="../../labs/weeks/week-13.py">lab source</a> and run the command from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-13.py 87
+</code></pre>
+<p><strong>Expected result</strong> 4, 40, and 80 FLOP/B yield upper bounds of 2, 20, and 20 TFLOP/s.</p>
+<p><strong>Source walkthrough</strong> Follow <code>roofline()</code> in the script. Match the inputs, key state, and outputs to the diagram.</p>
+<p><strong>Try a variant</strong> Halve the bandwidth, find the new ridge point, and include its units in your notes.</p>
+<p><strong>Troubleshooting</strong> If observed throughput falls well below the bound, check timing boundaries, input shapes, and precision before investigating cache behavior and occupancy.</p>
+<h2>Quiz and Acceptance (10 minutes)</h2>
+<p>Answer aloud before checking the answers. Verify the lab output for the baseline and your variant.</p>
+<ol>
+<li><strong>What is the ridge point?</strong> Peak FLOP/s divided by bandwidth in bytes/s.</li>
+<li><strong>Does greater intensity guarantee higher throughput?</strong> Tiling, launch overhead, and resource usage can still dominate.</li>
+<li><strong>Why analyze prefill and decode separately?</strong> Their matrix shapes and reuse opportunities differ.</li>
+</ol>
+<p>Save the environment, raw output, variant result, and one measurement limitation in <code>study-notes/day-087.md</code>. Suggested commit message is <code>study(day-087): record week 13 lab evidence</code>. Confirm completion after saving and checking the evidence.</p></article></main></body></html>

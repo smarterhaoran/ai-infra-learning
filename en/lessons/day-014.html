@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 014 · Week 2 Review: The Decoder Block · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-013.html">Previous lesson</a><a href="day-015.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-014.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 014/112 — Week 2 Review: The Decoder Block</h1>
+<p>Week 2/16 · Lesson 14/112 · 60 minutes</p>
+<h2>Theory and reading · 20 minutes</h2>
+<p>A small Decoder connects embedding, RMSNorm, causal attention, SwiGLU, residual addition, and the language-model head. The trunk has shape [B,T,D], then the head projects the hidden dimension to the vocabulary. Check shapes, the causal invariance, and round-trip checkpoint consistency. This one-head block reuses the normalization module and omits RoPE and the KV cache to isolate this week's concepts.</p>
+<pre><code class="language-text">IDs [B,T] → embeddings [B,T,D] → Decoder block → logits [B,T,V] → last position → next ID
+</code></pre>
+<p>Revisit Transformer Language Model and Transformer Block in the <a href="https://github.com/stanford-cs336/assignment1-basics">Stanford CS336 Assignment 1</a> handout.</p>
+<h2>Hands-on lab · 30 minutes</h2>
+<p>Use the small PyTorch CPU tensors to verify shapes, values, and module behavior. Download the <a href="../../labs/weeks/week-02.py">lab source</a> and run it from the repository root.</p>
+<p>Set up a CPU environment on Mac or Fedora. The first package download requires an internet connection. Use a PyTorch version with <code>nn.RMSNorm</code>.</p>
+<pre><code class="language-bash">AI_INFRA_TORCH_ENV=&quot;${AI_INFRA_TORCH_ENV:-/tmp/ai-infra-torch}&quot;
+python3 -m venv &quot;$AI_INFRA_TORCH_ENV&quot;
+&quot;$AI_INFRA_TORCH_ENV/bin/python&quot; -m pip install torch numpy
+</code></pre>
+<pre><code class="language-bash">&quot;${AI_INFRA_TORCH_ENV:-/tmp/ai-infra-torch}/bin/python&quot; labs/weeks/week-02.py 14
+</code></pre>
+<p><strong>Expected result</strong></p>
+<p><code>logits=(1,3,11)</code> and <code>next token shape=(1,)</code>. Appending a token leaves earlier logits unchanged.</p>
+<p>Disable <code>is_causal</code>, rerun the prefix check, capture the failure, and restore masking. Record the logits shape after changing the batch size to 2.</p>
+<h3>Source walkthrough and troubleshooting</h3>
+<p><code>review()</code> compares logits at the original positions before and after appending a token, then calls <code>checkpoint()</code> to verify loading.</p>
+<p>If selecting the final token fails, check that argmax operates over the vocabulary axis after slicing <code>logits[:, -1]</code>. Compare floating-point values with <code>torch.testing.assert_close</code>.</p>
+<h2>Knowledge check and recap · 10 minutes</h2>
+<ol>
+<li><strong>Why must residual shapes match?</strong> Residual addition adds a sublayer result to the trunk element by element.</li>
+<li><strong>How do you select a greedy next token?</strong> Slice the final valid sequence position and take argmax over the vocabulary axis.</li>
+<li><strong>How do you test causality, checkpoint loading, and shape?</strong> Append a token and verify unchanged earlier outputs, compare outputs after a checkpoint round trip, and check dimension contracts at each layer.</li>
+<li><strong>What would you add to support cached inference?</strong> Use separate Q, K, and V, define positions, retain K and V by layer, and query the history with incremental steps.</li>
+</ol>
+<h2>Acceptance and GitHub deliverables</h2>
+<p>Record the environment, commands, baseline output, modified parameters, results, and interpretation in <code>study-notes/day-014.md</code>. Keep a record of failures and fixes as evidence.
+Identify this week's hardest mechanism to explain and turn one mistaken assumption into a test for next week.
+Verify the lab and knowledge check, then provide the local evidence before marking the day as <code>DONE</code>.</p>
+<p>Commit message <code>lab(day-014): document Week 2 Review: The Decoder Block</code>.</p></article></main></body></html>

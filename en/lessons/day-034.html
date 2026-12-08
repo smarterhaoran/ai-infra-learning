@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 034 · Workload Mix and Benchmarking by Segment · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-033.html">Previous lesson</a><a href="day-035.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-034.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 034/112 — Workload Mix and Benchmarking by Segment</h1>
+<p>Week 5 · 2027-01-10 Australia/Brisbane · 60 minutes</p>
+<p><code>Day 034/112</code> is the scheduled lesson. Track verified completion in your local <code>progress.csv</code>.</p>
+<h2>Theory and reading (20 minutes)</h2>
+<p>Chat, long retrieval-augmented generation (RAG), and batch workloads have different input-to-output ratios. A single requests-per-second number hides prefill and decode pressure. Define workloads by input length, output length, and shared-prefix distributions. Record tokenizer, model revision, sampling settings, arrivals, and cache warmness.</p>
+<pre><code class="language-text">Workload slices → token distributions → Engine → per-slice report
+</code></pre>
+<p>Read <strong>Workload Datasets and custom dataset configuration</strong> and map the components or metrics to the pipeline above. <a href="https://docs.vllm.ai/en/stable/benchmarking/cli/">vLLM Benchmark CLI</a></p>
+<h2>Hands-on lab (30 minutes)</h2>
+<p>Run Python 3 from the repository root on macOS or Fedora. This exercise uses the standard library by default and requires no cloud account. This lab uses synthetic request data to validate capacity assumptions. Day 30 includes an optional Ollama command for actual local measurements. <a href="../../labs/weeks/week-05.py">Lab source</a></p>
+<pre><code class="language-bash">python3 labs/weeks/week-05.py 34
+</code></pre>
+<p><strong>Expected result</strong></p>
+<pre><code class="language-text">chat requests 3 prefill_tokens 1400 decode_tokens 510
+rag requests 1 prefill_tokens 4200 decode_tokens 120
+</code></pre>
+<p>Replace one 500-token chat input with a 6,000-token input. Calculate the new prefill share and propose separate TTFT limits for chat and RAG.</p>
+<h3>Source walkthrough and troubleshooting</h3>
+<p>Find <code>workload_mix</code> in the lab and record how its inputs determine the result.</p>
+<p>When average throughput stays similar but long requests slow down, verify the input distribution and cache-hit conditions.</p>
+<h2>Recap and acceptance (10 minutes)</h2>
+<p>Answer the questions before consulting the reference answers.</p>
+<ol>
+<li><strong>Why inspect the distribution of mixed traffic?</strong> Long requests affect queueing and batch composition.</li>
+<li><strong>Does the output limit equal actual output length?</strong> An EOS token can end generation earlier.</li>
+<li><strong>Why hold the template fixed?</strong> It changes the token sequence and prefix matches.</li>
+</ol>
+<p>Save baseline and modified results, explain their differences, and state what the experiment verifies. Keep private evidence in <code>study-notes/day-034.md</code> and commit only lab changes suitable for public sharing.</p>
+<ul>
+<li>GitHub files <code>lessons/en/day-034.md</code> and <code>labs/weeks/week-05.py</code></li>
+<li>Commit message <code>lab(day-034): record reproducible inference exercise</code></li>
+</ul></article></main></body></html>

@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 071 · Tensor Parallelism: Sharding and AllReduce · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-070.html">Previous lesson</a><a href="day-072.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-071.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 071/112 — Tensor Parallelism: Sharding and AllReduce</h1>
+<p>2027-02-16 Australia/Brisbane · Week 11 · 60 minutes. The day number shows the course schedule. Record your actual progress in your local ledger.</p>
+<h2>Theory (20 minutes)</h2>
+<p>For a linear layer Y=XW, sharding W along the input dimension gives each rank same-shaped partial sums. AllReduce adds those contributions. Sharding along the output dimension gives each rank different columns. Whether the next layer needs AllGather depends on its layout. Tensor parallelism reduces per-GPU weight memory. Frequent collectives make a fast, low-latency interconnect important.</p>
+<pre><code class="language-text">X0×W0 + X1×W1 → Partial sums by rank → AllReduce → Full Y
+</code></pre>
+<p>Read Single-Node Multi-GPU or Tensor parallel deployment. <a href="https://docs.vllm.ai/en/latest/serving/parallelism_scaling/">vLLM Parallelism and Scaling</a> · <a href="https://github.com/vllm-project/vllm/blob/main/vllm/distributed/parallel_state.py">vLLM parallel group source</a></p>
+<h2>Lab (30 minutes)</h2>
+<p>The required lab uses Python 3.10+ and a CPU. It covers numerical semantics, estimation, and troubleshooting. Measuring NCCL requires access to your own NVIDIA environment. Run the <a href="../../labs/weeks/week-11.py">lab script</a> from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-11.py tp
+</code></pre>
+<p>Multiply X=[1,2,3] by the 3×2 weights by hand, then verify with the script. Change the input shards to (0,) and (1,2) and preserve the output.</p>
+<p>Expected output: <code>partials=[[1, 2], [3, 3]] reduced=[4, 5]</code>. Write your prediction before changing inputs, then update the corresponding assertions.</p>
+<h3>Source walkthrough and troubleshooting</h3>
+<p>Compare the TP group and the <code>tensor_model_parallel_all_reduce</code> entry point in the vLLM parallel state source. For mismatched results, compare input coverage and output shape for each shard.</p>
+<h2>Recap and assessment (10 minutes)</h2>
+<ol>
+<li>Why do input-dimension shards require summation?</li>
+<li>Which collective assembles output columns from different ranks?</li>
+<li>What does tensor parallelism address first?</li>
+</ol>
+<h3>Reference answers</h3>
+<ol>
+<li>They hold partial contributions to the same output components.</li>
+<li>AllGather if every rank needs the full output.</li>
+<li>Model memory pressure on a single device. It can also improve compute throughput in some cases.</li>
+</ol>
+<h3>Validation and deliverables</h3>
+<p>Run the required command and complete one variation. Record your prediction, observed output, and one limitation. Confirm completion after checking the evidence.</p>
+<p>Keep your validation record in <code>study-notes/day-071.md</code>. Public synthetic tests and de-identified technical notes can go in <code>labs/day-071/</code> in the GitHub repository. Suggested commit message <code>lab: complete day-071 exercise</code>.</p></article></main></body></html>

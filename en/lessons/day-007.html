@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 007 · Week 1 Review: The Inference Request Path · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-006.html">Previous lesson</a><a href="day-008.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-007.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 007/112 — Week 1 Review: The Inference Request Path</h1>
+<p>Week 1/16 · Lesson 7/112 · 60 minutes</p>
+<h2>Theory and reading · 20 minutes</h2>
+<p>Review a request from text to tokens and from prefill to decode. Break its latency into queueing, prompt preparation, prefill, decode, and output transport. Prompt and output tokens both consume the context budget. A capacity estimate must distinguish a theoretical KV limit from available accelerator memory. Use a long prompt to demonstrate the tokenizer, causal mask, and KV cache.</p>
+<pre><code class="language-text">client → tokenizer → prefill → first token → per-step decode → response stream
+                         └── sequence KV ────────┘
+</code></pre>
+<p>Revisit Lectures 7 and 8 in <a href="https://github.com/karpathy/nn-zero-to-hero#readme">Karpathy Zero to Hero</a> and Course Structure in <a href="https://skyzh.github.io/tiny-llm/">Tiny-LLM</a>. Locate the attention, tokenizer, and serving topics.</p>
+<h2>Hands-on lab · 30 minutes</h2>
+<p>Use the Python standard library to reproduce the key calculations on macOS or Fedora. Download the <a href="../../labs/weeks/week-01.py">lab source</a> and run it from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-01.py 7
+</code></pre>
+<p><strong>Expected result</strong></p>
+<p>All assertions pass. A theoretical KV budget of 2,048 MiB fits two 6,144-token requests.</p>
+<p>Increase the per-request token budget from 6,144 to 8,192. Record how many requests fit and the remaining budget. Also provide evidence from your cold/warm Ollama runs and the BPE round trip.</p>
+<h3>Source walkthrough and troubleshooting</h3>
+<p><code>review()</code> first runs four invariant checks and then divides the theoretical KV budget by each request's allocation. Confirm that the denominator accounts for retained prompt and generated tokens.</p>
+<p>If the service runs out of memory sooner than expected, record the model and quantization, batch size, and cache dtype. Distinguish peak temporary memory from allocations that remain resident when requests finish.</p>
+<h2>Knowledge check and recap · 10 minutes</h2>
+<ol>
+<li><strong>Why can texts with equal character counts have different token counts in English and Chinese?</strong> Their UTF-8 byte sequences differ, and tokenizer vocabularies and merge rules determine segmentation.</li>
+<li><strong>What does unchanged prefix output verify?</strong> The causal mask prevents future positions from influencing earlier ones.</li>
+<li><strong>Does TTFT capture the full generation experience?</strong> Also measure the gaps between later tokens and the total response time.</li>
+<li><strong>How do you estimate usable KV capacity?</strong> Subtract weights, runtime overhead, and safety headroom from device memory, then account for block rounding and sequence requirements.</li>
+</ol>
+<h2>Acceptance and GitHub deliverables</h2>
+<p>Record the environment, commands, baseline output, modified parameters, results, and interpretation in <code>study-notes/day-007.md</code>. Keep a record of failures and fixes as evidence.
+Identify this week's hardest mechanism to explain and turn one mistaken assumption into a test for next week.
+Verify the lab and knowledge check, then provide the local evidence before marking the day as <code>DONE</code>.</p>
+<p>Commit message <code>lab(day-007): document Week 1 Review: The Inference Request Path</code>.</p></article></main></body></html>

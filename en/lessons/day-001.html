@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 001 · Local LLM Serving with Ollama · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-002.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-001.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 001/112 — Local LLM Serving with Ollama</h1>
+<p>Week 1 · Scheduled progress 1/112 · 60 minutes. Track completion in your local progress log.</p>
+<h2>Theory and reading (20 minutes)</h2>
+<p>A model consists of a computation graph and weights. The tokenizer maps strings to entries in the model vocabulary, the inference engine runs the graph using the weights, and the model server exposes that path as an API. Ollama acts as both the model server and the local inference runtime in this lab. Modern autoregressive models process input tokens in parallel and build the KV cache during <strong>prefill</strong>. They generate tokens one step at a time during <strong>decode</strong>, reusing previously computed keys and values. Long inputs generally raise prefill and KV cache costs, and long outputs require more decode iterations.</p>
+<pre><code class="language-text">client → /api/chat → chat template → tokenizer → prefill → KV cache
+                                                   ↓
+response ← detokenize ← repeated decode ← sampled token
+</code></pre>
+<p>The theoretical weight memory in bytes is parameter count × bits per parameter / 8. An 8B model needs roughly 16 GB for BF16 weights or 4 GB for 4-bit weights. Also budget for quantization metadata, the KV cache, activations, and the runtime. On Apple silicon, the CPU and GPU share unified memory. A small model is enough for this experiment.</p>
+<p>Read the local-run section of the <a href="https://docs.ollama.com/quickstart">Ollama Quickstart</a> and the request and response sections of the <a href="https://docs.ollama.com/api/chat">Chat API</a>. Find the units for <code>load_duration</code>, <code>prompt_eval_duration</code>, and <code>eval_duration</code>. Compare with the Week 1 learning path in the <a href="https://skyzh.github.io/tiny-llm/">Tiny-LLM course</a>.</p>
+<h2>Hands-on lab (30 minutes)</h2>
+<h3>1. Install and check the server</h3>
+<p>Install and start <a href="https://ollama.com/download">Ollama</a>. On macOS, launch it from the application. On Linux, start the local service from your terminal. Verify that it responds, then download <a href="https://ollama.com/library/qwen3:0.6b">Qwen3 0.6B</a>.</p>
+<pre><code class="language-bash">curl -f http://127.0.0.1:11434/api/version
+ollama pull qwen3:0.6b
+ollama show qwen3:0.6b
+</code></pre>
+<h3>2. Call the Chat API</h3>
+<p>Send a fixed request and inspect the generated text and final statistics.</p>
+<pre><code class="language-bash">curl -fsS http://127.0.0.1:11434/api/chat \
+  -H 'Content-Type: application/json' \
+  -d '{&quot;model&quot;:&quot;qwen3:0.6b&quot;,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;What is a Kubernetes Pod? Answer in one sentence.&quot;}],&quot;think&quot;:false,&quot;stream&quot;:false}'
+</code></pre>
+<h3>3. Compare cold and warm requests</h3>
+<p>From the repository root, try unloading the model and run the benchmark with the same workload three times. If the model is already unloaded, run the benchmark directly. Keep the model name, prompt, and generation limit fixed.</p>
+<pre><code class="language-bash">ollama stop qwen3:0.6b
+mkdir -p study-notes
+MODEL=qwen3:0.6b python3 labs/day-001/benchmark.py | tee study-notes/day-001-benchmark.txt
+ollama ps
+</code></pre>
+<p><strong>Expected result.</strong> The chat response contains <code>done:true</code>, a non-empty <code>message.content</code>, and token and duration fields. The benchmark prints three JSON objects. If the first request triggers a cold load, its <code>model_load_s</code> is usually higher than that of the warm requests. Compare <code>output_tokens / decode_s</code> across runs and record whether a cold load occurred.</p>
+<p><strong>Source walkthrough.</strong> Trace the request options, client wall-clock time, nanosecond-to-second conversion, and decode throughput in <code>benchmark()</code> in <a href="../../labs/day-001/benchmark.py">benchmark.py</a>. The script uses a nonstreaming API, so it measures total request latency at the client. To measure time to first token (TTFT), use streaming and capture when the first generated token reaches the client.</p>
+<p><strong>Troubleshooting.</strong> For connection refusal, check <code>/api/version</code> and the listener. For a missing model, compare <code>ollama list</code> with <code>MODEL</code>. For frequent model replacement or cold loads, inspect <code>ollama ps</code> and unified memory pressure. CPU execution and long contexts affect latency, so record the device and configuration before comparing.</p>
+<h2>Knowledge check and acceptance (10 minutes)</h2>
+<ol>
+<li><strong>How does an inference service differ from the model weights?</strong> Weights store learned parameters. The service handles requests, queueing, execution, and responses.</li>
+<li><strong>What do prefill and decode process?</strong> Prefill processes the full input and builds the cache. Decode generates one token at a time while reusing cached keys and values.</li>
+<li><strong>How much space do 8B BF16 weights need?</strong> About 16 GB in decimal bytes. The process also needs memory for other components.</li>
+<li><strong>How can you distinguish cold loading from slow decoding?</strong> Compare load time, decode time, and output token counts for the first and warm requests.</li>
+<li><strong>Can this nonstreaming test report true TTFT?</strong> It reports total request latency. Measuring the first generated token requires a streaming client.</li>
+</ol>
+<p>Save the service and model versions, a successful request, and the three measured runs. Explain at least one cold/warm difference and one measurement limitation. Save the evidence in <code>study-notes/day-001.md</code>. Put sanitized portfolio code or documentation under <code>labs/day-001/</code>. Use commit message <code>study(day-001): benchmark local Ollama inference</code>. Mark the day <code>DONE</code> only after you confirm acceptance.</p></article></main></body></html>

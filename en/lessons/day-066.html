@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 066 · OpenTelemetry and Cross-Component Tracing · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-065.html">Previous lesson</a><a href="day-067.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-066.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 066/112 — OpenTelemetry and Cross-Component Tracing</h1>
+<p>2027-02-11 Australia/Brisbane · Week 10 · 60 minutes. The day number shows the course schedule. Record your actual progress in your local ledger.</p>
+<h2>Theory (20 minutes)</h2>
+<p>A trace represents end-to-end causality as spans. Use a monotonic clock for elapsed time within one process and check clock skew before comparing across processes. Propagate trace and parent identifiers through <code>traceparent</code> to correlate authentication, queuing, inference, and completion. Record generation phases or sample events to avoid overwhelming the exporter with a span for every token.</p>
+<pre><code class="language-text">Client root span → Gateway span → Engine queue/prefill span → Stream spans
+</code></pre>
+<p>Read Context, Propagation, and Example. Follow how <code>traceparent</code> passes between components. <a href="https://opentelemetry.io/docs/concepts/context-propagation/">OpenTelemetry Context Propagation</a></p>
+<h2>Lab (30 minutes)</h2>
+<p>The required lab uses Python 3.10+ and synthetic telemetry. It runs on Apple Silicon and Fedora. Run the <a href="../../labs/weeks/week-10.py">lab script</a> from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-10.py trace
+</code></pre>
+<p>Break down a 255 ms request into queue, tokenization, prefill-to-first-token, and streaming. Move the acceptance event 30 ms later and recalculate TTFT with service durations held constant.</p>
+<p>Expected output: <code>40、15、80、120ms</code>. Write your prediction before changing inputs, then update the corresponding assertions.</p>
+<h3>Source walkthrough and troubleshooting</h3>
+<p>Review the monotonic ordering check in <code>trace()</code>. If a trace is incomplete, check whether the gateway forwards the header, the worker extracts it correctly, and the sampling policy keeps it.</p>
+<h2>Recap and assessment (10 minutes)</h2>
+<ol>
+<li>Is OpenTelemetry Baggage a suitable place for prompts?</li>
+<li>How do you investigate spans that appear out of order?</li>
+<li>How can you retain representative slow traces?</li>
+</ol>
+<h3>Reference answers</h3>
+<ol>
+<li>Propagate only required, non-sensitive attributes.</li>
+<li>Check clock alignment and timing boundaries, then verify asynchronous event correlation.</li>
+<li>Use tail sampling within the available resource budget and cover high-latency traces and errors.</li>
+</ol>
+<h3>Validation and deliverables</h3>
+<p>Run the required command and complete one variation. Record your prediction, observed output, and one limitation. Confirm completion after checking the evidence.</p>
+<p>Keep your validation record in <code>study-notes/day-066.md</code>. Public synthetic tests and de-identified technical notes can go in <code>labs/day-066/</code> in the GitHub repository. Suggested commit message <code>lab: complete day-066 exercise</code>.</p></article></main></body></html>

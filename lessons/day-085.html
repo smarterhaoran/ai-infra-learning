@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 085 · Triton Program、Tile 与 Mask · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-084.html">上一课</a><a href="day-086.html">下一课</a></nav><article class="article-body"><h1>Day 085/112 — Triton Program、Tile 与 Mask</h1>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 085 · Triton Program、Tile 与 Mask · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-084.html">上一课</a><a href="day-086.html">下一课</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="../en/lessons/day-085.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>Day 085/112 — Triton Program、Tile 与 Mask</h1>
 <p>Week 13 · 计划进度 85/112 · 60 分钟。实际验收看本地进度记录。</p>
 <h2>理论与阅读（20 分钟）</h2>
 <p>GPU kernel 以 tile 为工作单元。Program ID 决定当前 tile 的起始 offset，向量 lane 决定 tile 内的位置。输入长度无法整除 tile 时，最后一个 program 仍按相同形状执行，越界位置靠 mask 屏蔽。MLX 与 Triton 使用不同运行时，今天先实现平台无关的索引参考。</p>
@@ -17,7 +17,7 @@
 <p>可选上机：使用 <a href="https://github.com/gpu-mode/Triton-Puzzles">GPU MODE Triton Puzzles</a> 的 notebook，按 README 启动 Triton interpreter，完成最前面的 mask/offset 练习。支持 Triton 的设备再跑官方 Vector Addition，比较 GPU 输出与 CPU 参考。</p>
 <h2>知识考核与验收（10 分钟）</h2>
 <p>先在不看答案时口述，再核对实验输出和改动。</p>
-<ol start="0">
+<ol>
 <li><strong>为什么向上取整？</strong> 否则余数元素无人处理。</li>
 <li><strong>为什么不能只 mask store？</strong> 被屏蔽的结果仍可能来自越界读。</li>
 <li><strong>CPU 参考可以验什么？</strong> 验证索引覆盖与边界行为。</li>

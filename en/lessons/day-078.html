@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 078 · llm-d: InferencePool and Endpoint Selection · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-077.html">Previous lesson</a><a href="day-079.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-078.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 078/112 — llm-d: InferencePool and Endpoint Selection</h1>
+<p>2027-02-23 (Australia/Brisbane) · Week 12 · 60 minutes. The day number shows where you are in the plan. Record your own completion in the local progress tracker.</p>
+<h2>Theory (20 minutes)</h2>
+<p>Inference Gateway limits eligible backends to the InferencePool attached to the route. The Endpoint Picker (EPP) uses readiness, queue, and cache information to select a model server. When diagnosing a route, inspect resource registration, request constraints, backend health, and endpoint scoring separately.</p>
+<pre><code class="language-text">Client → Gateway / HTTPRoute → InferencePool → EPP → inference Pod
+</code></pre>
+<p>Read Concepts and Definitions in the Inference Extension README and Optimized Baseline in llm-d. <a href="https://github.com/kubernetes-sigs/gateway-api-inference-extension">Gateway API Inference Extension</a> · <a href="https://github.com/llm-d/llm-d">llm-d</a></p>
+<h2>Lab (30 minutes)</h2>
+<p>The required lab uses Python 3.10+, synthetic state, and a fixed workload. Measure real llm-d/Kubernetes performance and convergence separately on your own infrastructure. Run the <a href="../../labs/weeks/week-12.py">lab script</a> from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-12.py pool
+</code></pre>
+<p>Run the eligibility check. Set endpoint b to ready while leaving endpoint c in a different pool, then update the assertion. List the configuration checks you would make if an empty pool caused a 503.</p>
+<p>Expected result: <code>eligible=['a']</code>. Write down your prediction before changing the input, then update the corresponding assertion.</p>
+<h3>Source Walkthrough and Troubleshooting</h3>
+<p>Compare <code>eligible()</code> with pool selection in Inference Extension. In a real cluster, use <code>kubectl api-resources</code> to check CRD discovery, then inspect HTTPRoute status, the pool selector, endpoint readiness, and the EPP connection.</p>
+<h3>Optional: Inspect Your Own Kubernetes Cluster</h3>
+<p>Use the llm-d Quickstart to pick an Optimized Baseline that matches your Gateway provider and accelerators. Follow its versioned installation steps only in a cluster where you are allowed to deploy. After installation, inspect the ingress resources with these read-only commands.</p>
+<pre><code class="language-bash">kubectl config current-context
+kubectl api-resources --api-group=inference.networking.k8s.io
+kubectl get httproute,inferencepool -A
+</code></pre>
+<p>Check the Gateway controller's HTTPRoute conditions and confirm the InferencePool selector targets the intended model Pods. Resource kinds and status fields depend on the installed CRD version.</p>
+<h2>Review and Quiz (10 minutes)</h2>
+<ol>
+<li>What should an InferencePool describe?</li>
+<li>Should scoring consider unready endpoints?</li>
+<li>What do you inspect when endpoints are available but requests still get no response?</li>
+</ol>
+<h3>Answer Key</h3>
+<ol>
+<li>The model endpoints eligible for a serving route and their association with a picker.</li>
+<li>Filter them before scoring.</li>
+<li>Gateway and EPP configuration and connectivity, picker logs, and the forwarding path.</li>
+</ol>
+<h3>Acceptance and Deliverables</h3>
+<p>Run the required command, try one variant, and record your prediction, observed output, and one limitation. Confirm completion after checking the evidence.</p>
+<p>Save your personal evidence in <code>study-notes/day-078.md</code>. Publish synthetic test cases and de-identified technical notes under <code>labs/day-078/</code> in GitHub. Suggested commit message is <code>lab: complete day-078 exercise</code>.</p></article></main></body></html>

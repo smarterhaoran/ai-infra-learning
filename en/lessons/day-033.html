@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 033 · KV Cache Memory Budget and Maximum Concurrency · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-032.html">Previous lesson</a><a href="day-034.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-033.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 033/112 — KV Cache Memory Budget and Maximum Concurrency</h1>
+<p>Week 5 · 2027-01-09 Australia/Brisbane · 60 minutes</p>
+<p><code>Day 033/112</code> is the scheduled lesson. Track verified completion in your local <code>progress.csv</code>.</p>
+<h2>Theory and reading (20 minutes)</h2>
+<p>For a dense decoder, KV bytes per token equal 2 × layer count × KV head count × head dimension × bytes per element. Paged allocation rounds up to whole blocks. Subtract weights, activations, captured graphs, and workspace from device memory before estimating the KV pool. GQA may use fewer KV heads than query heads.</p>
+<pre><code class="language-text">GPU capacity → weights + runtime overhead + KV pool → blocks → sequences
+</code></pre>
+<p>Read <strong><code>--gpu-memory-utilization</code> and <code>--kv-cache-memory-bytes</code></strong> and map the components or metrics to the pipeline above. <a href="https://docs.vllm.ai/en/stable/cli/serve/">vLLM Serve CLI</a></p>
+<h2>Hands-on lab (30 minutes)</h2>
+<p>Run Python 3 from the repository root on macOS or Fedora. This exercise uses the standard library by default and requires no cloud account. This lab uses synthetic request data to validate capacity assumptions. Day 30 includes an optional Ollama command for actual local measurements. <a href="../../labs/weeks/week-05.py">Lab source</a></p>
+<pre><code class="language-bash">python3 labs/weeks/week-05.py 33
+</code></pre>
+<p><strong>Expected result</strong></p>
+<pre><code class="language-text">per_token=131072 bytes token_slots=32768
+context=2048 reserved=256MiB max_sessions=16
+context=2049 reserved=258MiB max_sessions=15
+context=4096 reserved=512MiB max_sessions=8
+</code></pre>
+<p>Change the KV head count to 4 and recompute concurrency for all three sequence lengths. Reserve 512 generated tokens per request and recalculate the allocation for a 2,048-token prompt.</p>
+<h3>Source walkthrough and troubleshooting</h3>
+<p>Find <code>kv_budget</code> in the lab and record how its inputs determine the result.</p>
+<p>If requests are preempted while total device memory is still available, check KV pool utilization and how the KV cache is distributed across ranks.</p>
+<h2>Recap and acceptance (10 minutes)</h2>
+<p>Answer the questions before consulting the reference answers.</p>
+<ol>
+<li><strong>Why does length 2,049 support one fewer session than 2,048?</strong> Crossing the block boundary forces another allocation for each request.</li>
+<li><strong>Why count KV heads?</strong> Multiple query heads can share one set of keys and values.</li>
+<li><strong>Why does expected output length affect admission?</strong> Decoding needs cache space for generated tokens.</li>
+</ol>
+<p>Save baseline and modified results, explain their differences, and state what the experiment verifies. Keep private evidence in <code>study-notes/day-033.md</code> and commit only lab changes suitable for public sharing.</p>
+<ul>
+<li>GitHub files <code>lessons/en/day-033.md</code> and <code>labs/weeks/week-05.py</code></li>
+<li>Commit message <code>lab(day-033): record reproducible inference exercise</code></li>
+</ul></article></main></body></html>

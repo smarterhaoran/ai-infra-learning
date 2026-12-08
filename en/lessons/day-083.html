@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 083 · Benchmarking Routing Policies with Controlled Workloads · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-082.html">Previous lesson</a><a href="day-084.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-083.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 083/112 — Benchmarking Routing Policies with Controlled Workloads</h1>
+<p>2027-02-28 (Australia/Brisbane) · Week 12 · 60 minutes. The day number shows where you are in the plan. Record your own completion in the local progress tracker.</p>
+<h2>Theory (20 minutes)</h2>
+<p>Hold the arrival process, input and output lengths, cache warm-up, and model version constant when comparing routers. Report the distribution of TTFT and ITL, SLO goodput, and queue saturation. Average latency can hide tail regressions. The lab compares routing on two static prompt mixes to generate hypotheses for a real replay.</p>
+<pre><code class="language-text">Identical workload → queue-only / cache-only / weighted routes → compare metrics
+</code></pre>
+<p>Read the README's benchmark instructions and workload workflow. Record parameters that make runs reproducible. <a href="https://github.com/llm-d/llm-d-benchmark">llm-d Benchmark</a></p>
+<h2>Lab (30 minutes)</h2>
+<p>The required lab uses Python 3.10+, synthetic state, and a fixed workload. Measure real llm-d/Kubernetes performance and convergence separately on your own infrastructure. Run the <a href="../../labs/weeks/week-12.py">lab script</a> from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-12.py benchmark
+</code></pre>
+<p>Run the mixed-length and short-only prompt sets. Compare mean and maximum latency, then add long requests of the same length and observe the cache policy. Name three inputs to hold fixed in a real benchmark.</p>
+<p>Expected result: The weighted policy averages 35.5 ms on the mixed workload. On the short workload, queue-only and weighted both average 13.5 ms. Write down your prediction before changing the input, then update the corresponding assertion.</p>
+<h3>Source Walkthrough and Troubleshooting</h3>
+<p><code>benchmark()</code> models neither queue updates nor network randomness. In a real test, check that offered load is the same, then inspect performance by prompt and tenant cohort.</p>
+<h2>Review and Quiz (10 minutes)</h2>
+<ol>
+<li>Why compare two prompt distributions?</li>
+<li>Can the maximum from this model stand in for p99?</li>
+<li>What should a good policy optimize?</li>
+</ol>
+<h3>Answer Key</h3>
+<ol>
+<li>To establish where the policy helps and where it can regress.</li>
+<li>It uses too few samples and does not represent a real service latency distribution.</li>
+<li>The rate of requests that meet TTFT and ITL targets while respecting cost and fairness objectives.</li>
+</ol>
+<h3>Acceptance and Deliverables</h3>
+<p>Run the required command, try one variant, and record your prediction, observed output, and one limitation. Confirm completion after checking the evidence.</p>
+<p>Save your personal evidence in <code>study-notes/day-083.md</code>. Publish synthetic test cases and de-identified technical notes under <code>labs/day-083/</code> in GitHub. Suggested commit message is <code>lab: complete day-083 exercise</code>.</p></article></main></body></html>

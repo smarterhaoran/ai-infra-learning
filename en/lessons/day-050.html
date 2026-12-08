@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 050 · KServe InferenceService and Deployment Modes · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-049.html">Previous lesson</a><a href="day-051.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-050.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 050/112 — KServe InferenceService and Deployment Modes</h1>
+<p>Week 8 · 2027-01-26 Australia/Brisbane · 60 minutes</p>
+<p><code>Day 050/112</code> is the scheduled position in the course. For your actual progress, use the validation record in your local <code>progress.csv</code>.</p>
+<h2>Theory and reading (20 minutes)</h2>
+<p>An InferenceService declares the model and its predictor. The controller reconciles related resources and status to match that desired state. Standard mode uses a Kubernetes Deployment and Service. Knative mode adds Revisions and request-driven autoscaling. Verify API names and related objects against the installed version and mode.</p>
+<pre><code class="language-text">InferenceService spec → KServe controller → workload + Service → status conditions
+</code></pre>
+<p>Read <strong>Deployment Configuration</strong> and map the objects or metrics to the flow above. <a href="https://kserve.github.io/website/docs/admin-guide/configurations">KServe Configurations</a></p>
+<h2>Hands-on lab (30 minutes)</h2>
+<p>Run with Python 3 from the repository root. The default lab uses the standard library and works on macOS or Fedora without a cloud account. This lab uses synthetic control plane cases. Day 53 exercises a local loopback HTTP endpoint. Validating the KServe controller and OpenShift platform requires a real cluster. <a href="../../labs/weeks/week-08.py">Lab source</a></p>
+<pre><code class="language-bash">python3 labs/weeks/week-08.py 50
+</code></pre>
+<p>Expected output</p>
+<pre><code class="language-text">InferenceService Standard sklearn
+</code></pre>
+<p>Use <code>--isvc-json</code> to inspect the model format and deployment mode. In an authorized KServe test cluster, run <code>kubectl api-resources --api-group=serving.kserve.io</code> and perform a server-side dry run of the JSON in your test namespace.</p>
+<h3>Source code and troubleshooting</h3>
+<p>Find <code>object_contract</code> in the lab source and record how its parameters determine the result.</p>
+<p>Follow how <code>InferenceServiceReconciler.Reconcile</code> reads the object and controller configuration, then updates status. <a href="https://github.com/kserve/kserve/blob/master/pkg/controller/v1beta1/inferenceservice/controller.go">KServe controller.go</a></p>
+<p>If the resource type is missing, check the CRD and API discovery first. Once the configuration takes effect, check the controller.</p>
+<p>Generate the example object. The optional check requires an existing KServe installation and a Kubernetes context approved for practice. Replace <code>CONTEXT</code> and <code>NAMESPACE</code> with your test environment. The server-side dry run does not create a workload.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-08.py 50 --isvc-json
+# Optional cluster check
+kubectl --context CONTEXT api-resources --api-group=serving.kserve.io
+python3 labs/weeks/week-08.py 50 --isvc-json | kubectl --context CONTEXT -n NAMESPACE apply --dry-run=server -f -
+</code></pre>
+<h3>Optional lab: serve a CPU model end to end</h3>
+<p>In an available KServe lab environment, follow <strong>Create an InferenceService</strong> and <strong>Run a prediction</strong> in the official tutorial to deploy the Iris classifier. Verify <code>Ready=True</code> and send an input that yields a class prediction. This checks the declared <code>storageUri</code>, runtime, and connectivity. If using this lesson's Standard/V2 example, follow the V2 scikit-learn input format. Choose a port-forward or ingress based on the Service and Gateway configuration. <a href="https://kserve.github.io/website/docs/getting-started/predictive-first-isvc">KServe first predictive service</a> · <a href="https://kserve.github.io/website/docs/model-serving/predictive-inference/frameworks/sklearn">KServe Scikit-learn</a></p>
+<h2>Recap and validation (10 minutes)</h2>
+<p>Answer independently, then compare with the reference answers.</p>
+<ol>
+<li><strong>Who writes spec and status?</strong> The deployer declares spec, and the controller records status.</li>
+<li><strong>Does Standard mode guarantee a public endpoint?</strong> It depends on the Gateway or Ingress configuration.</li>
+<li><strong>How can you confirm supported fields?</strong> Use <code>kubectl explain</code> or the CRD reference for the installed version.</li>
+</ol>
+<p>Save the baseline and modified results, explain the key difference, and state what the lab verifies. Keep personal evidence in local <code>study-notes/day-050.md</code>. Commit lab changes that are suitable for public release.</p>
+<ul>
+<li>GitHub paths <code>lessons/en/day-050.md</code> and <code>labs/weeks/week-08.py</code></li>
+<li>Commit message <code>lab(day-050): record reproducible inference exercise</code></li>
+</ul></article></main></body></html>

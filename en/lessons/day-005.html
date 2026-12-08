@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 005 · Prefill and Decode · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-004.html">Previous lesson</a><a href="day-006.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-005.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 005/112 — Prefill and Decode</h1>
+<p>Week 1/16 · Lesson 5/112 · 60 minutes</p>
+<h2>Theory and reading · 20 minutes</h2>
+<p>Prefill processes the entire prompt in a batch and fills the KV cache at each layer. The logits at the final prompt position usually select the first output token. Each decode step then consumes the previous token, attends to cached keys and values, and samples the next token. Dense attention during prefill computes a quadratic number of attention pairs. Each decode step computes a number of pairs linear in visible history. Sequence length, batch size, kernels, and hardware all affect performance. Launch overhead can dominate short prefills.</p>
+<pre><code class="language-text">prompt → prefill → KV＋last logits → first token → decode step → next token
+                       ^                              |
+                       └──────── append per-layer K/V ┘
+</code></pre>
+<p>Read Course Structure and the Week 2 roadmap in <a href="https://skyzh.github.io/tiny-llm/">Tiny-LLM</a>. Compare decode matrix–vector products with tiled prefill attention.</p>
+<h2>Hands-on lab · 30 minutes</h2>
+<p>Use the Python standard library to reproduce the key calculations on macOS or Fedora. Download the <a href="../../labs/weeks/week-01.py">lab source</a> and run it from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-01.py 5
+</code></pre>
+<p><strong>Expected result</strong></p>
+<p>Four incremental attention pairs and ten full-recomputation pairs produce the same final-row output.</p>
+<p>Extend the cached prefix to eight rows. Predict the number of pairs for full recomputation and incremental attention, then verify by running the lab.</p>
+<h3>Source walkthrough and troubleshooting</h3>
+<p>Compare the single-row <code>attention()</code> call in <code>decode()</code> with the full row-by-row recomputation in <code>causal_attention()</code>. The teaching inputs use one set of vectors as Q, K, and V.</p>
+<p>If time to first token and time per subsequent token differ substantially, break the trace into queueing, prefill, and streaming flush. Confirm the time units agree.</p>
+<h2>Knowledge check and recap · 10 minutes</h2>
+<ol>
+<li><strong>Why can prefill logits select the first output token?</strong> The model output at the final prompt position defines the next-token distribution.</li>
+<li><strong>What work does the KV cache save?</strong> It avoids K and V projections for old tokens and substantial recomputation in earlier layers.</li>
+<li><strong>Why does decode per-step work still grow with context?</strong> The new query still reads the visible historical keys and values.</li>
+</ol>
+<h2>Acceptance and GitHub deliverables</h2>
+<p>Record the environment, commands, baseline output, modified parameters, results, and interpretation in <code>study-notes/day-005.md</code>. Keep a record of failures and fixes as evidence.
+Verify the lab and knowledge check, then provide the local evidence before marking the day as <code>DONE</code>.</p>
+<p>Commit message <code>lab(day-005): document Prefill and Decode</code>.</p></article></main></body></html>

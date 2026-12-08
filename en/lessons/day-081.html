@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 081 · Prefill/Decode Disaggregation and KV Transfer Lower Bounds · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-080.html">Previous lesson</a><a href="day-082.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-081.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 081/112 — Prefill/Decode Disaggregation and KV Transfer Lower Bounds</h1>
+<p>2027-02-26 (Australia/Brisbane) · Week 12 · 60 minutes. The day number shows where you are in the plan. Record your own completion in the local progress tracker.</p>
+<h2>Theory (20 minutes)</h2>
+<p>Prefill uses batched matrix operations, while decode takes small steps that read weights and cached keys and values. With separate pools, hardware and concurrency policies can be chosen independently. The decode pool needs the KV from prefill, approximately 2 × layers × KV heads × head dimension × dtype bytes × tokens. Transfer time, queueing, and placement can offset the scheduling gains.</p>
+<pre><code class="language-text">Request → prefill pool → KV connector / interconnect → decode pool → token stream
+</code></pre>
+<p>Read the benefits, limitations, and connector details in Disaggregated Prefilling. <a href="https://docs.vllm.ai/en/latest/features/disagg_prefill/">vLLM Disaggregated Prefilling</a></p>
+<h2>Lab (30 minutes)</h2>
+<p>The required lab uses Python 3.10+, synthetic state, and a fixed workload. Measure real llm-d/Kubernetes performance and convergence separately on your own infrastructure. Run the <a href="../../labs/weeks/week-12.py">lab script</a> from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-12.py disaggregation
+</code></pre>
+<p>Calculate the KV size for 8,192 tokens and the transfer time at two bandwidths. Halve the token count to compare. State that this model assumes a complete sequence, all layers, and no compression.</p>
+<p>Expected result: 1 GiB. The lower bound is 100 ms at 10 GiB/s and 25 ms at 40 GiB/s. Write down your prediction before changing the input, then update the corresponding assertion.</p>
+<h3>Source Walkthrough and Troubleshooting</h3>
+<p>Trace the unit conversions in <code>disaggregation()</code>. For real transfers, inspect actual blocks moved, transfer failures, and decode wait. Compare intra-node and cross-node runs.</p>
+<h2>Review and Quiz (10 minutes)</h2>
+<ol>
+<li>Why can long prompts saturate an interconnect?</li>
+<li>When might disaggregation improve inter-token latency (ITL)?</li>
+<li>What limits system throughput?</li>
+</ol>
+<h3>Answer Key</h3>
+<ol>
+<li>KV size grows linearly with the token count.</li>
+<li>Prefill bursts are isolated, and KV transfer and decode admission are fast enough.</li>
+<li>The smallest effective service capacity among the prefill pool, decode pool, and transfer path.</li>
+</ol>
+<h3>Acceptance and Deliverables</h3>
+<p>Run the required command, try one variant, and record your prediction, observed output, and one limitation. Confirm completion after checking the evidence.</p>
+<p>Save your personal evidence in <code>study-notes/day-081.md</code>. Publish synthetic test cases and de-identified technical notes under <code>labs/day-081/</code> in GitHub. Suggested commit message is <code>lab: complete day-081 exercise</code>.</p></article></main></body></html>

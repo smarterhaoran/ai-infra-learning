@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 052 · Model Artifacts, Storage Initializers, and Cold Starts · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-051.html">Previous lesson</a><a href="day-053.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-052.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 052/112 — Model Artifacts, Storage Initializers, and Cold Starts</h1>
+<p>Week 8 · 2027-01-28 Australia/Brisbane · 60 minutes</p>
+<p><code>Day 052/112</code> is the scheduled position in the course. For your actual progress, use the validation record in your local <code>progress.csv</code>.</p>
+<h2>Theory and reading (20 minutes)</h2>
+<p>When the URI and runtime configuration select a storage initializer, the init container downloads the model before the main process starts. Object storage and container images are two ways to deliver model artifacts. Pin the artifact revision or digest to reproduce failures, support rollback, and avoid mixing tenant credentials.</p>
+<pre><code class="language-text">Storage URI + identity → initializer → shared files → runtime load → readiness
+</code></pre>
+<p>Read <strong>StorageInitializerSpec and ModelSpec.storageUri</strong> and map the objects or metrics to the flow above. <a href="https://kserve.github.io/website/docs/reference/crd-api">KServe CRD API</a></p>
+<h2>Hands-on lab (30 minutes)</h2>
+<p>Run with Python 3 from the repository root. The default lab uses the standard library and works on macOS or Fedora without a cloud account. This lab uses synthetic control plane cases. Day 53 exercises a local loopback HTTP endpoint. Validating the KServe controller and OpenShift platform requires a real cluster. <a href="../../labs/weeks/week-08.py">Lab source</a></p>
+<pre><code class="language-bash">python3 labs/weeks/week-08.py 52
+</code></pre>
+<p>Expected output</p>
+<pre><code class="language-text">artifact=academy-example-artifact-v1 sha256_matches=True
+artifact=academy-example-artifact-v2 sha256_matches=False
+</code></pre>
+<p>Compare the fixtures' SHA-256 digests, change the artifact version, and compare again. Design separate timing measurements for download, extraction, model load, and readiness.</p>
+<h3>Source code and troubleshooting</h3>
+<p>Find <code>storage_gate</code> in the lab source and record how its parameters determine the result.</p>
+<p>For an init container failure, start with its logs and events. Check identity, connectivity, object address, disk space, and the published digest.</p>
+<h2>Recap and validation (10 minutes)</h2>
+<p>Answer independently, then compare with the reference answers.</p>
+<ol>
+<li><strong>Does the main container start if init fails?</strong> It waits for required init containers to complete successfully.</li>
+<li><strong>Does a matching digest identify the publisher?</strong> It verifies the content against an expected value. Provenance requires separate evidence.</li>
+<li><strong>Why measure model download separately from TTFT?</strong> It is part of service cold start and needs separate attribution.</li>
+</ol>
+<p>Save the baseline and modified results, explain the key difference, and state what the lab verifies. Keep personal evidence in local <code>study-notes/day-052.md</code>. Commit lab changes that are suitable for public release.</p>
+<ul>
+<li>GitHub paths <code>lessons/en/day-052.md</code> and <code>labs/weeks/week-08.py</code></li>
+<li>Commit message <code>lab(day-052): record reproducible inference exercise</code></li>
+</ul></article></main></body></html>

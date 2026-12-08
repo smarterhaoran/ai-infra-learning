@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 091 · Week 13 Checkpoint: Kernel Correctness and Performance Hypotheses · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-090.html">Previous lesson</a><a href="day-092.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-091.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 091/112 — Week 13 Checkpoint: Kernel Correctness and Performance Hypotheses</h1>
+<p>Week 13 · Day 91/112 in the plan · 60 minutes. Record your own completion in the local progress tracker.</p>
+<h2>Theory and Reading (20 minutes)</h2>
+<p>Break down each performance hypothesis into checks. Use boundary cases to validate indexing and precision, then use the upper-bound model to predict the direction of change. Select a profiler measurement that can disprove your hypothesis. Use the CPU reference as this week's evidence if no GPU is available. Record the hardware, dtype, and shapes for any device timings.</p>
+<p>Required reading <a href="https://triton-lang.org/main/getting-started/tutorials/index.html"><strong>Review Vector Addition, then Matrix Multiplication, then Fused Attention</strong></a>. Map the mechanism to the data flow below and record one limit of the model or technique.</p>
+<pre><code class="language-text">CPU oracle → boundary cases → analytical estimate → optional device profiling
+</code></pre>
+<h2>Lab (30 minutes)</h2>
+<p>Use Python 3.9+ for the CPU reference and analytical model. This exercise needs no CUDA. If you have a device supported by Triton, you can also run the official GPU tutorial.</p>
+<p>Open the <a href="../../labs/weeks/week-13.py">lab source</a> and run the command from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-13.py 91
+</code></pre>
+<p><strong>Expected result</strong> PASS: CPU references and analytical examples.</p>
+<p><strong>Source walkthrough</strong> Follow <code>review()</code> in the script. Match the inputs, key state, and outputs to the diagram.</p>
+<p><strong>Try a variant</strong> Submit a table of predictions, measurements, and one unverified assumption per exercise. Identify a weak point to revisit next week.</p>
+<p><strong>Troubleshooting</strong> If fixtures pass but real shapes fail, add a case each for an unaligned tail tile, a non-contiguous input, and a fully masked row.</p>
+<h2>Quiz and Acceptance (10 minutes)</h2>
+<p>Answer aloud before checking the answers. Verify the lab output for the baseline and your variant.</p>
+<ol>
+<li><strong>Should you test correctness or time the kernel first?</strong> Establish correctness first. An erroneous kernel may appear faster because it skipped work.</li>
+<li><strong>When can you report a 2× improvement?</strong> When you can reproduce a matched comparison on the target hardware.</li>
+<li><strong>How can you test whether a kernel is bandwidth-bound?</strong> Use arithmetic intensity and the roofline bound together with hardware counters.</li>
+</ol>
+<p>Save the environment, raw output, variant result, and one measurement limitation in <code>study-notes/day-091.md</code>. Suggested commit message is <code>study(day-091): record week 13 lab evidence</code>. Confirm completion after saving and checking the evidence.</p></article></main></body></html>

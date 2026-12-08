@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 065 · Prometheus Histograms and Aggregating Latency · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-064.html">Previous lesson</a><a href="day-066.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-065.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 065/112 — Prometheus Histograms and Aggregating Latency</h1>
+<p>2027-02-10 Australia/Brisbane · Week 10 · 60 minutes. The day number shows the course schedule. Record your actual progress in your local ledger.</p>
+<h2>Theory (20 minutes)</h2>
+<p>Classic histogram buckets store cumulative counts. Aggregate across Pods by <code>le</code>, then approximate the quantile from the pooled distribution. Averaging per-Pod p95 values does not produce the overall p95. An explicit 250 ms bucket lets you divide that count by the total to get an exact SLO good-event ratio. A quantile that falls between bucket boundaries is estimated by interpolation.</p>
+<pre><code class="language-text">Pod A/B cumulative buckets → Aggregate by le → Good-event ratio or quantile
+</code></pre>
+<p>Read Quantiles and Aggregation, focusing on classic histograms. <a href="https://prometheus.io/docs/practices/histograms/">Prometheus Histograms and Summaries</a></p>
+<h2>Lab (30 minutes)</h2>
+<p>The required lab uses Python 3.10+ and synthetic telemetry. It runs on Apple Silicon and Fedora. Run the <a href="../../labs/weeks/week-10.py">lab script</a> from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-10.py histogram
+</code></pre>
+<p>Run the merge exercise. Divide the merged 250 ms count by the total, then calculate the 100 ms ratio by hand. Change a sample to 101 ms and check which buckets change.</p>
+<p>Expected output: <code>SLO &lt;=250ms good=2/3</code>. Write your prediction before changing inputs, then update the corresponding assertions.</p>
+<h3>Source walkthrough and troubleshooting</h3>
+<p>Inspect how <code>histogram</code> uses <code>zip</code> to aggregate corresponding buckets. Real queries apply <code>rate</code> or <code>increase</code> to counters first. Check whether downstream processing dropped <code>le</code> and whether bucket definitions match across versions.</p>
+<h3>Equivalent PromQL</h3>
+<p>On a local vLLM service with metrics enabled, confirm metric names and bucket boundaries. Preserve <code>le</code> when aggregating by model. This example's p95 measures server-side TTFT in seconds.</p>
+<pre><code class="language-promql">histogram_quantile(
+  0.95,
+  sum by (model_name, le) (
+    rate(vllm:time_to_first_token_seconds_bucket[5m])
+  )
+)
+</code></pre>
+<p>If the service has no bucket at exactly 0.25 seconds, use an available boundary or collect client-side measurements for an exact 250 ms SLI.</p>
+<h2>Recap and assessment (10 minutes)</h2>
+<ol>
+<li>Why can't you average the p95 values from two Pods?</li>
+<li>Why preserve <code>le</code>?</li>
+<li>What do you gain when a bucket boundary matches the SLO threshold?</li>
+</ol>
+<h3>Reference answers</h3>
+<ol>
+<li>The Pods can have different request distributions and sample volumes.</li>
+<li>The quantile calculation needs the boundaries for the cumulative counts.</li>
+<li>You can count the requests meeting the threshold directly.</li>
+</ol>
+<h3>Validation and deliverables</h3>
+<p>Run the required command and complete one variation. Record your prediction, observed output, and one limitation. Confirm completion after checking the evidence.</p>
+<p>Keep your validation record in <code>study-notes/day-065.md</code>. Public synthetic tests and de-identified technical notes can go in <code>labs/day-065/</code> in the GitHub repository. Suggested commit message <code>lab: complete day-065 exercise</code>.</p></article></main></body></html>

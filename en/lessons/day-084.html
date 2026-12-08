@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 084 · Week 12 Checkpoint: llm-d Routing and Rollback · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-083.html">Previous lesson</a><a href="day-085.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-084.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 084/112 — Week 12 Checkpoint: llm-d Routing and Rollback</h1>
+<p>2027-03-01 (Australia/Brisbane) · Week 12 · 60 minutes. The day number shows where you are in the plan. Record your own completion in the local progress tracker.</p>
+<h2>Theory (20 minutes)</h2>
+<p>Combine eligibility, scoring, KV transfer, and priority in one repeatable exercise. First document a single-pool baseline, then write a testable hypothesis for cache-aware routing or disaggregation. Prepare to return to the baseline if TTFT, failures, or fairness regress. Validate real CRDs, Gateway provider, accelerators, and network capabilities separately.</p>
+<pre><code class="language-text">HTTPRoute → InferencePool → EPP → prefill/decode pools → observability → rollback
+</code></pre>
+<p>Read Optimized Baseline and Quickstart, then review the infrastructure support matrix. <a href="https://github.com/llm-d/llm-d">llm-d</a> · <a href="https://github.com/llm-d/llm-d/blob/main/docs/infrastructure/README.md">llm-d Infrastructure</a></p>
+<h2>Lab (30 minutes)</h2>
+<p>The required lab uses Python 3.10+, synthetic state, and a fixed workload. Measure real llm-d/Kubernetes performance and convergence separately on your own infrastructure. Run the <a href="../../labs/weeks/week-12.py">lab script</a> from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-12.py review
+</code></pre>
+<p>Run the complete routing model regression. Describe your baseline and candidate, a response to an empty pool, and a response to a failed KV transfer. List the checks and resources that need your own cluster.</p>
+<p>Expected result: <code>routing model checks passed</code>. Write down your prediction before changing the input, then update the corresponding assertion.</p>
+<h3>Source Walkthrough and Troubleshooting</h3>
+<p>Check ingress and pool eligibility first, then inspect scores and the selected endpoint. Finally examine model and transfer logs. Before switching traffic back, verify the original pool and Gateway are healthy.</p>
+<h2>Review and Quiz (10 minutes)</h2>
+<ol>
+<li>Which three things should you verify before release?</li>
+<li>Why prepare to disable cache-aware routing?</li>
+<li>Which results require real infrastructure?</li>
+</ol>
+<h3>Answer Key</h3>
+<ol>
+<li>Correctness, performance, and bounded fallback when something fails.</li>
+<li>If observations are stale or the system is congested, a well-understood baseline gives a predictable fallback.</li>
+<li>GPU measurements, Kubernetes controller convergence, and link throughput.</li>
+</ol>
+<h3>Acceptance and Deliverables</h3>
+<p>Run the required command, try one variant, and record your prediction, observed output, and one limitation. For the weekly review, record what you learned, one gap, and an adjustment for next week. Confirm completion after checking the evidence.</p>
+<p>Save your personal evidence in <code>study-notes/day-084.md</code>. Publish synthetic test cases and de-identified technical notes under <code>labs/day-084/</code> in GitHub. Suggested commit message is <code>lab: complete day-084 exercise</code>.</p></article></main></body></html>

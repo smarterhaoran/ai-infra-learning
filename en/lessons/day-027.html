@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 027 · SGLang RadixAttention and Engine Comparison · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-026.html">Previous lesson</a><a href="day-028.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-027.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 027/112 — SGLang RadixAttention and Engine Comparison</h1>
+<p>Week 4/16 · Lesson 27/112 · 60 minutes</p>
+<h2>Theory and reading · 20 minutes</h2>
+<p>SGLang uses a radix tree to represent known token prefixes. Nodes or edges can reference cache locations. Requests sharing a prefix reuse the corresponding structure, then extend or match the existing branch one token at a time. A compressed radix tree allows one edge to represent multiple tokens. This exercise uses an uncompressed trie to preserve branching semantics. Compare engines on the same model, precision, workload, and API contract.</p>
+<pre><code class="language-text">request token path → radix lookup → longest match → reuse KV → extend suffix
+</code></pre>
+<p>Read the RadixAttention section of the <a href="https://arxiv.org/abs/2312.07104">SGLang paper</a> and Performance &amp; Runtime in the <a href="https://docs.sglang.io/">SGLang documentation</a>. Distinguish the API from runtime optimization.</p>
+<h2>Hands-on lab · 30 minutes</h2>
+<p>Run the reference exercise with the Python standard library on macOS or Fedora. The local model is a simulation. Download the <a href="../../labs/weeks/week-04.py">lab source</a> and run it from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-04.py 27
+</code></pre>
+<p><strong>Expected result</strong></p>
+<p>The three longest match lengths are 3, 3, and 1.</p>
+<p>Insert [1,2,8,4], then look up [1,2,8,3]. Also record the length of the branch it shares with [1,2,9,8].</p>
+<h3>Source walkthrough and troubleshooting</h3>
+<p><code>PrefixTrie.add()</code> builds a path one token at a time. <code>match()</code> stops when a child is missing. In the paper's diagram, locate branch insertion and cache eviction.</p>
+<p>If cache reuse shows no gain, confirm requests share a token prefix and hit the same engine instance. Record cold and warm trials, model and tokenizer revisions, and the request mix.</p>
+<h2>Knowledge check and recap · 10 minutes</h2>
+<ol>
+<li><strong>How does a radix tree compress paths?</strong> Consecutive tokens without a branch can be represented by one edge.</li>
+<li><strong>What does it have in common with a hash-block cache?</strong> Both reuse computed keys and values based on matching prefixes and context.</li>
+<li><strong>How should you control an engine comparison?</strong> Match model and precision, input and output lengths, concurrency, and request arrivals. Report cold and warm runs separately.</li>
+</ol>
+<h2>Acceptance and GitHub deliverables</h2>
+<p>Record the environment, commands, baseline output, modified parameters, results, and interpretation in <code>study-notes/day-027.md</code>. Keep a record of failures and fixes as evidence.
+Verify the lab and knowledge check, then provide the local evidence before marking the day as <code>DONE</code>.</p>
+<p>Commit message <code>lab(day-027): document SGLang RadixAttention and Engine Comparison</code>.</p></article></main></body></html>

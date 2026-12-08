@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 053 · V2 Inference Smoke Tests and Readiness · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-052.html">Previous lesson</a><a href="day-054.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-053.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 053/112 — V2 Inference Smoke Tests and Readiness</h1>
+<p>Week 8 · 2027-01-29 Australia/Brisbane · 60 minutes</p>
+<p><code>Day 053/112</code> is the scheduled position in the course. For your actual progress, use the validation record in your local <code>progress.csv</code>.</p>
+<h2>Theory and reading (20 minutes)</h2>
+<p>Pod readiness indicates that probe conditions are met. The client still needs to verify routing, protocol, model name, and output shape. A V2 request includes named tensors, shapes, dtypes, and values. This script starts a loopback HTTP server and makes real requests to check a simple prediction. Apply the same probe layers to a full KServe deployment.</p>
+<pre><code class="language-text">Client → HTTP path → health or predict → schema validation → result
+</code></pre>
+<p>Read <strong>API Definitions and Inference Request</strong> and map the objects or metrics to the flow above. <a href="https://github.com/kserve/open-inference-protocol/blob/main/specification/protocol/inference_rest.md">Open Inference Protocol HTTP/REST</a></p>
+<h2>Hands-on lab (30 minutes)</h2>
+<p>Run with Python 3 from the repository root. The default lab uses the standard library and works on macOS or Fedora without a cloud account. This lab uses synthetic control plane cases. Day 53 exercises a local loopback HTTP endpoint. Validating the KServe controller and OpenShift platform requires a real cluster. <a href="../../labs/weeks/week-08.py">Lab source</a></p>
+<pre><code class="language-bash">python3 labs/weeks/week-08.py 53
+</code></pre>
+<p>Expected output</p>
+<pre><code class="language-text">readiness=200
+academy-sum FP32 HTTP=200 result=4.0
+academy-sum INT32 HTTP=400 result=expected FP32 features, shape [2]
+missing FP32 HTTP=404 result=unknown model
+</code></pre>
+<p>Compare the 200, 400, and 404 responses. Change the inputs to 3.0 and 7.5 and verify 10.5. Then set the shape to <code>[1]</code> and verify the error.</p>
+<h3>Source code and troubleshooting</h3>
+<p>Find <code>http_smoke</code> in the lab source and record how its parameters determine the result.</p>
+<p>Compare the input tensor and REST request with KServe's official scikit-learn V2 example. <a href="https://kserve.github.io/website/docs/model-serving/predictive-inference/frameworks/sklearn">Scikit-learn REST example</a></p>
+<p>If readiness passes but inference fails, check the model name, content type, shape, and service path separately.</p>
+<h2>Recap and validation (10 minutes)</h2>
+<p>Answer independently, then compare with the reference answers.</p>
+<ol>
+<li><strong>Why send an end-to-end request?</strong> Health probes leave application routing and the output contract untested.</li>
+<li><strong>What do you check first for a 404?</strong> The request URL, Host header, and model name.</li>
+<li><strong>How do you diagnose a shape error?</strong> Compare the tensor schema with the model's input specification.</li>
+</ol>
+<p>Save the baseline and modified results, explain the key difference, and state what the lab verifies. Keep personal evidence in local <code>study-notes/day-053.md</code>. Commit lab changes that are suitable for public release.</p>
+<ul>
+<li>GitHub paths <code>lessons/en/day-053.md</code> and <code>labs/weeks/week-08.py</code></li>
+<li>Commit message <code>lab(day-053): record reproducible inference exercise</code></li>
+</ul></article></main></body></html>

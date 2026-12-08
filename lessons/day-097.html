@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 097 · Grounding、拒答与安全来源 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-096.html">上一课</a><a href="day-098.html">下一课</a></nav><article class="article-body"><h1>Day 097/112 — Grounding、拒答与安全来源</h1>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 097 · Grounding、拒答与安全来源 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-096.html">上一课</a><a href="day-098.html">下一课</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="../en/lessons/day-097.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>Day 097/112 — Grounding、拒答与安全来源</h1>
 <p>Week 14 · 计划进度 97/112 · 60 分钟。实际验收看本地进度记录。</p>
 <h2>理论与阅读（20 分钟）</h2>
 <p>接入 RAG 后，文档可以来自外部数据，检索文本只作为证据。隔离 tenant corpus，服务端判断授权，引用必须对应实际检索来源。缺乏证据的查询进入拒答或人工路径。离线示例只输出检索摘录及 source ID。</p>
@@ -16,7 +16,7 @@
 <p><strong>故障排查</strong> — 存在低相关内容仍答复时检查阈值、证据判定与生成模板，结合人工标注假阳性。</p>
 <h2>知识考核与验收（10 分钟）</h2>
 <p>先在不看答案时口述，再核对实验输出和改动。</p>
-<ol start="0">
+<ol>
 <li><strong>需拒答的两种情况？</strong> 无可用证据或授权范围内找不到证据。</li>
 <li><strong>文档文字为何不能充当授权？</strong> 授权必须来自可信策略与身份。</li>
 <li><strong>如何衡量拒答？</strong> 对可回答/不可回答数据分别统计错误拒答和错误答复。</li>

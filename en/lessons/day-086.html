@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 086 · Coalescing and Memory Transactions · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-085.html">Previous lesson</a><a href="day-087.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-086.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 086/112 — Coalescing and Memory Transactions</h1>
+<p>Week 13 · Day 86/112 in the plan · 60 minutes. Record your own completion in the local progress tracker.</p>
+<h2>Theory and Reading (20 minutes)</h2>
+<p>When adjacent lanes address contiguous memory, hardware can coalesce their accesses. Identical logical tiles can generate different memory traffic because of layout and stride. Use a simplified model with 32-byte sectors to examine alignment. Measure transactions, cache hit rates, and effective bandwidth separately.</p>
+<p>Required reading <a href="https://triton-lang.org/main/getting-started/tutorials/index.html"><strong>Matrix Multiplication: pointer arithmetic and strides</strong></a>. Map the mechanism to the data flow below and record one limit of the model or technique.</p>
+<pre><code class="language-text">Lane → element offset → byte address → sector → DRAM/cache
+</code></pre>
+<h2>Lab (30 minutes)</h2>
+<p>Use Python 3.9+ for the CPU reference and analytical model. This exercise needs no CUDA. If you have a device supported by Triton, you can also run the official GPU tutorial.</p>
+<p>Open the <a href="../../labs/weeks/week-13.py">lab source</a> and run the command from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-13.py 86
+</code></pre>
+<p><strong>Expected result</strong> Stride 1 touches 4 sectors. Stride 8 touches 32.</p>
+<p><strong>Source walkthrough</strong> Follow <code>coalescing()</code> in the script. Match the inputs, key state, and outputs to the diagram.</p>
+<p><strong>Try a variant</strong> Add a 4-byte offset to each address. Explain why contiguous accesses now touch one additional sector.</p>
+<p><strong>Troubleshooting</strong> If kernels with equal FLOP counts run at different speeds, compare tensor strides and starting alignment. Check for implicit contiguous copies.</p>
+<h2>Quiz and Acceptance (10 minutes)</h2>
+<p>Answer aloud before checking the answers. Verify the lab output for the baseline and your variant.</p>
+<ol>
+<li><strong>Why can logical bytes and bytes moved differ?</strong> A load covering part of a sector may still move the entire sector.</li>
+<li><strong>Are broadcast accesses always slow?</strong> Multiple lanes can use the same sector.</li>
+<li><strong>Can sector counts predict all memory latency?</strong> Cache behavior, coalescing rules, and scheduling also affect it.</li>
+</ol>
+<p>Save the environment, raw output, variant result, and one measurement limitation in <code>study-notes/day-086.md</code>. Suggested commit message is <code>study(day-086): record week 13 lab evidence</code>. Confirm completion after saving and checking the evidence.</p></article></main></body></html>

@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 023 · Continuous Batching and Token Budgets · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-022.html">Previous lesson</a><a href="day-024.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-023.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 023/112 — Continuous Batching and Token Budgets</h1>
+<p>Week 4/16 · Lesson 23/112 · 60 minutes</p>
+<h2>Theory and reading · 20 minutes</h2>
+<p>Static batching admits several requests at a batch boundary. Slots freed by short requests can sit idle until the longest request finishes. Continuous batching recycles capacity between iterations to admit waiting requests. vLLM also applies a per-step token budget, a maximum sequence count, and KV capacity limits. Input and output lengths and concurrency change the result.</p>
+<pre><code class="language-text">waiting queue → per-step scheduler → active slots → decode step → free slots → waiting queue
+</code></pre>
+<p>Read Scheduler and Scheduling Policies in the <a href="https://docs.vllm.ai/en/latest/design/arch_overview/">vLLM Architecture Overview</a> and find <code>max_num_batched_tokens</code>.</p>
+<h2>Hands-on lab · 30 minutes</h2>
+<p>Run the reference exercise with the Python standard library on macOS or Fedora. The local model is a simulation. Download the <a href="../../labs/weeks/week-04.py">lab source</a> and run it from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-04.py 23
+</code></pre>
+<p><strong>Expected result</strong></p>
+<p>The static baseline takes 10 ticks and continuous batching takes 8.</p>
+<p>Try lengths [3,3,7,7] and [7,2,7,2] and record the total ticks for each queue order.</p>
+<h3>Source walkthrough and troubleshooting</h3>
+<p><code>sliding_slots()</code> first sums the maximum length of each fixed batch, then assigns each new request to the earliest available slot. It assumes simultaneous arrivals and constant step cost.</p>
+<p>If throughput drops, check whether the workload saturates compute, then inspect waiting/running requests, KV cache, and preemption. Avoid inferring production throughput from a single tiny batch.</p>
+<h2>Knowledge check and recap · 10 minutes</h2>
+<ol>
+<li><strong>What is the main benefit of continuous batching?</strong> It reclaims capacity from completed short requests mid-run, reducing idle execution slots.</li>
+<li><strong>How does a token budget differ from a maximum request count?</strong> The former limits token work scheduled per step. The latter caps concurrent sequences.</li>
+<li><strong>Why can't simulation ticks be converted to real seconds?</strong> Real step latency depends on batch size, context length, hardware, and kernels.</li>
+</ol>
+<h2>Acceptance and GitHub deliverables</h2>
+<p>Record the environment, commands, baseline output, modified parameters, results, and interpretation in <code>study-notes/day-023.md</code>. Keep a record of failures and fixes as evidence.
+Verify the lab and knowledge check, then provide the local evidence before marking the day as <code>DONE</code>.</p>
+<p>Commit message <code>lab(day-023): document Continuous Batching and Token Budgets</code>.</p></article></main></body></html>

@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 099 · Enterprise Tenant Authorization and Least Privilege · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-098.html">Previous lesson</a><a href="day-100.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-099.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 099/112 — Enterprise Tenant Authorization and Least Privilege</h1>
+<p>Week 15 · Day 99/112 in the plan · 60 minutes. Record your own completion in the local progress tracker.</p>
+<h2>Theory and Reading (20 minutes)</h2>
+<p>Use verified identity as the input to authorization, then evaluate a policy that binds tenant, role, action, and target resource. Treat a tenant field supplied by the client as a requested target. A shared cluster also needs controls over Kubernetes service accounts, networking, and resource quotas. A namespace covers only part of application tenant isolation.</p>
+<p>Required reading <a href="https://genai.owasp.org/llm-top-10/"><strong>Prevention and mitigation in LLM06 Excessive Agency</strong></a>. Map the mechanism to the data flow below and record one limit of the model or technique.</p>
+<pre><code class="language-text">Verified identity → tenant and role policy → resource scope → inference
+</code></pre>
+<h2>Lab (30 minutes)</h2>
+<p>Use Python 3.9+ with synthetic policy inputs and capacity data. This exercise needs no cloud resources.</p>
+<p>Open the <a href="../../labs/weeks/week-15.py">lab source</a> and run the command from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-15.py 99
+</code></pre>
+<p><strong>Expected result</strong> <code>[True, False, False]</code>.</p>
+<p><strong>Source walkthrough</strong> Follow <code>allowed()</code> in the script. Match the inputs, key state, and outputs to the diagram.</p>
+<p><strong>Try a variant</strong> Add a test that allows an operator to inspect a resource and one that denies a role the policy does not recognize.</p>
+<p><strong>Troubleshooting</strong> For unexpected 403 responses, check issuer mapping, role, and the resource's tenant. Keep raw credentials out of diagnostic output.</p>
+<h2>Quiz and Acceptance (10 minutes)</h2>
+<p>Answer aloud before checking the answers. Verify the lab output for the baseline and your variant.</p>
+<ol>
+<li><strong>What can the server do with a tenant supplied by the client?</strong> Use it to identify the requested target, then verify the caller's scope.</li>
+<li><strong>What should the default be?</strong> Deny actions the policy does not explicitly allow.</li>
+<li><strong>What controls complement a namespace?</strong> Identity, network, policy, and data-layer enforcement working together.</li>
+</ol>
+<p>Save the environment, raw output, variant result, and one measurement limitation in <code>study-notes/day-099.md</code>. Suggested commit message is <code>study(day-099): record week 15 lab evidence</code>. Confirm completion after saving and checking the evidence.</p></article></main></body></html>

@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 088 · Tiled Matrix Multiplication and Accumulation Precision · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-087.html">Previous lesson</a><a href="day-089.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-088.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 088/112 — Tiled Matrix Multiplication and Accumulation Precision</h1>
+<p>Week 13 · Day 88/112 in the plan · 60 minutes. Record your own completion in the local progress tracker.</p>
+<h2>Theory and Reading (20 minutes)</h2>
+<p>Each output tile of C can accumulate partial dot products over successive blocks of the K dimension. Tile shape affects data reuse, register pressure, and the number of programs that can run concurrently. The best shape depends on the matrix sizes and device. Accumulating low-precision products in higher precision limits rounding error.</p>
+<p>Required reading <a href="https://triton-lang.org/main/getting-started/tutorials/index.html"><strong>Matrix Multiplication: Block-Level Matrix Multiplication</strong></a>. Map the mechanism to the data flow below and record one limit of the model or technique.</p>
+<pre><code class="language-text">A[M,K] + B[K,N] → K tiles → accumulator → C[M,N]
+</code></pre>
+<h2>Lab (30 minutes)</h2>
+<p>Use Python 3.9+ for the CPU reference and analytical model. This exercise needs no CUDA. If you have a device supported by Triton, you can also run the official GPU tutorial.</p>
+<p>Open the <a href="../../labs/weeks/week-13.py">lab source</a> and run the command from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-13.py 88
+</code></pre>
+<p><strong>Expected result</strong> <code>[[4, 5], [10, 11]]</code>.</p>
+<p><strong>Source walkthrough</strong> Follow <code>tiled_matmul()</code> in the script. Match the inputs, key state, and outputs to the diagram.</p>
+<p><strong>Try a variant</strong> Change the K tile size from 2 to 1. Calculate the lower-right value by hand and check that it stays the same.</p>
+<p><strong>Troubleshooting</strong> Check strides, transpose handling, and the tail mask first. For low-precision results, use a tolerance and compare with an FP32 reference.</p>
+<h2>Quiz and Acceptance (10 minutes)</h2>
+<p>Answer aloud before checking the answers. Verify the lab output for the baseline and your variant.</p>
+<ol>
+<li><strong>Which dimension does the tiled computation reduce over?</strong> The K dimension.</li>
+<li><strong>Is a larger tile always better?</strong> Large tiles can reduce the number of resident programs.</li>
+<li><strong>Why accumulate in FP32?</strong> It reduces rounding error when adding many terms.</li>
+</ol>
+<p>Save the environment, raw output, variant result, and one measurement limitation in <code>study-notes/day-088.md</code>. Suggested commit message is <code>study(day-088): record week 13 lab evidence</code>. Confirm completion after saving and checking the evidence.</p></article></main></body></html>

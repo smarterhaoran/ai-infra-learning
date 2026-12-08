@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 075 · Collective Ordering, Ranks, and Timeout Troubleshooting · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-074.html">Previous lesson</a><a href="day-076.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-075.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 075/112 — Collective Ordering, Ranks, and Timeout Troubleshooting</h1>
+<p>2027-02-20 (Australia/Brisbane) · Week 11 · 60 minutes. The day number shows where you are in the plan. Record your own completion in the local progress tracker.</p>
+<h2>Theory (20 minutes)</h2>
+<p>Every participating rank in a process group must issue compatible collectives in the same order. If one rank raises an exception first, uses an incompatible tensor shape, or calls into a different group, other ranks may stay blocked in communication. Capture the earliest exception and each rank's operation sequence before investigating links and timeouts.</p>
+<pre><code class="language-text">rank 0: C1 → C2; rank 1: C1 → C2; rank 2: C1 → different operation → investigate
+</code></pre>
+<p>Read Networking issues, Runtime and MPI issues, and Logging. Pay attention to log ordering around the first error. <a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/troubleshooting.html">NCCL Troubleshooting</a></p>
+<h2>Lab (30 minutes)</h2>
+<p>The required lab uses Python 3.10+ and a CPU to practice numerical semantics, estimation, and diagnosis. Measuring NCCL requires your own NVIDIA environment. Run the <a href="../../labs/weeks/week-11.py">lab script</a> from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-11.py ordering
+</code></pre>
+<p>Run the offline sequence check. Correct rank 2's second operation, then change the length of its first operation to 7. Extend the script to report the first position where the ranks diverge.</p>
+<p>Expected result: <code>mismatch_step=2 ranks=[2]</code>. Write down your prediction before changing the input, then update the corresponding assertion.</p>
+<h3>Source Walkthrough and Troubleshooting</h3>
+<p><code>ordering()</code> compares three operation sequences. In a real run, check rank mapping and launch arguments before debugging the shared process group. Use the offline check to diagnose the order without inducing a live hang.</p>
+<h2>Review and Quiz (10 minutes)</h2>
+<ol>
+<li>Why might several ranks report a timeout?</li>
+<li>Is matching call order sufficient?</li>
+<li>Which log entry should you start with?</li>
+</ol>
+<h3>Answer Key</h3>
+<ol>
+<li>A peer failed to enter the same operation. The root cause usually predates the timeout.</li>
+<li>Ranks must also satisfy the collective's dtype, shape, and operation requirements.</li>
+<li>Find the first diverging operation or process exit and cross-check the collective sequence number.</li>
+</ol>
+<h3>Acceptance and Deliverables</h3>
+<p>Run the required command, try one variant, and record your prediction, observed output, and one limitation. Confirm completion after checking the evidence.</p>
+<p>Save your personal evidence in <code>study-notes/day-075.md</code>. Publish synthetic test cases and de-identified technical notes under <code>labs/day-075/</code> in GitHub. Suggested commit message is <code>lab: complete day-075 exercise</code>.</p></article></main></body></html>

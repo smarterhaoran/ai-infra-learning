@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 095 · Context Packing and Citation Budgets · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-094.html">Previous lesson</a><a href="day-096.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-095.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 095/112 — Context Packing and Citation Budgets</h1>
+<p>Week 14 · Day 95/112 in the plan · 60 minutes. Record your own completion in the local progress tracker.</p>
+<h2>Theory and Reading (20 minutes)</h2>
+<p>Reserve space for the system message, chat template, and maximum generation length. Retrieved content shares the remaining token budget. Relevance, deduplication, and cost determine which sources fit. In training and serving, measure the fully rendered context using the same tokenizer.</p>
+<p>Required reading <a href="https://github.com/DataTalksClub/llm-zoomcamp"><strong>Module 1: Agentic RAG, focusing on how retrieved context is packed into the prompt</strong></a>. Map the mechanism to the data flow below and record one limit of the model or technique.</p>
+<pre><code class="language-text">Ranked chunks → deduplication → token budget → citation labels → model
+</code></pre>
+<h2>Lab (30 minutes)</h2>
+<p>Use Python 3.9+ with synthetic text and CPU-based retrieval. The lab needs no external service. It uses word counts as a teaching unit.</p>
+<p>Open the <a href="../../labs/weeks/week-14.py">lab source</a> and run the command from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-14.py 95
+</code></pre>
+<p><strong>Expected result</strong> <code>sources=['memory'] remaining_units=1</code>.</p>
+<p><strong>Source walkthrough</strong> Follow <code>pack()</code> in the script. Match the inputs, key state, and outputs to the diagram.</p>
+<p><strong>Try a variant</strong> Increase the budget from 8 to 16. Explain the cost of extra context in TTFT and KV cache capacity.</p>
+<p><strong>Troubleshooting</strong> When context exceeds its limit, count tokens after rendering the chat template. Include source labels, special tokens, and conversation history.</p>
+<h2>Quiz and Acceptance (10 minutes)</h2>
+<p>Answer aloud before checking the answers. Verify the lab output for the baseline and your variant.</p>
+<ol>
+<li><strong>How do you calculate the retrieval budget?</strong> Subtract fixed inputs and reserved output from the context limit.</li>
+<li><strong>What does a lab budget unit represent?</strong> An approximation using word count plus source-label overhead.</li>
+<li><strong>Why retain a citation ID?</strong> So a reader can trace the answer to the original source.</li>
+</ol>
+<p>Save the environment, raw output, variant result, and one measurement limitation in <code>study-notes/day-095.md</code>. Suggested commit message is <code>study(day-095): record week 14 lab evidence</code>. Confirm completion after saving and checking the evidence.</p></article></main></body></html>

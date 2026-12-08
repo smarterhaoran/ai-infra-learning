@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 018 · SM Occupancy and Register Pressure · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-017.html">Previous lesson</a><a href="day-019.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-018.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 018/112 — SM Occupancy and Register Pressure</h1>
+<p>Week 3/16 · Lesson 18/112 · 60 minutes</p>
+<h2>Theory and reading · 20 minutes</h2>
+<p>Occupancy is the number of active warps divided by the maximum warps per SM. Thread, register, shared-memory, and per-SM block limits jointly determine residency. Reducing the register count can increase residency but may spill to local memory and increase traffic. Performance also depends on instruction parallelism and workload latency.</p>
+<pre><code class="language-text">kernel registers / shared memory / threads → resident blocks per SM → active warps
+</code></pre>
+<p>Read Occupancy and Calculating Occupancy in the <a href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/">NVIDIA CUDA Best Practices Guide</a>.</p>
+<h2>Hands-on lab · 30 minutes</h2>
+<p>Run the reference exercise with the Python standard library on macOS or Fedora. The local model is a simulation. Download the <a href="../../labs/weeks/week-03.py">lab source</a> and run it from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-03.py 18
+</code></pre>
+<p><strong>Expected result</strong></p>
+<p>Approximate occupancy limits for 32, 64, and 128 registers per thread are 100%, 50%, and 25%.</p>
+<p>Add limits of 96 KiB shared memory per SM and 40 KiB per block. Use <code>min</code> to incorporate the new resource constraint and compare all three cases.</p>
+<h3>Source walkthrough and troubleshooting</h3>
+<p><code>occupancy()</code> uses integer division to approximate block residency from register and thread limits, assuming full warps. Real hardware allocates resources in discrete units.</p>
+<p>With high occupancy but low speed, check DRAM limits, stalls, and instruction efficiency. On NVIDIA hardware, use <code>nvcc -Xptxas=-v</code> to inspect the compiler's spill report.</p>
+<h2>Knowledge check and recap · 10 minutes</h2>
+<ol>
+<li><strong>Why does high occupancy fail to guarantee speed?</strong> Memory efficiency and resource limits can dominate. More active warps only provide more opportunity to hide latency.</li>
+<li><strong>Is lower register use always better?</strong> It can cause spills and increase memory traffic.</li>
+<li><strong>Why can measured occupancy fall below the theoretical value?</strong> Small grids, partial waves, and uneven runtime work can all lower active warp counts.</li>
+</ol>
+<h2>Acceptance and GitHub deliverables</h2>
+<p>Record the environment, commands, baseline output, modified parameters, results, and interpretation in <code>study-notes/day-018.md</code>. Keep a record of failures and fixes as evidence.
+Verify the lab and knowledge check, then provide the local evidence before marking the day as <code>DONE</code>.</p>
+<p>Commit message <code>lab(day-018): document SM Occupancy and Register Pressure</code>.</p></article></main></body></html>

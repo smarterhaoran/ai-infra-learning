@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 100 · OIDC and JWT Verification Boundaries · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-099.html">Previous lesson</a><a href="day-101.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-100.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 100/112 — OIDC and JWT Verification Boundaries</h1>
+<p>Week 15 · Day 100/112 in the plan · 60 minutes. Record your own completion in the local progress tracker.</p>
+<h2>Theory and Reading (20 minutes)</h2>
+<p>Decoding a JWT payload only reads its contents. Authentication requires keys from a trusted issuer, an explicit algorithm allowlist, and signature verification. Check audience, time constraints, issuer, and application-required claims. Then map the external subject to an internal tenant.</p>
+<p>Required reading <a href="https://www.rfc-editor.org/rfc/rfc8725.html"><strong>RFC 8725 sections 3.1, 3.8, and 3.9 on algorithms, issuers, and audiences</strong></a>. Map the mechanism to the data flow below and record one limit of the model or technique.</p>
+<pre><code class="language-text">Bearer token → signature and issuer → audience and time → subject mapping → authorization
+</code></pre>
+<h2>Lab (30 minutes)</h2>
+<p>Use Python 3.9+ with synthetic policy inputs and capacity data. This exercise needs no cloud resources.</p>
+<p>Open the <a href="../../labs/weeks/week-15.py">lab source</a> and run the command from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-15.py 100
+</code></pre>
+<p><strong>Expected result</strong> <code>[True, False, False]</code>.</p>
+<p><strong>Source walkthrough</strong> Follow <code>claims_contract()</code> in the script. Match the inputs, key state, and outputs to the diagram.</p>
+<p><strong>Try a variant</strong> Add a case where <code>exp</code> equals the current time. Explain why verification should reject it. Record the proposed production verification library and issuer discovery process in an architecture decision record (ADR).</p>
+<p><strong>Troubleshooting</strong> Count 401 responses by validation error category. Check for clock skew and key rotation. Keep complete tokens out of logs.</p>
+<h2>Quiz and Acceptance (10 minutes)</h2>
+<p>Answer aloud before checking the answers. Verify the lab output for the baseline and your variant.</p>
+<ol>
+<li><strong>Which part of the verification does the fixture exercise?</strong> It checks synthetic claims assumed to come from a trusted upstream. Signature verification remains a separate step.</li>
+<li><strong>Why validate the audience?</strong> It restricts the services that can accept the credential.</li>
+<li><strong>What should happen for an unknown key?</strong> Refresh the key set from the trusted issuer and reject the token if verification still fails.</li>
+</ol>
+<p>Save the environment, raw output, variant result, and one measurement limitation in <code>study-notes/day-100.md</code>. Suggested commit message is <code>study(day-100): record week 15 lab evidence</code>. Confirm completion after saving and checking the evidence.</p></article></main></body></html>

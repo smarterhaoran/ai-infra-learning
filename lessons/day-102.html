@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 102 · 基于排队压力的 HPA · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-101.html">上一课</a><a href="day-103.html">下一课</a></nav><article class="article-body"><h1>Day 102/112 — 基于排队压力的 HPA</h1>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 102 · 基于排队压力的 HPA · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-101.html">上一课</a><a href="day-103.html">下一课</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="../en/lessons/day-102.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>Day 102/112 — 基于排队压力的 HPA</h1>
 <p>Week 15 · 计划进度 102/112 · 60 分钟。实际验收看本地进度记录。</p>
 <h2>理论与阅读（20 分钟）</h2>
 <p>副本扩容应匹配近期排队与每实例服务能力。HPA 的基础比例是 ceil(current×current_metric/target)。推理负载还受模型冷启、GPU 供给与高 KV 占用影响。用最大最小副本、scale-down 稳定窗口避免频繁反转。</p>
@@ -16,7 +16,7 @@
 <p><strong>故障排查</strong> — 有 pending replicas 时核对 node capacity 和 readiness，观察 desired 与 ready 的差异。</p>
 <h2>知识考核与验收（10 分钟）</h2>
 <p>先在不看答案时口述，再核对实验输出和改动。</p>
-<ol start="0">
+<ol>
 <li><strong>为什么不能只看 GPU 利用率？</strong> 排队、KV 水位及 cold start 同样会决定 SLO。</li>
 <li><strong>为什么大比例结果被截断？</strong> 遵守 maxReplicas/minReplicas。</li>
 <li><strong>scale down 为何加稳定窗口？</strong> 避免短期波动反复销毁暖副本。</li>

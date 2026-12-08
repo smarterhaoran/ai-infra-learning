@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 094 · Embeddings, Hybrid Retrieval, and Ranking Baselines · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-093.html">Previous lesson</a><a href="day-095.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-094.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 094/112 — Embeddings, Hybrid Retrieval, and Ranking Baselines</h1>
+<p>Week 14 · Day 94/112 in the plan · 60 minutes. Record your own completion in the local progress tracker.</p>
+<h2>Theory and Reading (20 minutes)</h2>
+<p>Dense retrieval compares query and document similarities in a shared embedding space, which helps when wording differs. Hybrid retrieval can combine rankings with Reciprocal Rank Fusion instead of adding scores measured on different scales. This exercise uses inverse document frequency (IDF) to show how changing a scoring rule affects ranking.</p>
+<p>Required reading <a href="https://github.com/DataTalksClub/llm-zoomcamp"><strong>Module 2: Vector Search, and Hybrid Search and Reranking in Module 6: Best Practices</strong></a>. Map the mechanism to the data flow below and record one limit of the model or technique.</p>
+<pre><code class="language-text">Query → lexical and dense rankings → rank fusion → rerank
+</code></pre>
+<h2>Lab (30 minutes)</h2>
+<p>Use Python 3.9+ with synthetic text and CPU-based retrieval. The lab needs no external service. It uses word counts as a teaching unit.</p>
+<p>Open the <a href="../../labs/weeks/week-14.py">lab source</a> and run the command from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-14.py 94
+</code></pre>
+<p><strong>Expected result</strong> IDF ranks <code>queue</code> ahead of <code>runtime</code>.</p>
+<p><strong>Source walkthrough</strong> Follow <code>rank() with use_idf=True</code> in the script. Match the inputs, key state, and outputs to the diagram.</p>
+<p><strong>Try a variant</strong> Manually fuse two top-three lists using 1/(60 + rank). Decide how to handle a document missing from one list.</p>
+<p><strong>Troubleshooting</strong> If dense retrieval degrades, check that queries and documents use the same embedding version, normalization, and distance convention.</p>
+<h2>Quiz and Acceptance (10 minutes)</h2>
+<p>Answer aloud before checking the answers. Verify the lab output for the baseline and your variant.</p>
+<ol>
+<li><strong>What does the IDF exercise demonstrate?</strong> That a different scoring rule can change a ranking. Testing dense retrieval requires embeddings.</li>
+<li><strong>Why consider rank fusion?</strong> Different retrievers often produce scores on incompatible scales.</li>
+<li><strong>When should you rebuild vectors?</strong> When you change the model, vector dimensions, or normalization convention.</li>
+</ol>
+<p>Save the environment, raw output, variant result, and one measurement limitation in <code>study-notes/day-094.md</code>. Suggested commit message is <code>study(day-094): record week 14 lab evidence</code>. Confirm completion after saving and checking the evidence.</p></article></main></body></html>

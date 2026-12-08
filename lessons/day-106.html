@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 106 · Capstone：本地推理网关与后端契约 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-105.html">上一课</a><a href="day-107.html">下一课</a></nav><article class="article-body"><h1>Day 106/112 — Capstone：本地推理网关与后端契约</h1>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 106 · Capstone：本地推理网关与后端契约 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-105.html">上一课</a><a href="day-107.html">下一课</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="../en/lessons/day-106.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>Day 106/112 — Capstone：本地推理网关与后端契约</h1>
 <p>Week 16 · 计划进度 106/112 · 60 分钟。实际验收看本地进度记录。</p>
 <h2>理论与阅读（20 分钟）</h2>
 <p>平台 API 与推理后端应该通过明确契约连接。入口负责身份和配额，后端负责计算，运行环境负责 GPU 调度。交易路径可先启动 loopback HTTP 和 fixture 做契约烟测，再用 Day 1 本地 Ollama 模型切换真实推理。</p>
@@ -16,7 +16,7 @@
 <p><strong>故障排查</strong> — 确认 Ollama 在 127.0.0.1:11434 且模型已下载；503 表示后端路径失败，先查服务和超时。</p>
 <h2>知识考核与验收（10 分钟）</h2>
 <p>先在不看答案时口述，再核对实验输出和改动。</p>
-<ol start="0">
+<ol>
 <li><strong>为什么有 fixture？</strong> 本地可重复验收 API 契约。</li>
 <li><strong>为什么只监听 loopback？</strong> 示例服务只面向本机学习。</li>
 <li><strong>何时能说实际完成模型推理？</strong> 选择已安装 Ollama 模型并保存真实成功返回。</li>

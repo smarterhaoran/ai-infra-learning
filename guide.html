@@ -1,6 +1,7 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>学习指南 · AI Infrastructure Academy</title><link rel="stylesheet" href="./style.css"></head><body><main><nav aria-label="课程导航"><a href="index.html">课程索引</a></nav><article class="article-body"><h1>AI Infrastructure Academy</h1>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>学习指南 · AI Infrastructure Academy</title><link rel="stylesheet" href="style.css"></head><body><main><nav aria-label="课程导航"><a href="index.html">课程索引</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="en/guide.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>AI Infrastructure Academy</h1>
 <p>16 周、112 天的中文实战课程。从本地 LLM 推理出发，逐步做性能分析、GPU 与 Kubernetes 部署、企业网关和分布式推理，最后汇总成 <strong>Enterprise LLM Platform</strong> 项目。计划从 2026-12-08 到 2027-03-29，以 Australia/Brisbane 为准。</p>
 <ul>
+<li><a href="en/guide.html">English study guide</a> · <a href="https://smarterhaoran.github.io/ai-infra-learning/en/">English course website</a></li>
 <li><a href="lessons/day-001.html">从 Day 001 开始</a> · <a href="roadmap.csv">112 天路线图</a></li>
 <li><a href="https://smarterhaoran.github.io/ai-infra-learning/">线上课程索引</a> · <a href="https://github.com/smarterhaoran/ai-infra-learning">GitHub 源码与实验</a></li>
 </ul>
@@ -60,4 +61,4 @@ python -m pip install -r scripts/requirements-site.txt
 python scripts/build-site.py dist
 python -m http.server 8765 --bind 127.0.0.1 --directory dist
 </code></pre>
-<p>浏览器打开 <code>http://127.0.0.1:8765/</code>。重复构建时请指定新的空输出目录。网站构建会验证路线图与全部讲义对应，并检查站内链接。</p></article></main></body></html>
+<p>浏览器打开 <code>http://127.0.0.1:8765/</code>。重复构建时请指定新的空输出目录。网站构建会核对中英文各 112 节讲义，并检查站内链接。</p></article></main></body></html>

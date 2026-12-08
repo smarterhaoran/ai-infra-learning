@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 035 · Week 5 Review: Capacity Planning · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-034.html">Previous lesson</a><a href="day-036.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-035.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 035/112 — Week 5 Review: Capacity Planning</h1>
+<p>Week 5 · 2027-01-11 Australia/Brisbane · 60 minutes</p>
+<p><code>Day 035/112</code> is the scheduled lesson. Track verified completion in your local <code>progress.csv</code>.</p>
+<h2>Theory and reading (20 minutes)</h2>
+<p>Work backward from user SLOs to a sustainable arrival rate. Compare one and two replicas with a representative trace. A real deployment also needs measurements of KV pressure, shared devices, and traffic imbalance between replicas. Archive the configuration, assumptions, raw results, changes, and questions that still need validation.</p>
+<pre><code class="language-text">Trace → earliest available replica → wait + first-token service → SLO pass/fail
+</code></pre>
+<p>Read <strong>Performance Benchmarking and Latency Metrics</strong> and map the components or metrics to the pipeline above. <a href="https://docs.vllm.ai/en/stable/benchmarking/cli/">vLLM Benchmark CLI</a></p>
+<h2>Hands-on lab (30 minutes)</h2>
+<p>Run Python 3 from the repository root on macOS or Fedora. This exercise uses the standard library by default and requires no cloud account. This lab uses synthetic request data to validate capacity assumptions. Day 30 includes an optional Ollama command for actual local measurements. <a href="../../labs/weeks/week-05.py">Lab source</a></p>
+<pre><code class="language-bash">python3 labs/weeks/week-05.py 35
+</code></pre>
+<p><strong>Expected result</strong></p>
+<pre><code class="language-text">replicas=1 p95_wait=740ms pass=4/40
+replicas=2 p95_wait=0ms pass=40/40
+</code></pre>
+<p>Compare both results. Lower the TTFT budget to 30 ms and explain why adding replicas still fails the target. Review this week's work and record one accepted result and one additional test.</p>
+<h3>Source walkthrough and troubleshooting</h3>
+<p>Find <code>review</code> in the lab and record how its inputs determine the result.</p>
+<p>If even low load breaches the SLO, break down service time first. If only high load breaches it, compare queueing and admission behavior.</p>
+<h2>Recap and acceptance (10 minutes)</h2>
+<p>Answer the questions before consulting the reference answers.</p>
+<ol>
+<li><strong>Do two replicas always double capacity?</strong> Capacity depends on load distribution and shared resources.</li>
+<li><strong>What should a capacity report retain?</strong> Configuration, trace, raw metrics, and thresholds.</li>
+<li><strong>When is a smaller model more effective?</strong> When latency for a single request exceeds the budget even with an empty queue.</li>
+</ol>
+<p>Save baseline and modified results, explain their differences, and state what the experiment verifies. Keep private evidence in <code>study-notes/day-035.md</code> and commit only lab changes suitable for public sharing.</p>
+<ul>
+<li>GitHub files <code>lessons/en/day-035.md</code> and <code>labs/weeks/week-05.py</code></li>
+<li>Commit message <code>lab(day-035): record reproducible inference exercise</code></li>
+</ul></article></main></body></html>

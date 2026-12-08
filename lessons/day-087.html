@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 087 · Roofline 与 Prefill / Decode 瓶颈 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-086.html">上一课</a><a href="day-088.html">下一课</a></nav><article class="article-body"><h1>Day 087/112 — Roofline 与 Prefill / Decode 瓶颈</h1>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 087 · Roofline 与 Prefill / Decode 瓶颈 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-086.html">上一课</a><a href="day-088.html">下一课</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="../en/lessons/day-087.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>Day 087/112 — Roofline 与 Prefill / Decode 瓶颈</h1>
 <p>Week 13 · 计划进度 87/112 · 60 分钟。实际验收看本地进度记录。</p>
 <h2>理论与阅读（20 分钟）</h2>
 <p>Arithmetic intensity 是 FLOP 除以经过所选内存层的字节数。Roofline 给出 min(峰值计算, 带宽×intensity) 的上界。长 prompt 或大 batch 可以重用权重提高 intensity。单 token decode 常更受权重、KV 读取带宽影响，实际点还可能受 launch 或小形状限制。</p>
@@ -16,7 +16,7 @@
 <p><strong>故障排查</strong> — 实际速度低于上界时先核对计时范围、输入形状和数据精度，再看缓存与 occupancy。</p>
 <h2>知识考核与验收（10 分钟）</h2>
 <p>先在不看答案时口述，再核对实验输出和改动。</p>
-<ol start="0">
+<ol>
 <li><strong>ridge point 是什么？</strong> 峰值 FLOP/s 除以字节/s。</li>
 <li><strong>更高 intensity 是否保证更快？</strong> 还受 tiling、launch、资源占用等约束。</li>
 <li><strong>prefill 和 decode 为何分开分析？</strong> 矩阵形状和重用机会不同。</li>

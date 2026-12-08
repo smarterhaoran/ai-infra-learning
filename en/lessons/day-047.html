@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 047 · NUMA and GPU Topology Constraints · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-046.html">Previous lesson</a><a href="day-048.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-047.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 047/112 — NUMA and GPU Topology Constraints</h1>
+<p>Week 7 · 2027-01-23 Australia/Brisbane · 60 minutes</p>
+<p><code>Day 047/112</code> is the scheduled position in the course. For your actual progress, use the validation record in your local <code>progress.csv</code>.</p>
+<h2>Theory and reading (20 minutes)</h2>
+<p>The scheduler binds the Pod to a node. The kubelet Topology Manager then collects hints from the CPU, device, and memory providers. Under <code>single-numa-node</code>, these hints must align within one NUMA domain. Kubelet can reject a Pod even when total device capacity is sufficient. The script isolates the intersection of hint sets.</p>
+<pre><code class="language-text">Scheduler binding → CPU/device/memory hints → kubelet admission → resource allocation
+</code></pre>
+<p>Read <strong>Topology manager policies and pod scope</strong> and map the objects or metrics to the flow above. <a href="https://kubernetes.io/docs/tasks/administer-cluster/topology-manager/">Kubernetes Topology Manager</a></p>
+<h2>Hands-on lab (30 minutes)</h2>
+<p>Run with Python 3 from the repository root. The default lab uses the standard library and works on macOS or Fedora without a cloud account. This lab uses synthetic nodes and events. Collect evidence from the target cluster to validate scheduling, MIG isolation, and NUMA alignment. <a href="../../labs/weeks/week-07.py">Lab source</a></p>
+<pre><code class="language-bash">python3 labs/weeks/week-07.py 47
+</code></pre>
+<p>Expected output</p>
+<pre><code class="language-text">CPU NUMA=[0] device hints=[0] shared=[0]
+CPU NUMA=[0] device hints=[1] shared=[]
+CPU NUMA=[0] device hints=[0, 1] shared=[0]
+</code></pre>
+<p>Set candidate NUMA domains for the CPU and GPU, add memory hints, and compute the intersection. Sketch a cross-socket access path.</p>
+<h3>Source code and troubleshooting</h3>
+<p>Find <code>topology</code> in the lab source and record how its parameters determine the result.</p>
+<p>If the Pod is bound but hasn't started, inspect Topology Affinity errors and the kubelet policy in addition to node totals.</p>
+<h2>Recap and validation (10 minutes)</h2>
+<p>Answer independently, then compare with the reference answers.</p>
+<ol>
+<li><strong>Where does Topology Manager run?</strong> In kubelet.</li>
+<li><strong>Why can admission fail when total free capacity is sufficient?</strong> The resources may not align in the same topology domain.</li>
+<li><strong>How do best-effort and strict policies differ?</strong> A best-effort policy allows suboptimal allocation. A strict policy can reject it.</li>
+</ol>
+<p>Save the baseline and modified results, explain the key difference, and state what the lab verifies. Keep personal evidence in local <code>study-notes/day-047.md</code>. Commit lab changes that are suitable for public release.</p>
+<ul>
+<li>GitHub paths <code>lessons/en/day-047.md</code> and <code>labs/weeks/week-07.py</code></li>
+<li>Commit message <code>lab(day-047): record reproducible inference exercise</code></li>
+</ul></article></main></body></html>

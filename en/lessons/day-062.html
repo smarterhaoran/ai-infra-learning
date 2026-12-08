@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 062 · RPM, TPM, and Multi-Tenant Admission · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-061.html">Previous lesson</a><a href="day-063.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-062.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 062/112 — RPM, TPM, and Multi-Tenant Admission</h1>
+<p>2027-02-07 Australia/Brisbane · Week 9 · 60 minutes. The day number shows the course schedule. Record your actual progress in your local ledger.</p>
+<h2>Theory (20 minutes)</h2>
+<p>A long prompt can saturate prefill at a low request rate. A high output cap extends decode and KV occupancy. Admission commonly combines per-tenant RPM, input and output TPM, a cap on outstanding requests, and a wait limit. Compare how fixed windows and token buckets handle bursts, set a Retry-After policy for 429 responses, and limit retries.</p>
+<pre><code class="language-text">Tenant traffic → Request and token buckets → Bounded wait queue → Inference replicas
+</code></pre>
+<p>Read Dynamic TPM/RPM Allocation and compare key and team limits. <a href="https://docs.litellm.ai/docs/proxy/users">LiteLLM Budgets and Rate Limits</a></p>
+<h2>Lab (30 minutes)</h2>
+<p>The required lab uses Python 3.10+ and synthetic data. The loopback contract test makes an HTTP request. Permissions, accounting, and routing use simplified models. Run the <a href="../../labs/weeks/week-09.py">lab script</a> from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-09.py rpm_tpm
+</code></pre>
+<p>Compare RPM and TPM headroom for three requests in the same window. Reduce the 180-token request to 160, examine where the limit takes effect, and plot refill rate against burst capacity.</p>
+<p>Expected output: <code>rpm_ok=True tpm_ok=False</code>. Write your prediction before changing inputs, then update the corresponding assertions.</p>
+<h3>Source walkthrough and troubleshooting</h3>
+<p>The lab's <code>rpm_tpm</code> exercise totals one window. If 429s occur while budget remains, distinguish tenant rate limits, provider throttling, upstream queues, and in-flight limits.</p>
+<h2>Recap and assessment (10 minutes)</h2>
+<ol>
+<li>What traffic can stay below RPM while exceeding TPM?</li>
+<li>What is the cost of queuing requests until the next window?</li>
+<li>Why monitor upstream 429s as well?</li>
+</ol>
+<h3>Reference answers</h3>
+<ol>
+<li>A small number of long prompts or long completions.</li>
+<li>They consume connections and latency budget, so define a maximum wait.</li>
+<li>A provider may impose a quota shared by multiple teams.</li>
+</ol>
+<h3>Validation and deliverables</h3>
+<p>Run the required command and complete one variation. Record your prediction, observed output, and one limitation. Confirm completion after checking the evidence.</p>
+<p>Keep your validation record in <code>study-notes/day-062.md</code>. Public synthetic tests and de-identified technical notes can go in <code>labs/day-062/</code> in the GitHub repository. Suggested commit message <code>lab: complete day-062 exercise</code>.</p></article></main></body></html>

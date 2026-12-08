@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 093 · Lexical Retrieval 与候选召回 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-092.html">上一课</a><a href="day-094.html">下一课</a></nav><article class="article-body"><h1>Day 093/112 — Lexical Retrieval 与候选召回</h1>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 093 · Lexical Retrieval 与候选召回 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-092.html">上一课</a><a href="day-094.html">下一课</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="../en/lessons/day-093.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>Day 093/112 — Lexical Retrieval 与候选召回</h1>
 <p>Week 14 · 计划进度 93/112 · 60 分钟。实际验收看本地进度记录。</p>
 <h2>理论与阅读（20 分钟）</h2>
 <p>倒排检索以 term → document 映射产生候选。简单词频会偏好重复词，BM25 增加饱和、逆文档频率和长度归一化。先识别 scoring failure，再选择调 ranker 或补缺失文档。</p>
@@ -16,7 +16,7 @@
 <p><strong>故障排查</strong> — 若已知文档未返回，先确认索引包含它和 query analyzer 匹配，再看得分与 tie-break。</p>
 <h2>知识考核与验收（10 分钟）</h2>
 <p>先在不看答案时口述，再核对实验输出和改动。</p>
-<ol start="0">
+<ol>
 <li><strong>为何排序会错？</strong> 重复的通用 term 压过更具体的 term。</li>
 <li><strong>候选没召回时 rerank 能补吗？</strong> 不能排序一个未出现的候选。</li>
 <li><strong>何时 lexical 很合适？</strong> 错误码、精确名称等关键词。</li>

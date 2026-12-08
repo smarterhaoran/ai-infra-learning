@@ -19,3 +19,5 @@ pre code { overflow-wrap: normal; }
 table { border-collapse: collapse; }
 th, td { padding: .4rem .65rem; border: 1px solid GrayText; text-align: start; }
 time { white-space: nowrap; }
+.language-switch { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: .45rem; margin-inline-start: auto; }
+.language-switch [aria-current] { font-weight: 650; }

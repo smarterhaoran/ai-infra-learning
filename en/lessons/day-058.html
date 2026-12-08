@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 058 · Virtual Keys, Identity, and Model Authorization · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-057.html">Previous lesson</a><a href="day-059.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-058.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 058/112 — Virtual Keys, Identity, and Model Authorization</h1>
+<p>2027-02-03 Australia/Brisbane · Week 9 · 60 minutes. The day number shows the course schedule. Record your actual progress in your local ledger.</p>
+<h2>Theory (20 minutes)</h2>
+<p>After authenticating a caller, use a server-trusted credential mapping to identify the team and apply its alias allowlist. Missing credentials, revoked credentials, and missing model permissions are separate decisions. Revocation must reach key caches on all proxy replicas. Store and rotate backend provider and administrative keys separately from caller keys because they grant broader access.</p>
+<pre><code class="language-text">Client credential → Identity mapping → Team and model authorization → Model routing
+</code></pre>
+<p>Review how to create Virtual Keys and configure model permissions. <a href="https://docs.litellm.ai/docs/proxy/virtual_keys">LiteLLM Virtual Keys</a></p>
+<h2>Lab (30 minutes)</h2>
+<p>The required lab uses Python 3.10+ and synthetic data. The loopback contract test makes an HTTP request. Permissions, accounting, and routing use simplified models. Run the <a href="../../labs/weeks/week-09.py">lab script</a> from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-09.py keys
+</code></pre>
+<p>Run the four requests, then add tests for an unknown key and an empty allowlist. Sketch the OIDC identity-to-team mapping and mark where issuer and audience are checked.</p>
+<p>Expected output: <code>200 403 200 401</code>. Write your prediction before changing inputs, then update the corresponding assertions.</p>
+<h3>Source walkthrough and troubleshooting</h3>
+<p>Follow the two decision points in <code>authorize</code>. If the policy appears ineffective, check the team, model alias, and key-cache refresh on the serving gateway. Record status codes before and after the change.</p>
+<h2>Recap and assessment (10 minutes)</h2>
+<ol>
+<li>What do authentication and authorization each establish?</li>
+<li>Where do you look first if a revoked key still works?</li>
+<li>Why authorize by alias?</li>
+</ol>
+<h3>Reference answers</h3>
+<ol>
+<li>Authentication establishes caller identity. Authorization establishes permitted actions.</li>
+<li>Identify the serving replica and inspect its key-cache TTL or invalidation behavior.</li>
+<li>Permissions can stay stable as backend deployments change.</li>
+</ol>
+<h3>Validation and deliverables</h3>
+<p>Run the required command and complete one variation. Record your prediction, observed output, and one limitation. Confirm completion after checking the evidence.</p>
+<p>Keep your validation record in <code>study-notes/day-058.md</code>. Public synthetic tests and de-identified technical notes can go in <code>labs/day-058/</code> in the GitHub repository. Suggested commit message <code>lab: complete day-058 exercise</code>.</p></article></main></body></html>

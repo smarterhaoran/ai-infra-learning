@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 048 · Namespace GPU Quotas, Priority, and Preemption · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-047.html">Previous lesson</a><a href="day-049.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-048.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 048/112 — Namespace GPU Quotas, Priority, and Preemption</h1>
+<p>Week 7 · 2027-01-24 Australia/Brisbane · 60 minutes</p>
+<p><code>Day 048/112</code> is the scheduled position in the course. For your actual progress, use the validation record in your local <code>progress.csv</code>.</p>
+<h2>Theory and reading (20 minutes)</h2>
+<p>ResourceQuota limits GPU requests per namespace at admission. PriorityClass affects queue order and can trigger preemption. The namespace quota and total device capacity still apply. Online and batch workloads can use separate priorities, reservations, and queues.</p>
+<pre><code class="language-text">Admission quota → Scheduler priority → Resource fit → possible preemption
+</code></pre>
+<p>Read <strong>Resource Quota For Extended Resources</strong> and map the objects or metrics to the flow above. <a href="https://kubernetes.io/docs/concepts/policy/resource-quotas/">Kubernetes ResourceQuota</a></p>
+<h2>Hands-on lab (30 minutes)</h2>
+<p>Run with Python 3 from the repository root. The default lab uses the standard library and works on macOS or Fedora without a cloud account. This lab uses synthetic nodes and events. Collect evidence from the target cluster to validate scheduling, MIG isolation, and NUMA alignment. <a href="../../labs/weeks/week-07.py">Lab source</a></p>
+<pre><code class="language-bash">python3 labs/weeks/week-07.py 48
+</code></pre>
+<p>Expected output</p>
+<pre><code class="language-text">quota_used=1 requested=1 free_on_node=0 Pending: capacity
+quota_used=2 requested=1 free_on_node=4 Rejected: quota
+quota_used=0 requested=1 free_on_node=2 Feasible
+</code></pre>
+<p>Increase the quota from 2 to 3, rerun, and distinguish Rejected, Pending, and Feasible. Specify reserved capacity for both service types.</p>
+<h3>Source code and troubleshooting</h3>
+<p>Find <code>quota</code> in the lab source and record how its parameters determine the result.</p>
+<p>Read Non-preempting PriorityClass and explain why a high-priority workload can still wait when it cannot preempt other Pods. <a href="https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/">Kubernetes Pod Priority and Preemption</a></p>
+<p>If the API rejects the request, inspect ResourceQuota. If the object exists but is Pending, inspect FailedScheduling and candidate nodes.</p>
+<h2>Recap and validation (10 minutes)</h2>
+<p>Answer independently, then compare with the reference answers.</p>
+<ol>
+<li><strong>What is the GPU quota key?</strong> <code>requests.nvidia.com/gpu</code>, using the exact resource name advertised.</li>
+<li><strong>Does passing quota admission guarantee the Pod will run?</strong> A node must still satisfy capacity and placement constraints.</li>
+<li><strong>Does priority override quota?</strong> Admission still enforces the quota.</li>
+</ol>
+<p>Save the baseline and modified results, explain the key difference, and state what the lab verifies. Keep personal evidence in local <code>study-notes/day-048.md</code>. Commit lab changes that are suitable for public release.</p>
+<ul>
+<li>GitHub paths <code>lessons/en/day-048.md</code> and <code>labs/weeks/week-07.py</code></li>
+<li>Commit message <code>lab(day-048): record reproducible inference exercise</code></li>
+</ul></article></main></body></html>

@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 009 · Autograd, Evaluation, and Inference Mode · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-008.html">Previous lesson</a><a href="day-010.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-009.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 009/112 — Autograd, Evaluation, and Inference Mode</h1>
+<p>Week 2/16 · Lesson 9/112 · 60 minutes</p>
+<h2>Theory and reading · 20 minutes</h2>
+<p>The <code>module.training</code> flag controls training or evaluation behavior for layers such as Dropout. Grad mode controls construction of the autograd graph. Use <code>model.eval()</code> and <code>torch.inference_mode()</code> deliberately when serving. Evaluation mode by itself can still record autograd operations. Inference mode also skips view tracking and version counters, which places additional autograd restrictions on tensors created inside it.</p>
+<pre><code class="language-text">request → model.eval() semantics → inference_mode context → forward → result
+</code></pre>
+<p>Read Grad Modes and Evaluation Mode in <a href="https://docs.pytorch.org/docs/stable/notes/autograd.html">PyTorch Autograd Mechanics</a>. Compare the three grad modes.</p>
+<h2>Hands-on lab · 30 minutes</h2>
+<p>Use the small PyTorch CPU tensors to verify shapes, values, and module behavior. Download the <a href="../../labs/weeks/week-02.py">lab source</a> and run it from the repository root.</p>
+<p>Set up a CPU environment on Mac or Fedora. The first package download requires an internet connection. Use a PyTorch version with <code>nn.RMSNorm</code>.</p>
+<pre><code class="language-bash">AI_INFRA_TORCH_ENV=&quot;${AI_INFRA_TORCH_ENV:-/tmp/ai-infra-torch}&quot;
+python3 -m venv &quot;$AI_INFRA_TORCH_ENV&quot;
+&quot;$AI_INFRA_TORCH_ENV/bin/python&quot; -m pip install torch numpy
+</code></pre>
+<pre><code class="language-bash">&quot;${AI_INFRA_TORCH_ENV:-/tmp/ai-infra-torch}/bin/python&quot; labs/weeks/week-02.py 9
+</code></pre>
+<p><strong>Expected result</strong></p>
+<p>Training dropout zeros the output. Evaluation preserves gradient tracking. Inference mode disables gradient tracking.</p>
+<p>Repeat the assertions with <code>torch.no_grad()</code>. Then remove <code>model.eval()</code> and identify the first assertion to fail.</p>
+<h3>Source walkthrough and troubleshooting</h3>
+<p><code>inference()</code> uses Dropout(p=1) to expose the difference. Trace <code>requires_grad</code> for the evaluation and serving paths.</p>
+<p>If repeated identical inputs still yield random results, check dropout and sampling. When calling SDPA directly, check that <code>dropout_p</code> is explicitly zero for inference.</p>
+<h2>Knowledge check and recap · 10 minutes</h2>
+<ol>
+<li><strong>What does calling eval() alone do?</strong> It switches to evaluation behavior. The forward pass can still build a graph.</li>
+<li><strong>Why avoid inference mode during training?</strong> It does not build the graph needed for backpropagation.</li>
+<li><strong>Why inspect requires_grad?</strong> It shows whether the serving forward pass accidentally tracks gradients.</li>
+</ol>
+<h2>Acceptance and GitHub deliverables</h2>
+<p>Record the environment, commands, baseline output, modified parameters, results, and interpretation in <code>study-notes/day-009.md</code>. Keep a record of failures and fixes as evidence.
+Verify the lab and knowledge check, then provide the local evidence before marking the day as <code>DONE</code>.</p>
+<p>Commit message <code>lab(day-009): document Autograd, Evaluation, and Inference Mode</code>.</p></article></main></body></html>

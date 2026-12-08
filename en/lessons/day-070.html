@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 070 · Week 10 Review: Inference SLOs and On-Call Runbooks · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-069.html">Previous lesson</a><a href="day-071.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-070.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 070/112 — Week 10 Review: Inference SLOs and On-Call Runbooks</h1>
+<p>2027-02-15 Australia/Brisbane · Week 10 · 60 minutes. The day number shows the course schedule. Record your actual progress in your local ledger.</p>
+<h2>Theory (20 minutes)</h2>
+<p>Connect user-visible performance to signals the on-call engineer can act on. Define eligible requests, traffic tiers, and thresholds. Validate collection and low-traffic alert behavior. Document separate response paths for queue saturation, OOM, and upstream failures.</p>
+<pre><code class="language-text">Client SLI → Error budget → Alert → SRE runbook → Lab review
+</code></pre>
+<p>Read Multiwindow, Multi-Burn-Rate Alerts. Review alert precision and recovery. <a href="https://sre.google/workbook/alerting-on-slos/">Google SRE Workbook: Alerting on SLOs</a></p>
+<h2>Lab (30 minutes)</h2>
+<p>The required lab uses Python 3.10+ and synthetic telemetry. It runs on Apple Silicon and Fedora. Run the <a href="../../labs/weeks/week-10.py">lab script</a> from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-10.py review
+</code></pre>
+<p>Run the six checks. Write a TTFT SLI for interactive traffic that accounts for 5xx responses and explain why a batch workload might use another threshold. Write a one-page runbook and walk through an interruption scenario to validate it.</p>
+<p>Expected output: <code>telemetry regression scenarios passed</code>. Write your prediction before changing inputs, then update the corresponding assertions.</p>
+<h3>Source walkthrough and troubleshooting</h3>
+<p>Check whether metric sample windows align with traces and log IDs. If no data is present, distinguish collection failure, zero traffic, and an absent SLI.</p>
+<h2>Recap and assessment (10 minutes)</h2>
+<ol>
+<li>When should a latency SLI account for failures?</li>
+<li>What value does each window provide?</li>
+<li>What is the minimum useful content of a runbook?</li>
+</ol>
+<h3>Reference answers</h3>
+<ol>
+<li>Follow the SLI specification. Count user-impacting failures as bad events or track them through a separate availability budget.</li>
+<li>The long window establishes budget impact, and the short window confirms the problem is ongoing.</li>
+<li>Symptoms, observation commands, diagnostic branches, mitigation criteria, rollback, and escalation.</li>
+</ol>
+<h3>Validation and deliverables</h3>
+<p>Run the required command and complete one variation. Record your prediction, observed output, and one limitation. For the weekly review, also record what you learned, one gap, and an adjustment for next week. Confirm completion after checking the evidence.</p>
+<p>Keep your validation record in <code>study-notes/day-070.md</code>. Public synthetic tests and de-identified technical notes can go in <code>labs/day-070/</code> in the GitHub repository. Suggested commit message <code>lab: complete day-070 exercise</code>.</p></article></main></body></html>

@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 002 · Tokenizers, BPE, and Vocabulary · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-001.html">Previous lesson</a><a href="day-003.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-002.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 002/112 — Tokenizers, BPE, and Vocabulary</h1>
+<p>Week 1 · Scheduled progress 2/112 · 60 minutes. Track completion in your local progress log.</p>
+<h2>Theory and reading (20 minutes)</h2>
+<p>UTF-8 encodes characters as sequences of bytes. Byte-level BPE starts with 256 possible bytes. During training it repeatedly merges the most frequent adjacent pair of symbols, recording each new token and the order of the merges. Online encoding reuses these rules. Decoding expands tokens back into bytes. The tokenizer runs separately from the model, but the token IDs must match the vocabulary used to train the model.</p>
+<pre><code class="language-text">training corpus → byte pairs → ranked merges + vocabulary
+messages → chat template → UTF-8/subword encoding → token IDs → embedding lookup
+</code></pre>
+<p>With a vocabulary of 150,000 and a hidden size of 4,096, the input embedding matrix has 614,400,000 parameters, or about 1.23 GB in BF16. The output language-model head may share the input weights. A chat template converts roles and messages into a full prompt containing special control tokens. Measure the rendered input when setting token rate limits, context limits, or latency budgets.</p>
+<p>Read the <a href="https://huggingface.co/learn/llm-course/chapter6/5">BPE section of the Hugging Face LLM Course</a>, the <code>train</code>, <code>encode</code>, and <code>decode</code> methods of <a href="https://github.com/karpathy/minbpe/blob/master/minbpe/basic.py">minBPE's BasicTokenizer</a>, and <code>add_generation_prompt</code> in <a href="https://huggingface.co/docs/transformers/chat_templating">Transformers Chat Templates</a>.</p>
+<h2>Hands-on lab (30 minutes)</h2>
+<h3>1. Run the pure Python BPE lab</h3>
+<p>Run the standard-library BPE implementation from the repository root. The original <code>aaabdaaabac</code> contains 11 UTF-8 bytes. Three merges reduce it to five tokens. Try two more strings containing emoji and Chinese characters and confirm both round trips.</p>
+<pre><code class="language-bash">python3 labs/day-002/simple_bpe.py
+</code></pre>
+<h3>2. Measure a real tokenizer and chat template</h3>
+<p>Use the real <a href="https://huggingface.co/Qwen/Qwen3-0.6B">Qwen3 tokenizer</a> to compare English, Chinese, code, and emoji, then measure the chat template overhead. These scripts download tokenizer assets without fetching model weights.</p>
+<pre><code class="language-bash">python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install 'transformers==4.57.6' jinja2
+mkdir -p study-notes
+python labs/day-002/tokenizer_analysis.py | tee study-notes/day-002-tokenizer.txt
+python labs/day-002/chat_template.py | tee study-notes/day-002-template.txt
+</code></pre>
+<p><strong>Expected result.</strong> The toy algorithm prints <code>PASS: round-trip tests</code>. The real tokenizer prints character counts, byte counts, token totals, and IDs for each example and verifies round trips. The chat template experiment reveals the extra tokens used by roles, delimiters, and the generation prompt. Exact IDs and timings depend on the model version and host.</p>
+<p><strong>Source walkthrough.</strong> Follow adjacent-pair counting and merge order in <a href="../../labs/day-002/simple_bpe.py">simple_bpe.py</a>, the measurements in <a href="../../labs/day-002/tokenizer_analysis.py">tokenizer_analysis.py</a>, and the decision to turn off automatic insertion of special tokens when encoding an already rendered string in <a href="../../labs/day-002/chat_template.py">chat_template.py</a>.</p>
+<p><strong>Troubleshooting.</strong> If a dependency download fails, complete the pure Python experiment first and record that the real tokenizer step remains pending. If word counts and token counts diverge, print the token boundaries and full template. If the model loads but behaves unexpectedly, check that the model, tokenizer, and chat template versions match.</p>
+<h2>Knowledge check and acceptance (10 minutes)</h2>
+<ol>
+<li><strong>How does online BPE encoding differ from training?</strong> Training learns merge rules. Encoding applies the learned rules to new text.</li>
+<li><strong>How does byte-level BPE cover Chinese and emoji?</strong> UTF-8 represents valid characters as byte sequences, and the base vocabulary covers every byte value.</li>
+<li><strong>Why does vocabulary size affect memory?</strong> The embedding matrix and LM head gain rows as the vocabulary grows. Their dimensions depend on vocabulary size × hidden size.</li>
+<li><strong>Why can the same requests per minute require different GPU capacity?</strong> Input and output token lengths change prefill, decode, and KV cache demand.</li>
+<li><strong>Why can the chat template change the answer?</strong> It changes role boundaries, special tokens, and the generation start, all of which change the input received by the model.</li>
+</ol>
+<p>Save evidence of the BPE round trip, token counts for at least three kinds of real text, and the measured template overhead. Explain the effect on the context budget. Save evidence in <code>study-notes/day-002.md</code>. Put sanitized portfolio code or documentation under <code>labs/day-002/</code>. Use commit message <code>study(day-002): analyze BPE and chat token budgets</code>. Mark the day <code>DONE</code> only after you confirm acceptance.</p></article></main></body></html>

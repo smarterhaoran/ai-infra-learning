@@ -1,0 +1,113 @@
+day,date,week,module,topic,lesson
+1,2026-12-08,1,LLM Fundamentals,Local LLM Serving with Ollama,lessons/en/day-001.md
+2,2026-12-09,1,LLM Fundamentals,"Tokenizers, BPE, and Vocabulary",lessons/en/day-002.md
+3,2026-12-10,1,LLM Fundamentals,Transformers and Self-Attention,lessons/en/day-003.md
+4,2026-12-11,1,LLM Fundamentals,Embeddings and RoPE,lessons/en/day-004.md
+5,2026-12-12,1,LLM Fundamentals,Prefill and Decode,lessons/en/day-005.md
+6,2026-12-13,1,LLM Fundamentals,KV Cache,lessons/en/day-006.md
+7,2026-12-14,1,LLM Fundamentals,Week 1 Review: The Inference Request Path,lessons/en/day-007.md
+8,2026-12-15,2,PyTorch & Model Internals,"PyTorch Tensors, Strides, and Devices",lessons/en/day-008.md
+9,2026-12-16,2,PyTorch & Model Internals,"Autograd, Evaluation, and Inference Mode",lessons/en/day-009.md
+10,2026-12-17,2,PyTorch & Model Internals,Multi-Head and Grouped-Query Attention,lessons/en/day-010.md
+11,2026-12-18,2,PyTorch & Model Internals,"LayerNorm, RMSNorm, and Numerical Stability",lessons/en/day-011.md
+12,2026-12-19,2,PyTorch & Model Internals,Transformer MLPs and SwiGLU,lessons/en/day-012.md
+13,2026-12-20,2,PyTorch & Model Internals,"Model Weights, State Dictionaries, and Weight Tying",lessons/en/day-013.md
+14,2026-12-21,2,PyTorch & Model Internals,Week 2 Review: The Decoder Block,lessons/en/day-014.md
+15,2026-12-22,3,GPU & CUDA,"The CUDA Execution Model: Grids, Blocks, and Warps",lessons/en/day-015.md
+16,2026-12-23,3,GPU & CUDA,CUDA's Memory Hierarchy and Coalescing,lessons/en/day-016.md
+17,2026-12-24,3,GPU & CUDA,GPU Performance Bounds and the Roofline Model,lessons/en/day-017.md
+18,2026-12-25,3,GPU & CUDA,SM Occupancy and Register Pressure,lessons/en/day-018.md
+19,2026-12-26,3,GPU & CUDA,"CUDA Streams, Events, and Transfer Overlap",lessons/en/day-019.md
+20,2026-12-27,3,GPU & CUDA,Tiled Matrix Multiplication and Shared Memory,lessons/en/day-020.md
+21,2026-12-28,3,GPU & CUDA,Week 3 Review: GPU Bottleneck Analysis,lessons/en/day-021.md
+22,2026-12-29,4,vLLM Architecture,vLLM Architecture and the Request Lifecycle,lessons/en/day-022.md
+23,2026-12-30,4,vLLM Architecture,Continuous Batching and Token Budgets,lessons/en/day-023.md
+24,2026-12-31,4,vLLM Architecture,PagedAttention and KV Block Tables,lessons/en/day-024.md
+25,2027-01-01,4,vLLM Architecture,Chunked Prefill and Latency Trade-offs,lessons/en/day-025.md
+26,2027-01-02,4,vLLM Architecture,vLLM Prefix Caching and Reuse Boundaries,lessons/en/day-026.md
+27,2027-01-03,4,vLLM Architecture,SGLang RadixAttention and Engine Comparison,lessons/en/day-027.md
+28,2027-01-04,4,vLLM Architecture,Week 4 Review: Choosing an Inference Engine,lessons/en/day-028.md
+29,2027-01-05,5,Benchmark & Capacity Planning,"Streaming Benchmarks: TTFT, ITL, and TPOT",lessons/en/day-029.md
+30,2027-01-06,5,Benchmark & Capacity Planning,"Cold Starts, Warm Requests, and Timing Boundaries",lessons/en/day-030.md
+31,2027-01-07,5,Benchmark & Capacity Planning,"Open-Loop Load, Concurrency, and the Queueing Knee",lessons/en/day-031.md
+32,2027-01-08,5,Benchmark & Capacity Planning,"SLOs, Tail Latency, and Inference Goodput",lessons/en/day-032.md
+33,2027-01-09,5,Benchmark & Capacity Planning,KV Cache Memory Budget and Maximum Concurrency,lessons/en/day-033.md
+34,2027-01-10,5,Benchmark & Capacity Planning,Workload Mix and Benchmarking by Segment,lessons/en/day-034.md
+35,2027-01-11,5,Benchmark & Capacity Planning,Week 5 Review: Capacity Planning,lessons/en/day-035.md
+36,2027-01-12,6,Quantization & Optimization,Weight-Only Quantization and GPU Memory Accounting,lessons/en/day-036.md
+37,2027-01-13,6,Quantization & Optimization,"Symmetric Quantization, Scale, and Error",lessons/en/day-037.md
+38,2027-01-14,6,Quantization & Optimization,"Group-wise Quantization, AWQ, and Outliers",lessons/en/day-038.md
+39,2027-01-15,6,Quantization & Optimization,FP8 KV Cache and Long-Context Capacity,lessons/en/day-039.md
+40,2027-01-16,6,Quantization & Optimization,Speculative Decoding and Acceptance Rate,lessons/en/day-040.md
+41,2027-01-17,6,Quantization & Optimization,SGLang RadixAttention and Prefix Reuse,lessons/en/day-041.md
+42,2027-01-18,6,Quantization & Optimization,Week 6 Review and Optimization ADR,lessons/en/day-042.md
+43,2027-01-19,7,Kubernetes GPU Infrastructure,GPU Device Plugins and Node Resource Advertising,lessons/en/day-043.md
+44,2027-01-20,7,Kubernetes GPU Infrastructure,"Extended Resources, Requests, and Limits",lessons/en/day-044.md
+45,2027-01-21,7,Kubernetes GPU Infrastructure,"Node Affinity, Taints, and GPU Node Isolation",lessons/en/day-045.md
+46,2027-01-22,7,Kubernetes GPU Infrastructure,"NVIDIA MIG, Time-Slicing, and Resource Accounting",lessons/en/day-046.md
+47,2027-01-23,7,Kubernetes GPU Infrastructure,NUMA and GPU Topology Constraints,lessons/en/day-047.md
+48,2027-01-24,7,Kubernetes GPU Infrastructure,"Namespace GPU Quotas, Priority, and Preemption",lessons/en/day-048.md
+49,2027-01-25,7,Kubernetes GPU Infrastructure,Week 7 Review: Troubleshoot Pending GPU Pods,lessons/en/day-049.md
+50,2027-01-26,8,KServe & OpenShift AI,KServe InferenceService and Deployment Modes,lessons/en/day-050.md
+51,2027-01-27,8,KServe & OpenShift AI,ServingRuntime Selection and Protocol Compatibility,lessons/en/day-051.md
+52,2027-01-28,8,KServe & OpenShift AI,"Model Artifacts, Storage Initializers, and Cold Starts",lessons/en/day-052.md
+53,2027-01-29,8,KServe & OpenShift AI,V2 Inference Smoke Tests and Readiness,lessons/en/day-053.md
+54,2027-01-30,8,KServe & OpenShift AI,"KServe Rollouts, Rollbacks, and Per-Version SLOs",lessons/en/day-054.md
+55,2027-01-31,8,KServe & OpenShift AI,OpenShift AI Deployment Contracts and Version Discovery,lessons/en/day-055.md
+56,2027-02-01,8,KServe & OpenShift AI,Week 8 Review and Model Deployment Runbook,lessons/en/day-056.md
+57,2027-02-02,9,LiteLLM & Enterprise AI Gateway,LiteLLM Proxy and the Chat API Contract,lessons/en/day-057.md
+58,2027-02-03,9,LiteLLM & Enterprise AI Gateway,"Virtual Keys, Identity, and Model Authorization",lessons/en/day-058.md
+59,2027-02-04,9,LiteLLM & Enterprise AI Gateway,"Budget Reservations, Settlement, and Concurrency",lessons/en/day-059.md
+60,2027-02-05,9,LiteLLM & Enterprise AI Gateway,"Fallbacks, Deadlines, and Streaming Boundaries",lessons/en/day-060.md
+61,2027-02-06,9,LiteLLM & Enterprise AI Gateway,"Gateway Auditing, Field Allowlists, and Cost Attribution",lessons/en/day-061.md
+62,2027-02-07,9,LiteLLM & Enterprise AI Gateway,"RPM, TPM, and Multi-Tenant Admission",lessons/en/day-062.md
+63,2027-02-08,9,LiteLLM & Enterprise AI Gateway,Week 9 Review: Gateway Policy and Failure Regression,lessons/en/day-063.md
+64,2027-02-09,10,AI Observability & SRE,"LLM Request Metrics: TTFT, TPOT, and ITL",lessons/en/day-064.md
+65,2027-02-10,10,AI Observability & SRE,Prometheus Histograms and Aggregating Latency,lessons/en/day-065.md
+66,2027-02-11,10,AI Observability & SRE,OpenTelemetry and Cross-Component Tracing,lessons/en/day-066.md
+67,2027-02-12,10,AI Observability & SRE,"SLIs, Error Budgets, and Multiwindow Burn Rates",lessons/en/day-067.md
+68,2027-02-13,10,AI Observability & SRE,Metric Label Cardinality and Telemetry Cost,lessons/en/day-068.md
+69,2027-02-14,10,AI Observability & SRE,"Inference Latency Incidents: Queuing, Compute, and Interruptions",lessons/en/day-069.md
+70,2027-02-15,10,AI Observability & SRE,Week 10 Review: Inference SLOs and On-Call Runbooks,lessons/en/day-070.md
+71,2027-02-16,11,Distributed Inference & NCCL,Tensor Parallelism: Sharding and AllReduce,lessons/en/day-071.md
+72,2027-02-17,11,Distributed Inference & NCCL,"Pipeline Parallelism: Stages, Fill, and Bubbles",lessons/en/day-072.md
+73,2027-02-18,11,Distributed Inference & NCCL,Data Parallelism: Serving Replicas and Model Memory,lessons/en/day-073.md
+74,2027-02-19,11,Distributed Inference & NCCL,NCCL Ring AllReduce and the Bandwidth Lower Bound,lessons/en/day-074.md
+75,2027-02-20,11,Distributed Inference & NCCL,"Collective Ordering, Ranks, and Timeout Troubleshooting",lessons/en/day-075.md
+76,2027-02-21,11,Distributed Inference & NCCL,Interconnect Topology and TP/PP Placement,lessons/en/day-076.md
+77,2027-02-22,11,Distributed Inference & NCCL,Week 11 Checkpoint: Deployment Decisions for Distributed Inference,lessons/en/day-077.md
+78,2027-02-23,12,llm-d & Intelligent Scheduling,llm-d: InferencePool and Endpoint Selection,lessons/en/day-078.md
+79,2027-02-24,12,llm-d & Intelligent Scheduling,Queue-Aware and Prefix-Aware Scoring,lessons/en/day-079.md
+80,2027-02-25,12,llm-d & Intelligent Scheduling,"Prefix Cache Hits, Isolation, and Invalidation",lessons/en/day-080.md
+81,2027-02-26,12,llm-d & Intelligent Scheduling,Prefill/Decode Disaggregation and KV Transfer Lower Bounds,lessons/en/day-081.md
+82,2027-02-27,12,llm-d & Intelligent Scheduling,"Request Fairness, Priority, and Traffic Protection",lessons/en/day-082.md
+83,2027-02-28,12,llm-d & Intelligent Scheduling,Benchmarking Routing Policies with Controlled Workloads,lessons/en/day-083.md
+84,2027-03-01,12,llm-d & Intelligent Scheduling,Week 12 Checkpoint: llm-d Routing and Rollback,lessons/en/day-084.md
+85,2027-03-02,13,CUDA Kernel & Triton,"Triton Programs, Tiles, and Masks",lessons/en/day-085.md
+86,2027-03-03,13,CUDA Kernel & Triton,Coalescing and Memory Transactions,lessons/en/day-086.md
+87,2027-03-04,13,CUDA Kernel & Triton,Roofline Analysis for Prefill and Decode,lessons/en/day-087.md
+88,2027-03-05,13,CUDA Kernel & Triton,Tiled Matrix Multiplication and Accumulation Precision,lessons/en/day-088.md
+89,2027-03-06,13,CUDA Kernel & Triton,Online Softmax and FlashAttention,lessons/en/day-089.md
+90,2027-03-07,13,CUDA Kernel & Triton,Kernel Fusion and Launch Cost,lessons/en/day-090.md
+91,2027-03-08,13,CUDA Kernel & Triton,Week 13 Checkpoint: Kernel Correctness and Performance Hypotheses,lessons/en/day-091.md
+92,2027-03-09,14,RAG & Evaluation,"RAG Ingestion, Chunking, and Provenance",lessons/en/day-092.md
+93,2027-03-10,14,RAG & Evaluation,Lexical Retrieval and Candidate Recall,lessons/en/day-093.md
+94,2027-03-11,14,RAG & Evaluation,"Embeddings, Hybrid Retrieval, and Ranking Baselines",lessons/en/day-094.md
+95,2027-03-12,14,RAG & Evaluation,Context Packing and Citation Budgets,lessons/en/day-095.md
+96,2027-03-13,14,RAG & Evaluation,Retrieval Evaluation and Recall@k,lessons/en/day-096.md
+97,2027-03-14,14,RAG & Evaluation,"Grounding, Abstention, and Trusted Sources",lessons/en/day-097.md
+98,2027-03-15,14,RAG & Evaluation,Week 14 Checkpoint: RAG Regression Testing,lessons/en/day-098.md
+99,2027-03-16,15,"Security, Scaling & Cost",Enterprise Tenant Authorization and Least Privilege,lessons/en/day-099.md
+100,2027-03-17,15,"Security, Scaling & Cost",OIDC and JWT Verification Boundaries,lessons/en/day-100.md
+101,2027-03-18,15,"Security, Scaling & Cost",Telemetry Data Minimization,lessons/en/day-101.md
+102,2027-03-19,15,"Security, Scaling & Cost",Queue-Driven Horizontal Pod Autoscaling,lessons/en/day-102.md
+103,2027-03-20,15,"Security, Scaling & Cost","Unit Cost, Throughput, and SLO Goodput",lessons/en/day-103.md
+104,2027-03-21,15,"Security, Scaling & Cost","Canaries, Release Gates, and Rollback Signals",lessons/en/day-104.md
+105,2027-03-22,15,"Security, Scaling & Cost","Week 15 Assessment: Governance, Autoscaling, and Cost",lessons/en/day-105.md
+106,2027-03-23,16,System Design & Interview,Capstone: Local Inference Gateway and Backend Contract,lessons/en/day-106.md
+107,2027-03-24,16,System Design & Interview,Capstone: Tenant Identity and Authorization Checks,lessons/en/day-107.md
+108,2027-03-25,16,System Design & Interview,Capstone: Quotas and Overload Behavior,lessons/en/day-108.md
+109,2027-03-26,16,System Design & Interview,Capstone: Metrics Contract and SLO Design,lessons/en/day-109.md
+110,2027-03-27,16,System Design & Interview,"Capstone: Dependency Failures, Readiness, and Degradation",lessons/en/day-110.md
+111,2027-03-28,16,System Design & Interview,Capstone: Canary Validation and a Production Topology ADR,lessons/en/day-111.md
+112,2027-03-29,16,System Design & Interview,Final Assessment: Enterprise LLM Platform and Interview Walkthrough,lessons/en/day-112.md

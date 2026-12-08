@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Study guide · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="Course navigation"><a href="index.html">Course index</a><span class="language-switch" role="group" aria-label="Language"><a href="../guide.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>AI Infrastructure Academy</h1>
+<p>A 16-week, 112-day hands-on course. Start with local LLM inference, then work through performance analysis, GPU and Kubernetes deployment, enterprise gateways, and distributed inference. The final project brings those pieces together in an <strong>Enterprise LLM Platform</strong>. The schedule runs from December 8, 2026, through March 29, 2027, in Australia/Brisbane.</p>
+<ul>
+<li><a href="lessons/day-001.html">Start with Day 001</a> · <a href="https://smarterhaoran.github.io/ai-infra-learning/en/">English course website</a></li>
+<li><a href="../guide.html">中文学习指南</a> · <a href="https://github.com/smarterhaoran/ai-infra-learning">Source and lab files on GitHub</a></li>
+</ul>
+<h2>How to study</h2>
+<p>Spend 20 minutes on theory and primary sources, 30 minutes on the lab, and 10 minutes on the review questions. Each lesson links to the relevant reading and lab source. On the seventh day of each week, rerun the key experiments, assess what you learned, and record what still needs verification. Start with the local exercises while you arrange access to specialized hardware.</p>
+<table>
+<thead>
+<tr>
+<th>Weeks</th>
+<th>Focus</th>
+<th>Portfolio artifacts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–4</td>
+<td>Local inference, tokenization, Transformers, PyTorch, GPU fundamentals, vLLM</td>
+<td>Inference baseline, reference implementations, scheduler model</td>
+</tr>
+<tr>
+<td>5–8</td>
+<td>Benchmarking, SLO goodput, quantization, GPU scheduling, KServe and OpenShift AI</td>
+<td>Capacity report, deployment templates, troubleshooting notes</td>
+</tr>
+<tr>
+<td>9–12</td>
+<td>LiteLLM, identity and quotas, observability, NCCL, distributed inference, llm-d</td>
+<td>Gateway contract, SRE runbook, topology decisions</td>
+</tr>
+<tr>
+<td>13–16</td>
+<td>Triton, RAG evaluation, governance, autoscaling, and cost</td>
+<td>Capstone demo, acceptance matrix, interview design brief</td>
+</tr>
+</tbody>
+</table>
+<h2>Lab environment</h2>
+<ul>
+<li><strong>Base setup.</strong> Apple Silicon macOS or Fedora, Python 3.11+, and Git. Run the lesson commands from the repository root. Each lesson lists additional dependencies where required.</li>
+<li><strong>Days 1–2.</strong> Day 1 uses Ollama and a small model for local inference. Day 2 starts with a standard-library BPE exercise. The real-tokenizer exercise downloads tokenizer files on its first run.</li>
+<li><strong>Hardware-dependent labs.</strong> The lessons identify reference implementations, simulations, and hardware paths. Real CUDA, NCCL, multi-node, and some OpenShift AI exercises require the appropriate environment. Label hardware results as measured only after testing on that hardware.</li>
+<li><strong>Using another computer.</strong> The public course website requires no ChatGPT sign-in. To run the labs, download the repository from GitHub or clone it with <code>git clone https://github.com/smarterhaoran/ai-infra-learning.git</code>.</li>
+<li><strong>Course materials.</strong> The repository contains the lessons and lab code. Official documentation, videos, and models are provided by their respective publishers. First-time dependency downloads and external readings require network access.</li>
+</ul>
+<h2>Progress and evidence</h2>
+<p>Your local <code>progress.csv</code> stores TODO, IN_PROGRESS, PARTIAL, BLOCKED, and DONE. Keep your progress file and <code>study-notes/</code> on your computer. To continue tracking progress on another computer, copy them through storage you control.</p>
+<pre><code class="language-bash">python3 progress.py show
+python3 progress.py set 1 IN_PROGRESS
+# Run this only after completing the lab and recording your actual evidence.
+python3 progress.py set 1 DONE --minutes 60 --evidence study-notes/day-001.md --confirmed
+</code></pre>
+<p>Keep original results and personal notes under <code>study-notes/</code>. Review lab code, architecture notes, and redacted results before adding them to a public portfolio.</p>
+<h2>Local preview</h2>
+<pre><code class="language-bash">python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r scripts/requirements-site.txt
+python scripts/build-site.py dist
+python -m http.server 8765 --bind 127.0.0.1 --directory dist
+</code></pre>
+<p>Open <code>http://127.0.0.1:8765/en/</code>. Use a new empty output directory for another build. The build verifies that both languages cover all 112 days and checks all in-site links.</p></article></main></body></html>

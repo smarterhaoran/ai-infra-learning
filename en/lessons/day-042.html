@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 042 · Week 6 Review and Optimization ADR · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-041.html">Previous lesson</a><a href="day-043.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-042.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 042/112 — Week 6 Review and Optimization ADR</h1>
+<p>Week 6 · 2027-01-18 Australia/Brisbane · 60 minutes</p>
+<p><code>Day 042/112</code> is the scheduled position in the course. For your actual progress, use the validation record in your local <code>progress.csv</code>.</p>
+<h2>Theory and reading (20 minutes)</h2>
+<p>Compare quality, p95 latency, concurrency, and memory when choosing an optimization. Use a reproducible fixture to check the gates, then run a real comparison with equivalent input data and versions. The architecture decision record (ADR) captures the choice, measurements, risks, rollback plan, and validation criteria.</p>
+<pre><code class="language-text">Candidate variants → quality gate → SLO gate → memory gate → ADR
+</code></pre>
+<p>Read <strong>Supported Hardware and the matrix of quantization methods</strong> and map the objects or metrics to the flow above. <a href="https://docs.vllm.ai/en/stable/features/quantization/">vLLM Quantization</a></p>
+<h2>Hands-on lab (30 minutes)</h2>
+<p>Run with Python 3 from the repository root. The default lab uses the standard library and works on macOS or Fedora without a cloud account. The small tensors and synthetic inputs demonstrate the mechanism. Verify GPU kernel performance and task quality separately on the actual model and target hardware. <a href="../../labs/weeks/week-06.py">Lab source</a></p>
+<pre><code class="language-bash">python3 labs/weeks/week-06.py 42
+</code></pre>
+<p>Expected output</p>
+<pre><code class="language-text">BF16 agreement=1.000 p95=240ms memory=13.1GiB eligible=False
+W8 agreement=1.000 p95=210ms memory=6.7GiB eligible=True
+W4 agreement=0.875 p95=190ms memory=3.4GiB eligible=False
+</code></pre>
+<p>Identify which configuration passes, lower the quality threshold to 0.85, and explain the risk. Review the week's labs and record one remaining kernel hypothesis and the hardware needed to verify it.</p>
+<h3>Source code and troubleshooting</h3>
+<p>Find <code>review</code> in the lab source and record how its parameters determine the result.</p>
+<p>If performance or quality regresses, replay the same template, versions, and workload. Toggle one optimization at a time.</p>
+<h2>Recap and validation (10 minutes)</h2>
+<p>Answer independently, then compare with the reference answers.</p>
+<ol>
+<li><strong>Where should the quality gate come from?</strong> Representative task evaluations and the business's error tolerance.</li>
+<li><strong>Why keep a rollback artifact?</strong> To restore a known-good configuration.</li>
+<li><strong>How can you avoid overgeneralizing?</strong> Record the SKU, driver, quantization format, and kernel path.</li>
+</ol>
+<p>Save the baseline and modified results, explain the key difference, and state what the lab verifies. Keep personal evidence in local <code>study-notes/day-042.md</code>. Commit lab changes that are suitable for public release.</p>
+<ul>
+<li>GitHub paths <code>lessons/en/day-042.md</code> and <code>labs/weeks/week-06.py</code></li>
+<li>Commit message <code>lab(day-042): record reproducible inference exercise</code></li>
+</ul></article></main></body></html>

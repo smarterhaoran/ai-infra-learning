@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 098 · Week 14 Checkpoint: RAG Regression Testing · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-097.html">Previous lesson</a><a href="day-099.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-098.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 098/112 — Week 14 Checkpoint: RAG Regression Testing</h1>
+<p>Week 14 · Day 98/112 in the plan · 60 minutes. Record your own completion in the local progress tracker.</p>
+<h2>Theory and Reading (20 minutes)</h2>
+<p>RAG release checks should cover retrieval, citation accuracy, abstention, and performance. Include exact terms, ambiguous synonyms, and out-of-scope queries in the evaluation set. Record the data snapshot and a way to restore the previous index on every update. A small fixture exercises the measurement and diagnosis workflow.</p>
+<p>Required reading <a href="https://github.com/DataTalksClub/llm-zoomcamp/blob/main/project.md#evaluation-criteria"><strong>Project criteria for Retrieval evaluation, LLM evaluation, and Monitoring</strong></a>. Map the mechanism to the data flow below and record one limit of the model or technique.</p>
+<pre><code class="language-text">Document fixture → index and rank → budget and abstention → evaluation → evidence
+</code></pre>
+<h2>Lab (30 minutes)</h2>
+<p>Use Python 3.9+ with synthetic text and CPU-based retrieval. The lab needs no external service. It uses word counts as a teaching unit.</p>
+<p>Open the <a href="../../labs/weeks/week-14.py">lab source</a> and run the command from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-14.py 98
+</code></pre>
+<p><strong>Expected result</strong> PASS: synthetic retrieval regression.</p>
+<p><strong>Source walkthrough</strong> Follow <code>review()</code> in the script. Match the inputs, key state, and outputs to the diagram.</p>
+<p><strong>Try a variant</strong> Record the raw-frequency and IDF comparison and review at least one ambiguous query. List the evaluation data you would need before a real release.</p>
+<p><strong>Troubleshooting</strong> If recall drops after updating documents, replay the same reference queries on both indexes to separate data changes from algorithm changes.</p>
+<h2>Quiz and Acceptance (10 minutes)</h2>
+<p>Answer aloud before checking the answers. Verify the lab output for the baseline and your variant.</p>
+<ol>
+<li><strong>When should you replay the evaluation?</strong> After changes to the model, index, prompt template, or chunking rules.</li>
+<li><strong>How do you prevent cross-tenant retrieval?</strong> Check authorization before reading the tenant's candidates and citation sources.</li>
+<li><strong>How do you investigate a retrieval mistake?</strong> Trace the source document, query, candidates, ranking, and context assembly in order.</li>
+</ol>
+<p>Save the environment, raw output, variant result, and one measurement limitation in <code>study-notes/day-098.md</code>. Suggested commit message is <code>study(day-098): record week 14 lab evidence</code>. Confirm completion after saving and checking the evidence.</p></article></main></body></html>

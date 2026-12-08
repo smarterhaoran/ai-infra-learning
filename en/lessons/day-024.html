@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 024 · PagedAttention and KV Block Tables · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-023.html">Previous lesson</a><a href="day-025.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-024.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 024/112 — PagedAttention and KV Block Tables</h1>
+<p>Week 4/16 · Lesson 24/112 · 60 minutes</p>
+<h2>Theory and reading · 20 minutes</h2>
+<p>Paged allocation stores keys and values in physical blocks holding a fixed number of tokens. Each sequence has a logical-to-physical block table. As a request grows, the system appends physical blocks instead of reserving a contiguous region for the full maximum context. The last block of each active sequence may be partly empty. Kernels must support indirect indexing into noncontiguous blocks. Sharing complete blocks also needs protections such as reference counts and copy-on-write.</p>
+<pre><code class="language-text">logical token index → block id + slot → block table → physical KV block
+</code></pre>
+<p>Read the PagedAttention and KV Cache Manager design in the <a href="https://arxiv.org/abs/2309.06180">PagedAttention paper</a>. Distinguish the mechanism in the paper from its implementation in the version you use.</p>
+<h2>Hands-on lab · 30 minutes</h2>
+<p>Run the reference exercise with the Python standard library on macOS or Fedora. The local model is a simulation. Download the <a href="../../labs/weeks/week-04.py">lab source</a> and run it from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-04.py 24
+</code></pre>
+<p><strong>Expected result</strong></p>
+<p>The three allocations hold [32,64,128] tokens. Paging wastes 16 slots. A fixed reservation wastes 176.</p>
+<p>Change the block size to 8 and then 32. Record unused slots in the last blocks and explain why smaller blocks also increase block-table and scheduling overhead.</p>
+<h3>Source walkthrough and troubleshooting</h3>
+<p>Read how <code>paged()</code> uses ceil(T / block_size) for each sequence. The lab models capacity only. The engine backend performs the attention computation.</p>
+<p>If KV blocks fill up, check actual concurrency, the context distribution, <code>max-model-len</code>, and other device memory. The global context limit does not describe the actual length of an individual request.</p>
+<h2>Knowledge check and recap · 10 minutes</h2>
+<ol>
+<li><strong>How does paging reduce maximum-context reservation?</strong> It allocates blocks on demand as the sequence grows.</li>
+<li><strong>What is internal block fragmentation?</strong> Unused slots in the final allocated block.</li>
+<li><strong>When can requests share blocks?</strong> Only when token prefixes and model computation semantics match. The cache manager must also track reference lifetimes.</li>
+</ol>
+<h2>Acceptance and GitHub deliverables</h2>
+<p>Record the environment, commands, baseline output, modified parameters, results, and interpretation in <code>study-notes/day-024.md</code>. Keep a record of failures and fixes as evidence.
+Verify the lab and knowledge check, then provide the local evidence before marking the day as <code>DONE</code>.</p>
+<p>Commit message <code>lab(day-024): document PagedAttention and KV Block Tables</code>.</p></article></main></body></html>

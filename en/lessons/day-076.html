@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 076 · Interconnect Topology and TP/PP Placement · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-075.html">Previous lesson</a><a href="day-077.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-076.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 076/112 — Interconnect Topology and TP/PP Placement</h1>
+<p>2027-02-21 (Australia/Brisbane) · Week 11 · 60 minutes. The day number shows where you are in the plan. Record your own completion in the local progress tracker.</p>
+<h2>Theory (20 minutes)</h2>
+<p>Frequent tensor-parallel (TP) collectives are sensitive to bandwidth and link latency. Pipeline parallelism (PP) primarily sends data across stage boundaries. Map ranks to their physical links, mark NVLink, PCIe, and cross-node NIC boundaries, then choose a layout based on message frequency and size. Kubernetes accelerator resource counts do not describe those links.</p>
+<pre><code class="language-text">Node A: r0 ↔ r1; Node B: r2 ↔ r3. Keep TP within nodes where possible. PP stages may span nodes.
+</code></pre>
+<p>Read GroupCoordinator and initialize_model_parallel to find where the TP and PP groups are created. <a href="https://github.com/vllm-project/vllm/blob/main/vllm/distributed/parallel_state.py">vLLM parallel-group source code</a></p>
+<h2>Lab (30 minutes)</h2>
+<p>The required lab uses Python 3.10+ and a CPU to practice numerical semantics, estimation, and diagnosis. Measuring NCCL requires your own NVIDIA environment. Run the <a href="../../labs/weeks/week-11.py">lab script</a> from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-11.py placement
+</code></pre>
+<p>Compare layouts with two nodes and two ranks per node. Count the groups that cross a node boundary. Add a TP2 layout with ranks on different nodes and observe how equal parallelism degrees can produce different network traffic.</p>
+<p>Expected result: <code>tp2-pp2 crossing_tp=0 crossing_pp=2; tp4 crossing_tp=1</code>. Write down your prediction before changing the input, then update the corresponding assertion.</p>
+<h3>Source Walkthrough and Troubleshooting</h3>
+<p>Inspect the host-to-rank mapping in <code>placement()</code>. If link throughput is low, compare intra-node and cross-node runs with the same message size, then check NIC selection and topology.</p>
+<h2>Review and Quiz (10 minutes)</h2>
+<ol>
+<li>Why use TP if the model already fits on one device?</li>
+<li>How do you decide whether crossing nodes is worthwhile?</li>
+<li>Which metrics need a controlled comparison?</li>
+</ol>
+<h3>Answer Key</h3>
+<ol>
+<li>Beyond memory capacity, parallel execution can help compute throughput and concurrency.</li>
+<li>Compare tail latency, throughput, and the measured rate of bytes sent across the link.</li>
+<li>Collective latency and bandwidth at matched message sizes, alongside measurements for both request mixes.</li>
+</ol>
+<h3>Acceptance and Deliverables</h3>
+<p>Run the required command, try one variant, and record your prediction, observed output, and one limitation. Confirm completion after checking the evidence.</p>
+<p>Save your personal evidence in <code>study-notes/day-076.md</code>. Publish synthetic test cases and de-identified technical notes under <code>labs/day-076/</code> in GitHub. Suggested commit message is <code>lab: complete day-076 exercise</code>.</p></article></main></body></html>

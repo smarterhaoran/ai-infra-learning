@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 102 · Queue-Driven Horizontal Pod Autoscaling · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-101.html">Previous lesson</a><a href="day-103.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-102.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 102/112 — Queue-Driven Horizontal Pod Autoscaling</h1>
+<p>Week 15 · Day 102/112 in the plan · 60 minutes. Record your own completion in the local progress tracker.</p>
+<h2>Theory and Reading (20 minutes)</h2>
+<p>Replica scaling should reflect recent queue pressure and service capacity per instance. The base HPA formula is ceil(current replicas × current metric / target metric). Inference capacity also depends on cold starts, GPU supply, and high KV usage. Bound the replica count and use a scale-down stabilization window to avoid frequent reversals.</p>
+<p>Required reading <a href="https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/"><strong>Algorithm details and Stabilization window</strong></a>. Map the mechanism to the data flow below and record one limit of the model or technique.</p>
+<pre><code class="language-text">Queue metric → adapter → HPA calculation → requested replicas → warm and ready capacity
+</code></pre>
+<h2>Lab (30 minutes)</h2>
+<p>Use Python 3.9+ with synthetic policy inputs and capacity data. This exercise needs no cloud resources.</p>
+<p>Open the <a href="../../labs/weeks/week-15.py">lab source</a> and run the command from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-15.py 102
+</code></pre>
+<p><strong>Expected result</strong> Observed values 4, 10, 22, and 40 yield 2, 3, 7, and 8 replicas, respectively.</p>
+<p><strong>Source walkthrough</strong> Follow <code>saturation()</code> in the script. Match the inputs, key state, and outputs to the diagram.</p>
+<p><strong>Try a variant</strong> Assume scaling out takes 90 seconds. Specify your warm-up strategy, concurrency cap, and rejection metrics.</p>
+<p><strong>Troubleshooting</strong> When replicas are pending, check node capacity and readiness. Compare desired and ready replica counts.</p>
+<h2>Quiz and Acceptance (10 minutes)</h2>
+<p>Answer aloud before checking the answers. Verify the lab output for the baseline and your variant.</p>
+<ol>
+<li><strong>Why can't GPU utilization alone drive scaling?</strong> Queue wait, KV occupancy, and cold starts also determine SLO attainment.</li>
+<li><strong>Why clamp a proportional recommendation?</strong> To honor <code>minReplicas</code> and <code>maxReplicas</code>.</li>
+<li><strong>Why stabilize scale-down?</strong> Short dips in load should not repeatedly remove warm replicas.</li>
+</ol>
+<p>Save the environment, raw output, variant result, and one measurement limitation in <code>study-notes/day-102.md</code>. Suggested commit message is <code>study(day-102): record week 15 lab evidence</code>. Confirm completion after saving and checking the evidence.</p></article></main></body></html>

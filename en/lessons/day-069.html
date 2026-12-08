@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 069 · Inference Latency Incidents: Queuing, Compute, and Interruptions · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-068.html">Previous lesson</a><a href="day-070.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-069.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 069/112 — Inference Latency Incidents: Queuing, Compute, and Interruptions</h1>
+<p>2027-02-14 Australia/Brisbane · Week 10 · 60 minutes. The day number shows the course schedule. Record your actual progress in your local ledger.</p>
+<h2>Theory (20 minutes)</h2>
+<p>Correlate queueing, prefill, token gaps, and backlog across three time windows. If prefill and token gaps remain near baseline while the queue grows, check overall arrival rate, the share of long inputs, available replicas, quotas, and admission first. The correlation suggests where to investigate. Compare again with a narrower workload.</p>
+<pre><code class="language-text">Client alert → Stage-level metrics → Queue or compute attribution → Targeted mitigation → Regression check
+</code></pre>
+<p>Read Managing Incidents and identify response roles, mitigations, and communication cadence. <a href="https://sre.google/workbook/incident-response/">Google SRE Workbook: Incident Response</a></p>
+<h2>Lab (30 minutes)</h2>
+<p>The required lab uses Python 3.10+ and synthetic telemetry. It runs on Apple Silicon and Fedora. Run the <a href="../../labs/weeks/week-10.py">lab script</a> from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-10.py incident
+</code></pre>
+<p>Triage the incident using three synthetic windows. Write a six-line timeline and one rollback condition. Change the second event so queuing stays stable but token gaps increase, then update the classification assertion and hypothesis.</p>
+<p>Expected output: <code>classification=queue_saturation</code>. Write your prediction before changing inputs, then update the corresponding assertions.</p>
+<h3>Source walkthrough and troubleshooting</h3>
+<p>The rule in <code>incident()</code> only validates the examples. In a vLLM lab you control, cross-check model-specific queue and latency metrics on <code>/metrics</code> and inspect recent Pod changes.</p>
+<h2>Recap and assessment (10 minutes)</h2>
+<ol>
+<li>What delays can occur when you add replicas?</li>
+<li>When should you protect the service from overload?</li>
+<li>What do you check after recovery?</li>
+</ol>
+<h3>Reference answers</h3>
+<ol>
+<li>Scheduling, model downloads, initialization, and cold caches.</li>
+<li>When wait time exceeds the limit or the error budget burns quickly, shed traffic that can tolerate degradation first.</li>
+<li>Compare the SLO, error rate, throughput, and queues with the baseline window.</li>
+</ol>
+<h3>Validation and deliverables</h3>
+<p>Run the required command and complete one variation. Record your prediction, observed output, and one limitation. Confirm completion after checking the evidence.</p>
+<p>Keep your validation record in <code>study-notes/day-069.md</code>. Public synthetic tests and de-identified technical notes can go in <code>labs/day-069/</code> in the GitHub repository. Suggested commit message <code>lab: complete day-069 exercise</code>.</p></article></main></body></html>

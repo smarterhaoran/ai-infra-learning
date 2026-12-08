@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 003 · Transformers and Self-Attention · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-002.html">Previous lesson</a><a href="day-004.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-003.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 003/112 — Transformers and Self-Attention</h1>
+<p>Week 1/16 · Lesson 3/112 · 60 minutes</p>
+<h2>Theory and reading · 20 minutes</h2>
+<p>A decoder-only Transformer uses causal self-attention so position i can attend to positions 0 through i. QKᵀ measures the similarity of each query–key pair. Dividing by √d_head keeps logit variance from growing with dimension. Apply softmax per row over the key dimension and use the probabilities to weight V. Apply the causal mask before softmax so blocked positions receive zero probability. A pre-norm decoder block places attention and the MLP in separate residual sublayers.</p>
+<pre><code class="language-text">token IDs → embedding → norm → Q/K/V → masked QKᵀ → softmax × V → residual → MLP → logits
+</code></pre>
+<p>Read Lecture 7, “Let's Build GPT,” in <a href="https://github.com/karpathy/nn-zero-to-hero#readme">Karpathy Zero to Hero</a>, focusing on self-attention and causal masking. Read the Scaled Dot-Product Attention section of the <a href="https://github.com/stanford-cs336/assignment1-basics">Stanford CS336 Assignment 1</a> handout.</p>
+<h2>Hands-on lab · 30 minutes</h2>
+<p>Use the Python standard library to reproduce the key calculations on macOS or Fedora. Download the <a href="../../labs/weeks/week-01.py">lab source</a> and run it from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-01.py 3
+</code></pre>
+<p><strong>Expected result</strong></p>
+<p><code>causal prefix unchanged; unmasked output changes</code>.</p>
+<p>Append a new future token vector. Compare the first row's normalized weights with truncation disabled, then restore masking and verify that the existing prefix output stays unchanged.</p>
+<h3>Source walkthrough and troubleshooting</h3>
+<p>Trace the max subtraction in <code>attention()</code> and key truncation in <code>causal_attention()</code>. A triangular mask is common. Dropping future positions here is equivalent to assigning them negative infinity.</p>
+<p>If the unmasked result also stays unchanged, use the same query with different visible spans and choose a new value different from the existing V.</p>
+<h2>Knowledge check and recap · 10 minutes</h2>
+<ol>
+<li><strong>Why divide QKᵀ by √d_head?</strong> This stabilizes logit variance under the usual independent-component approximation and reduces softmax saturation.</li>
+<li><strong>Why can training process a sequence in parallel?</strong> The entire input is known and the mask fixes what each query can see.</li>
+<li><strong>How can you test a causal mask?</strong> Append a future token and check that outputs at earlier positions are unchanged.</li>
+</ol>
+<h2>Acceptance and GitHub deliverables</h2>
+<p>Record the environment, commands, baseline output, modified parameters, results, and interpretation in <code>study-notes/day-003.md</code>. Keep a record of failures and fixes as evidence.
+Verify the lab and knowledge check, then provide the local evidence before marking the day as <code>DONE</code>.</p>
+<p>Commit message <code>lab(day-003): document Transformers and Self-Attention</code>.</p></article></main></body></html>

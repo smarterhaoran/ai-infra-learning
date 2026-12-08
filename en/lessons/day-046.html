@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 046 · NVIDIA MIG, Time-Slicing, and Resource Accounting · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-045.html">Previous lesson</a><a href="day-047.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-046.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 046/112 — NVIDIA MIG, Time-Slicing, and Resource Accounting</h1>
+<p>Week 7 · 2027-01-22 Australia/Brisbane · 60 minutes</p>
+<p><code>Day 046/112</code> is the scheduled position in the course. For your actual progress, use the validation record in your local <code>progress.csv</code>.</p>
+<h2>Theory and reading (20 minutes)</h2>
+<p>MIG partitions supported GPUs into device profiles with memory and compute resources determined by the partition layout. Time-slicing shares time on a physical GPU among workloads. Advertised replicas are scheduling slots and do not guarantee memory isolation or a fixed throughput. Document these isolation boundaries when exposing resource names to tenants.</p>
+<pre><code class="language-text">Physical GPU → MIG profiles OR shared replicas → vendor resource key → Pod
+</code></pre>
+<p>Read <strong>Shared Access to GPUs with CUDA Time-Slicing</strong> and map the objects or metrics to the flow above. <a href="https://github.com/NVIDIA/k8s-device-plugin#shared-access-to-gpus-with-cuda-time-slicing">NVIDIA Device Plugin</a></p>
+<h2>Hands-on lab (30 minutes)</h2>
+<p>Run with Python 3 from the repository root. The default lab uses the standard library and works on macOS or Fedora without a cloud account. This lab uses synthetic nodes and events. Collect evidence from the target cluster to validate scheduling, MIG isolation, and NUMA alignment. <a href="../../labs/weeks/week-07.py">Lab source</a></p>
+<pre><code class="language-bash">python3 labs/weeks/week-07.py 46
+</code></pre>
+<p>Expected output</p>
+<pre><code class="language-text">nvidia.com/gpu slots=2 mode=exclusive
+nvidia.com/mig-1g.10gb slots=7 mode=MIG profile example
+nvidia.com/gpu.shared slots=8 mode=time-sliced
+</code></pre>
+<p>For exclusive, MIG, and time-sliced resources, specify eligible tenants, memory isolation, and usage conditions. Increase shared slots from 8 to 16 and explain how that affects physical capacity.</p>
+<h3>Source code and troubleshooting</h3>
+<p>Find <code>sharing</code> in the lab source and record how its parameters determine the result.</p>
+<p>When performance fluctuates, map scheduler slots to physical GPUs, model memory usage, and the tenants that share each device.</p>
+<h2>Recap and validation (10 minutes)</h2>
+<p>Answer independently, then compare with the reference answers.</p>
+<ol>
+<li><strong>Do eight time-slicing slots represent eight GPUs?</strong> They represent eight shared scheduling units.</li>
+<li><strong>What determines available MIG profiles?</strong> The GPU SKU and its configuration.</li>
+<li><strong>Can shared slot count predict latency?</strong> Measure contention and check it against the SLO.</li>
+</ol>
+<p>Save the baseline and modified results, explain the key difference, and state what the lab verifies. Keep personal evidence in local <code>study-notes/day-046.md</code>. Commit lab changes that are suitable for public release.</p>
+<ul>
+<li>GitHub paths <code>lessons/en/day-046.md</code> and <code>labs/weeks/week-07.py</code></li>
+<li>Commit message <code>lab(day-046): record reproducible inference exercise</code></li>
+</ul></article></main></body></html>

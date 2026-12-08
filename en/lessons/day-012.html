@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 012 · Transformer MLPs and SwiGLU · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-011.html">Previous lesson</a><a href="day-013.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-012.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 012/112 — Transformer MLPs and SwiGLU</h1>
+<p>Week 2/16 · Lesson 12/112 · 60 minutes</p>
+<h2>Theory and reading · 20 minutes</h2>
+<p>A typical SwiGLU feed-forward network computes down_proj(SiLU(gate_proj(x)) ⊙ up_proj(x)). Parallel input projections feed an elementwise product that gates the signal, then down_proj reduces the intermediate width back to the residual width. The intermediate dimension is often much larger than the model width. Feed-forward matrix multiplications and intermediate activations both contribute to inference compute and bandwidth.</p>
+<pre><code class="language-text">x ── gate_proj ── SiLU ───┐
+└──── up_proj ────────── ⊙ → down_proj → residual
+</code></pre>
+<p>Read Position-Wise Feed-Forward Network in the <a href="https://github.com/stanford-cs336/assignment1-basics">Stanford CS336 Assignment 1</a> handout to confirm the SwiGLU structure.</p>
+<h2>Hands-on lab · 30 minutes</h2>
+<p>Use the small PyTorch CPU tensors to verify shapes, values, and module behavior. Download the <a href="../../labs/weeks/week-02.py">lab source</a> and run it from the repository root.</p>
+<p>Set up a CPU environment on Mac or Fedora. The first package download requires an internet connection. Use a PyTorch version with <code>nn.RMSNorm</code>.</p>
+<pre><code class="language-bash">AI_INFRA_TORCH_ENV=&quot;${AI_INFRA_TORCH_ENV:-/tmp/ai-infra-torch}&quot;
+python3 -m venv &quot;$AI_INFRA_TORCH_ENV&quot;
+&quot;$AI_INFRA_TORCH_ENV/bin/python&quot; -m pip install torch numpy
+</code></pre>
+<pre><code class="language-bash">&quot;${AI_INFRA_TORCH_ENV:-/tmp/ai-infra-torch}/bin/python&quot; labs/weeks/week-02.py 12
+</code></pre>
+<p><strong>Expected result</strong></p>
+<p>The baseline returns [−0.0, 0.7311, −0.8068]. The three weight matrices contain 3 × 1024 × 3072 elements in total.</p>
+<p>Set the gate to [0,0,0] and then [10,10,10]. Record the products and estimate the total number of parameters in the three bias-free linear layers with hidden size 1024 and intermediate size 3072.</p>
+<h3>Source walkthrough and troubleshooting</h3>
+<p>Trace elementwise gating in <code>swiglu()</code> and inspect the gate, up, and down shapes in <code>Decoder.forward</code>.</p>
+<p>For a matrix multiplication shape mismatch, check that the intermediate branches have equal dimensions, then verify <code>down_proj.in_features</code>.</p>
+<h2>Knowledge check and recap · 10 minutes</h2>
+<ol>
+<li><strong>Which activation does the gate use?</strong> SiLU, which is x × sigmoid(x).</li>
+<li><strong>Why does the FFN preserve independence across token positions?</strong> Linear layers and elementwise operations apply separately to each position.</li>
+<li><strong>How can gate and up projections be optimized for deployment?</strong> Fuse the two projections where equivalent to reduce launches and improve utilization of the matrix operator.</li>
+</ol>
+<h2>Acceptance and GitHub deliverables</h2>
+<p>Record the environment, commands, baseline output, modified parameters, results, and interpretation in <code>study-notes/day-012.md</code>. Keep a record of failures and fixes as evidence.
+Verify the lab and knowledge check, then provide the local evidence before marking the day as <code>DONE</code>.</p>
+<p>Commit message <code>lab(day-012): document Transformer MLPs and SwiGLU</code>.</p></article></main></body></html>

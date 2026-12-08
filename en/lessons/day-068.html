@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 068 · Metric Label Cardinality and Telemetry Cost · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-067.html">Previous lesson</a><a href="day-069.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-068.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 068/112 — Metric Label Cardinality and Telemetry Cost</h1>
+<p>2027-02-13 Australia/Brisbane · Week 10 · 60 minutes. The day number shows the course schedule. Record your actual progress in your local ledger.</p>
+<h2>Theory (20 minutes)</h2>
+<p>Each combination of model, tier, and region creates a time series. Adding request ID makes the series count approach the request count, multiplied again by the number of histogram buckets. Keep stable dimensions for aggregation and alerts. Use traces, logs, or controlled exemplars for request-level investigation.</p>
+<pre><code class="language-text">LLM request → Bounded metric labels → Prometheus aggregation. Request-level fields → Traces and logs
+</code></pre>
+<p>Read Histograms and summaries and determine how bucket count affects time-series count. <a href="https://prometheus.io/docs/practices/histograms/">Prometheus Histograms and Summaries</a></p>
+<h2>Lab (30 minutes)</h2>
+<p>The required lab uses Python 3.10+ and synthetic telemetry. It runs on Apple Silicon and Fedora. Run the <a href="../../labs/weeks/week-10.py">lab script</a> from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-10.py labels
+</code></pre>
+<p>Calculate the number of label combinations in both designs. Include nine buckets (including +Inf), sum, and count when estimating the number of histogram series.</p>
+<p>Expect <code>request_id_label=600 stable_labels=6</code>. With 11 series per combination, that's 6,600 versus 66. Write your prediction before changing inputs, then update the corresponding assertions.</p>
+<h3>Source walkthrough and troubleshooting</h3>
+<p><code>labels()</code> uses sets to model unique label combinations. If series count jumps, inspect distinct values per label for the affected metric, Pod churn, and labels injected by the exporter.</p>
+<h2>Recap and assessment (10 minutes)</h2>
+<ol>
+<li>How do you locate an individual slow request?</li>
+<li>Should each model metric carry the full deployment ID?</li>
+<li>How does adding a bucket change cost?</li>
+</ol>
+<h3>Reference answers</h3>
+<ol>
+<li>Follow a trace or exemplar to the logs. Keep stable dimensions in aggregate metrics.</li>
+<li>Use bounded labels that support diagnosis and keep detailed deployment IDs in logs.</li>
+<li>Each added classic histogram bucket adds one time series per label combination.</li>
+</ol>
+<h3>Validation and deliverables</h3>
+<p>Run the required command and complete one variation. Record your prediction, observed output, and one limitation. Confirm completion after checking the evidence.</p>
+<p>Keep your validation record in <code>study-notes/day-068.md</code>. Public synthetic tests and de-identified technical notes can go in <code>labs/day-068/</code> in the GitHub repository. Suggested commit message <code>lab: complete day-068 exercise</code>.</p></article></main></body></html>

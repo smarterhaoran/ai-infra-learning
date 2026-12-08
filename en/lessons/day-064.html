@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 064 · LLM Request Metrics: TTFT, TPOT, and ITL · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-063.html">Previous lesson</a><a href="day-065.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-064.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 064/112 — LLM Request Metrics: TTFT, TPOT, and ITL</h1>
+<p>2027-02-09 Australia/Brisbane · Week 10 · 60 minutes. The day number shows the course schedule. Record your actual progress in your local ledger.</p>
+<h2>Theory (20 minutes)</h2>
+<p>Time to first token (TTFT) runs from sending a request to receiving the first available content token. It includes ingress, queuing, and prefill. Time per output token (TPOT) is the mean output interval within a request: (last token time − first token time) ÷ (number of output tokens − 1). Inter-token latency (ITL) measures each interval between consecutive tokens and reveals short-term stalls. TPOT is undefined for a one-token response.</p>
+<pre><code class="language-text">Client request → First token measures TTFT → Each later token measures ITL → Calculate TPOT
+</code></pre>
+<p>Read the Time to First Token and Inter Token Latency metrics under Production Metrics. <a href="https://docs.vllm.ai/en/latest/usage/metrics/">vLLM Production Metrics</a></p>
+<h2>Lab (30 minutes)</h2>
+<p>The required lab uses Python 3.10+ and synthetic telemetry. It runs on Apple Silicon and Fedora. Run the <a href="../../labs/weeks/week-10.py">lab script</a> from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-10.py latency
+</code></pre>
+<p>Calculate p95 for successful requests in the synthetic sample. Add a one-token response, exclude it from TPOT, and compare the two sample counts.</p>
+<p>Expected output: <code>ttft_p95_ms=420 tpot_p95_ms=30</code>. Write your prediction before changing inputs, then update the corresponding assertions.</p>
+<h3>Source walkthrough and troubleshooting</h3>
+<p>Inspect the denominator in <code>Event.tpot_ms</code> and how successful samples are selected. On a live service, locate the first non-empty content delta and check that server-side timing boundaries match the client-side measurement.</p>
+<h2>Recap and assessment (10 minutes)</h2>
+<ol>
+<li>What can cause high TTFT with stable TPOT?</li>
+<li>What is TPOT for a one-token response?</li>
+<li>What can subtracting server TTFT from client TTFT tell you?</li>
+</ol>
+<h3>Reference answers</h3>
+<ol>
+<li>Start by investigating queues, tokenization, and prefill.</li>
+<li>It is undefined. Exclude that response from TPOT samples.</li>
+<li>It can suggest overhead elsewhere on the path. Align timing boundaries, stream events, and samples first.</li>
+</ol>
+<h3>Validation and deliverables</h3>
+<p>Run the required command and complete one variation. Record your prediction, observed output, and one limitation. Confirm completion after checking the evidence.</p>
+<p>Keep your validation record in <code>study-notes/day-064.md</code>. Public synthetic tests and de-identified technical notes can go in <code>labs/day-064/</code> in the GitHub repository. Suggested commit message <code>lab: complete day-064 exercise</code>.</p></article></main></body></html>

@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 059 · Budget Reservations, Settlement, and Concurrency · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-058.html">Previous lesson</a><a href="day-060.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-059.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 059/112 — Budget Reservations, Settlement, and Concurrency</h1>
+<p>2027-02-04 Australia/Brisbane · Week 9 · 60 minutes. The day number shows the course schedule. Record your actual progress in your local ledger.</p>
+<h2>Theory (20 minutes)</h2>
+<p>RPM and TPM limit traffic within a time window, while a budget limits cumulative spending over a billing period. If accounting happens only after the response, concurrent requests can all pass the same balance check. Reserve against an output upper bound, then reconcile against trusted usage. Recover from process interruptions with an auditable replay path and reclaim abandoned reservations. The lab models one possible admission design.</p>
+<pre><code class="language-text">Concurrent requests → Atomic reservation → Inference → Settle actual usage
+</code></pre>
+<p>Read Setting Team Budgets and Budget Reset Times and Timezones. <a href="https://docs.litellm.ai/docs/proxy/users">LiteLLM Budgets and Rate Limits</a></p>
+<h2>Lab (30 minutes)</h2>
+<p>The required lab uses Python 3.10+ and synthetic data. The loopback contract test makes an HTTP request. Permissions, accounting, and routing use simplified models. Run the <a href="../../labs/weeks/week-09.py">lab script</a> from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-09.py budget
+</code></pre>
+<p>Two threads each reserve 70 units concurrently against a budget of 100. Change both reservations to 40, update the assertions, and calculate the balance after settlement. Identify the atomic boundary for a ledger shared by multiple replicas.</p>
+<p>In the first run, expect <code>accepted=1/2 remaining=55</code>. Write your prediction before changing inputs, then update the corresponding assertions.</p>
+<h3>Source walkthrough and troubleshooting</h3>
+<p><code>Budget.reserve</code> checks and writes within a lock that covers one process. When requests are interrupted or charged twice, check request-ID idempotency, collection of actual usage, and reservation expiry.</p>
+<h2>Recap and assessment (10 minutes)</h2>
+<ol>
+<li>Why do multiple replicas need a shared atomic ledger?</li>
+<li>When do you release a reservation?</li>
+<li>How do you estimate the upper bound on cost?</li>
+</ol>
+<h3>Reference answers</h3>
+<ol>
+<li>A process-local lock protects the balance only inside that process.</li>
+<li>Release the difference after recording actual usage. On failure, settle whatever usage can be verified.</li>
+<li>Multiply input tokens by the input rate, add the output token cap times the output rate, and apply provider-specific rules.</li>
+</ol>
+<h3>Validation and deliverables</h3>
+<p>Run the required command and complete one variation. Record your prediction, observed output, and one limitation. Confirm completion after checking the evidence.</p>
+<p>Keep your validation record in <code>study-notes/day-059.md</code>. Public synthetic tests and de-identified technical notes can go in <code>labs/day-059/</code> in the GitHub repository. Suggested commit message <code>lab: complete day-059 exercise</code>.</p></article></main></body></html>

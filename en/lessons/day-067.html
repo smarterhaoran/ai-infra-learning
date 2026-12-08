@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 067 · SLIs, Error Budgets, and Multiwindow Burn Rates · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-066.html">Previous lesson</a><a href="day-068.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-067.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 067/112 — SLIs, Error Budgets, and Multiwindow Burn Rates</h1>
+<p>2027-02-12 Australia/Brisbane · Week 10 · 60 minutes. The day number shows the course schedule. Record your actual progress in your local ledger.</p>
+<h2>Theory (20 minutes)</h2>
+<p>A 99% SLO allows 1% of eligible requests to fail. Divide the observed bad-event rate by 1% to calculate the burn rate. A long window confirms significant budget consumption. A short window confirms it is still happening. Requiring both conditions avoids alerts on brief spikes alone. With no traffic the ratio has no denominator, so monitor sample volume and collection health.</p>
+<pre><code class="language-text">Eligible and good requests → Long and short windows → Burn rates → Alert when both exceed threshold
+</code></pre>
+<p>Read Multiwindow, Multi-Burn-Rate Alerts. Compare detection and reset times. <a href="https://sre.google/workbook/alerting-on-slos/">Google SRE Workbook: Alerting on SLOs</a></p>
+<h2>Lab (30 minutes)</h2>
+<p>The required lab uses Python 3.10+ and synthetic telemetry. It runs on Apple Silicon and Fedora. Run the <a href="../../labs/weeks/week-10.py">lab script</a> from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-10.py slo
+</code></pre>
+<p>Compare a 4% bad-event rate over six hours with 8% over 30 minutes against a 6× threshold. Change the long-window data to 70 bad events out of 1,000 and recompute the alert conditions.</p>
+<p>Expected output: <code>long_burn=4 short_burn=8 fire=False</code>. Write your prediction before changing inputs, then update the corresponding assertions.</p>
+<h3>Source walkthrough and troubleshooting</h3>
+<p>The 6× threshold in <code>slo()</code> is for practice. Choose production thresholds using the permissible share of budget and the observation window. If alerts show no data, check traffic, collection errors, and label filters.</p>
+<h2>Recap and assessment (10 minutes)</h2>
+<ol>
+<li>What burn rate does a 2% bad-event rate represent for a 99% SLO?</li>
+<li>Why require both long and short windows?</li>
+<li>What do you do if both windows have zero samples?</li>
+</ol>
+<h3>Reference answers</h3>
+<ol>
+<li>2×.</li>
+<li>They reduce false alerts from brief spikes and allow the alert to resolve promptly after recovery.</li>
+<li>Handle no-data and low-traffic conditions explicitly so they aren't counted as healthy.</li>
+</ol>
+<h3>Validation and deliverables</h3>
+<p>Run the required command and complete one variation. Record your prediction, observed output, and one limitation. Confirm completion after checking the evidence.</p>
+<p>Keep your validation record in <code>study-notes/day-067.md</code>. Public synthetic tests and de-identified technical notes can go in <code>labs/day-067/</code> in the GitHub repository. Suggested commit message <code>lab: complete day-067 exercise</code>.</p></article></main></body></html>

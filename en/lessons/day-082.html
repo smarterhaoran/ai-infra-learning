@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 082 · Request Fairness, Priority, and Traffic Protection · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-081.html">Previous lesson</a><a href="day-083.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-082.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 082/112 — Request Fairness, Priority, and Traffic Protection</h1>
+<p>2027-02-27 (Australia/Brisbane) · Week 12 · 60 minutes. The day number shows where you are in the plan. Record your own completion in the local progress tracker.</p>
+<h2>Theory (20 minutes)</h2>
+<p>Under a burst of batch traffic, one FIFO queue can consume the waiting and generation budget for interactive traffic. Isolate admission with explicit tenant allocations and decide whether tenants can borrow unused capacity. Request slots serve as a simple model. Production admission needs to account for token counts, KV use, and occupancy over the lifetime of long requests.</p>
+<pre><code class="language-text">Batch and interactive traffic → reserved admission or shared spare capacity → ready pool
+</code></pre>
+<p>Read the README's QoS and scheduling capabilities, and confirm what policies your selected version supports. <a href="https://github.com/llm-d/llm-d-router">llm-d Router</a> · <a href="https://github.com/llm-d/llm-d-router/blob/main/docs/architecture.md">Router Architecture</a></p>
+<h2>Lab (30 minutes)</h2>
+<p>The required lab uses Python 3.10+, synthetic state, and a fixed workload. Measure real llm-d/Kubernetes performance and convergence separately on your own infrastructure. Run the <a href="../../labs/weeks/week-12.py">lab script</a> from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-12.py fairness
+</code></pre>
+<p>Simulate eight batch and two interactive requests. Compare four global slots with two slots reserved for each class. Send a batch-only workload, set a time limit for borrowing idle capacity, and explain how to reclaim it.</p>
+<p>Expected result: Batch requests take all four global slots. Reservations admit two requests from each class. Write down your prediction before changing the input, then update the corresponding assertion.</p>
+<h3>Source Walkthrough and Troubleshooting</h3>
+<p><code>fairness()</code> models admission slots. During an incident, identify whether a 429 came from the Gateway, EPP, or model server, and look for differences by queue deadline and tenant.</p>
+<h2>Review and Quiz (10 minutes)</h2>
+<ol>
+<li>Can a system provide both fairness and low latency?</li>
+<li>Why are request counts alone insufficient?</li>
+<li>Why limit the borrowing period?</li>
+</ol>
+<h3>Answer Key</h3>
+<ol>
+<li>With explicit service classes and spare capacity it can. Under saturation, define which objectives take precedence.</li>
+<li>Requests use different numbers of tokens and amounts of KV memory.</li>
+<li>When interactive traffic returns, it should not have to wait for a long batch job to release capacity.</li>
+</ol>
+<h3>Acceptance and Deliverables</h3>
+<p>Run the required command, try one variant, and record your prediction, observed output, and one limitation. Confirm completion after checking the evidence.</p>
+<p>Save your personal evidence in <code>study-notes/day-082.md</code>. Publish synthetic test cases and de-identified technical notes under <code>labs/day-082/</code> in GitHub. Suggested commit message is <code>lab: complete day-082 exercise</code>.</p></article></main></body></html>

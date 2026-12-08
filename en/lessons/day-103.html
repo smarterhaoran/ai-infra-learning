@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 103 · Unit Cost, Throughput, and SLO Goodput · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-102.html">Previous lesson</a><a href="day-104.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-103.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 103/112 — Unit Cost, Throughput, and SLO Goodput</h1>
+<p>Week 15 · Day 103/112 in the plan · 60 minutes. Record your own completion in the local progress tracker.</p>
+<h2>Theory and Reading (20 minutes)</h2>
+<p>Cost per million output tokens that meet the SLO equals total cost in the window divided by qualifying output tokens, then multiplied by one million. GPU utilization, overall throughput, and goodput measure different things. Record GPU-hours, idle capacity, retries, and the TTFT/TPOT SLO for matched workloads.</p>
+<p>Required reading <a href="https://docs.vllm.ai/en/latest/usage/metrics/"><strong>Request latency, generated tokens, and request queue metrics in Production Metrics</strong></a>. Map the mechanism to the data flow below and record one limit of the model or technique.</p>
+<pre><code class="language-text">Offered workload → served requests → SLO filter → goodput → cost per million
+</code></pre>
+<h2>Lab (30 minutes)</h2>
+<p>Use Python 3.9+ with synthetic policy inputs and capacity data. This exercise needs no cloud resources.</p>
+<p>Open the <a href="../../labs/weeks/week-15.py">lab source</a> and run the command from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-15.py 103
+</code></pre>
+<p><strong>Expected result</strong> At hypothetical rates of 50 and 100 tokens/s, cost is approximately USD 9.52 and USD 4.76 per million qualifying output tokens, respectively.</p>
+<p><strong>Source walkthrough</strong> Follow <code>unit_cost()</code> in the script. Match the inputs, key state, and outputs to the diagram.</p>
+<p><strong>Try a variant</strong> Change <code>useful_fraction</code> to 0.3 in the 100 tokens/s case. Explain why higher raw token throughput can cost more per qualifying token.</p>
+<p><strong>Troubleshooting</strong> For unexpected cost figures, check the measurement window, currency, idle time, mixing of input and output tokens, and duplicate counts.</p>
+<h2>Quiz and Acceptance (10 minutes)</h2>
+<p>Answer aloud before checking the answers. Verify the lab output for the baseline and your variant.</p>
+<ol>
+<li><strong>Why count only qualifying tokens in the denominator?</strong> It incorporates service quality into the cost measure.</li>
+<li><strong>Should idle time count toward cost?</strong> Yes. Resource usage and charges can continue while the service is idle.</li>
+<li><strong>Why hold the workload mix constant?</strong> Request lengths and concurrency affect the cost and make unmatched runs hard to compare.</li>
+</ol>
+<p>Save the environment, raw output, variant result, and one measurement limitation in <code>study-notes/day-103.md</code>. Suggested commit message is <code>study(day-103): record week 15 lab evidence</code>. Confirm completion after saving and checking the evidence.</p></article></main></body></html>

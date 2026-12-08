@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 040 · Speculative Decoding and Acceptance Rate · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-039.html">Previous lesson</a><a href="day-041.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-040.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 040/112 — Speculative Decoding and Acceptance Rate</h1>
+<p>Week 6 · 2027-01-16 Australia/Brisbane · 60 minutes</p>
+<p><code>Day 040/112</code> is the scheduled position in the course. For your actual progress, use the validation record in your local <code>progress.csv</code>.</p>
+<h2>Theory and reading (20 minutes)</h2>
+<p>A draft model proposes several tokens and the target model verifies the candidate prefix in parallel. Accepting a longer prefix advances more tokens per expensive step. Methods that preserve the target distribution sample from a correction distribution on rejection. This model holds verification cost fixed to illustrate the break-even point.</p>
+<pre><code class="language-text">Draft proposes k → Target verifies → accept prefix + correction or bonus → stream
+</code></pre>
+<p>Read <strong>Draft Model and the different speculative decoding methods</strong> and map the objects or metrics to the flow above. <a href="https://docs.vllm.ai/en/stable/features/speculative_decoding/">vLLM Speculative Decoding</a></p>
+<h2>Hands-on lab (30 minutes)</h2>
+<p>Run with Python 3 from the repository root. The default lab uses the standard library and works on macOS or Fedora without a cloud account. The small tensors and synthetic inputs demonstrate the mechanism. Verify GPU kernel performance and task quality separately on the actual model and target hardware. <a href="../../labs/weeks/week-06.py">Lab source</a></p>
+<pre><code class="language-bash">python3 labs/weeks/week-06.py 40
+</code></pre>
+<p>Expected output</p>
+<pre><code class="language-text">acceptance=0.938 emitted=19 speedup=2.76x
+acceptance=0.125 emitted=6 speedup=0.87x
+</code></pre>
+<p>Vary the accepted prefix lengths and cost per draft step to find the break-even point. Double the verification cost and recalculate.</p>
+<h3>Source code and troubleshooting</h3>
+<p>Find <code>speculation</code> in the lab source and record how its parameters determine the result.</p>
+<p>If the system shows no gain, measure acceptance rate, verification wall time, additional GPU memory, and p95 ITL together.</p>
+<h2>Recap and validation (10 minutes)</h2>
+<p>Answer independently, then compare with the reference answers.</p>
+<ol>
+<li><strong>Does a high acceptance rate guarantee a speedup?</strong> Drafting and verification may be too costly.</li>
+<li><strong>How might domain-specific vocabulary affect acceptance?</strong> A smaller draft model may disagree with the target more often.</li>
+<li><strong>Why compare ITL as well?</strong> Verification batches can create pauses in the output stream.</li>
+</ol>
+<p>Save the baseline and modified results, explain the key difference, and state what the lab verifies. Keep personal evidence in local <code>study-notes/day-040.md</code>. Commit lab changes that are suitable for public release.</p>
+<ul>
+<li>GitHub paths <code>lessons/en/day-040.md</code> and <code>labs/weeks/week-06.py</code></li>
+<li>Commit message <code>lab(day-040): record reproducible inference exercise</code></li>
+</ul></article></main></body></html>

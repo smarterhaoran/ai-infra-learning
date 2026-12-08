@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 030 · Cold Starts, Warm Requests, and Timing Boundaries · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-029.html">Previous lesson</a><a href="day-031.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-030.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 030/112 — Cold Starts, Warm Requests, and Timing Boundaries</h1>
+<p>Week 5 · 2027-01-06 Australia/Brisbane · 60 minutes</p>
+<p><code>Day 030/112</code> is the scheduled lesson. Track verified completion in your local <code>progress.csv</code>.</p>
+<h2>Theory and reading (20 minutes)</h2>
+<p>A cold start can include reading weights, allocating memory, and initializing the runtime. Warm requests may also reuse prefixes, so record model residency and prefix state separately. Ollama timing fields use nanoseconds. Client wall-clock time also includes networking and response parsing.</p>
+<pre><code class="language-text">Disk weights → Load → Resident runtime → Prompt eval → Token eval → Response
+</code></pre>
+<p>Read <strong>the Response fields in Generate a response</strong> and map the components or metrics to the pipeline above. <a href="https://docs.ollama.com/api/generate">Ollama Generate API</a></p>
+<h2>Hands-on lab (30 minutes)</h2>
+<p>Run Python 3 from the repository root on macOS or Fedora. This exercise uses the standard library by default and requires no cloud account. This lab uses synthetic request data to validate capacity assumptions. Day 30 includes an optional Ollama command for actual local measurements. <a href="../../labs/weeks/week-05.py">Lab source</a></p>
+<pre><code class="language-bash">python3 labs/weeks/week-05.py 30
+</code></pre>
+<p><strong>Expected result</strong></p>
+<pre><code class="language-text">cold total_ms 1300 decode_tok/s 30.0
+warm total_ms 580 decode_tok/s 30.0
+</code></pre>
+<p>Set model load time to 1500 ms and compare end-to-end latency and decode tokens per second. If you have Ollama, substitute your Day 1 measurements.</p>
+<h3>Source walkthrough and troubleshooting</h3>
+<p>Find <code>cold_warm</code> in the lab and record how its inputs determine the result.</p>
+<p>If both runs are slow, check <code>keep_alive</code> and whether the model was unloaded between requests.</p>
+<p>If Ollama is available, run this twice with an installed model. Use <code>load_duration</code> to verify whether the first request actually loaded the model.</p>
+<pre><code class="language-bash">ollama list
+MODEL=qwen3:0.6b
+for run in 1 2; do
+  curl --noproxy 127.0.0.1 -fsS -w '\nwall_time=%{time_total}s\n' http://127.0.0.1:11434/api/generate \
+    -H 'Content-Type: application/json' \
+    -d &quot;{\&quot;model\&quot;:\&quot;$MODEL\&quot;,\&quot;prompt\&quot;:\&quot;Explain prefill briefly.\&quot;,\&quot;stream\&quot;:false,\&quot;options\&quot;:{\&quot;num_predict\&quot;:24,\&quot;temperature\&quot;:0}}&quot;
+done
+</code></pre>
+<h2>Recap and acceptance (10 minutes)</h2>
+<p>Answer the questions before consulting the reference answers.</p>
+<ol>
+<li><strong>Does lower total latency imply faster decoding?</strong> The change can come entirely from eliminating the model load.</li>
+<li><strong>How do you calculate Ollama decode throughput?</strong> Divide <code>eval_count</code> by <code>eval_duration</code> converted to seconds.</li>
+<li><strong>Why record client wall-clock time?</strong> It captures the entire cost as the user sees it.</li>
+</ol>
+<p>Save baseline and modified results, explain their differences, and state what the experiment verifies. Keep private evidence in <code>study-notes/day-030.md</code> and commit only lab changes suitable for public sharing.</p>
+<ul>
+<li>GitHub files <code>lessons/en/day-030.md</code> and <code>labs/weeks/week-05.py</code></li>
+<li>Commit message <code>lab(day-030): record reproducible inference exercise</code></li>
+</ul></article></main></body></html>

@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 077 · Week 11 Checkpoint: Deployment Decisions for Distributed Inference · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-076.html">Previous lesson</a><a href="day-078.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-077.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 077/112 — Week 11 Checkpoint: Deployment Decisions for Distributed Inference</h1>
+<p>2027-02-22 (Australia/Brisbane) · Week 11 · 60 minutes. The day number shows where you are in the plan. Record your own completion in the local progress tracker.</p>
+<h2>Theory (20 minutes)</h2>
+<p>Compare tensor parallelism (TP), pipeline parallelism (PP), and data parallelism (DP) for two scenarios: a model runs out of memory on one GPU, and a model fits but user-facing p95 exceeds the target. Estimate memory, specify where communication runs, and identify throughput limits and failure domains. Choose based on workload, link topology, and device benchmarks. The CPU exercise checks numerical semantics and formulas.</p>
+<pre><code class="language-text">Model size + request distribution + link topology → TP/PP/DP layout → performance and failure checks
+</code></pre>
+<p>Read Backends and Initialization, then Collective functions. <a href="https://docs.pytorch.org/docs/stable/distributed.html">PyTorch Distributed</a></p>
+<h2>Lab (30 minutes)</h2>
+<p>The required lab uses Python 3.10+ and a CPU to practice numerical semantics, estimation, and diagnosis. Measuring NCCL requires your own NVIDIA environment. Run the <a href="../../labs/weeks/week-11.py">lab script</a> from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-11.py review
+</code></pre>
+<p>Run the full model regression. For a synthetic deployment with two hosts and two GPUs per host, choose a layout and define checks for steady state and for a rank exiting.</p>
+<p>Expected result: <code>distributed inference model checks passed</code>. Write down your prediction before changing the input, then update the corresponding assertion.</p>
+<h3>Source Walkthrough and Troubleshooting</h3>
+<p>The optional Gloo run is described below. When a rank times out in production, collect the request, group, operation sequence number, and exit timestamp before comparing communication paths.</p>
+<h3>Optional: Two-Process Gloo Verification</h3>
+<p>Use an existing local PyTorch environment where <code>torch.distributed.is_gloo_available()</code> returns true. Both ranks should print <code>sum=3</code> in either order. This exercises a CPU collective. If port 29519 is in use, select a free port. If Gloo cannot select the local interface, prefix the command with <code>GLOO_SOCKET_IFNAME=lo0</code> on macOS or <code>GLOO_SOCKET_IFNAME=lo</code> on Linux.</p>
+<pre><code class="language-bash">torchrun --rdzv-backend=static --master-addr=127.0.0.1 --master-port=29519 \
+  --nproc-per-node=2 labs/weeks/week-11.py gloo
+</code></pre>
+<h2>Review and Quiz (10 minutes)</h2>
+<ol>
+<li>How do you distinguish device OOM from insufficient throughput?</li>
+<li>How would you compare TP4 with TP2 × PP2 on hardware?</li>
+<li>What does receiving the Gloo sum establish?</li>
+</ol>
+<h3>Answer Key</h3>
+<ol>
+<li>OOM typically requires a smaller model or sharding. For throughput, replicas and scheduling capacity may help.</li>
+<li>Fix the model version and traffic distribution. Report throughput, TTFT, TPOT, and cross-node bytes for both layouts.</li>
+<li>The participating ranks performed the expected reduction.</li>
+</ol>
+<h3>Acceptance and Deliverables</h3>
+<p>Run the required command, try one variant, and record your prediction, observed output, and one limitation. For the weekly review, record what you learned, one gap, and an adjustment for next week. Confirm completion after checking the evidence.</p>
+<p>Save your personal evidence in <code>study-notes/day-077.md</code>. Publish synthetic test cases and de-identified technical notes under <code>labs/day-077/</code> in GitHub. Suggested commit message is <code>lab: complete day-077 exercise</code>.</p></article></main></body></html>

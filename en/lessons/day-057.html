@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 057 · LiteLLM Proxy and the Chat API Contract · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-056.html">Previous lesson</a><a href="day-058.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-057.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 057/112 — LiteLLM Proxy and the Chat API Contract</h1>
+<p>2027-02-02 Australia/Brisbane · Week 9 · 60 minutes. The day number shows the course schedule. Record your actual progress in your local ledger.</p>
+<h2>Theory (20 minutes)</h2>
+<p>The gateway maps a model alias to a backend deployment so the client contract can stay stable as models move. The same JSON structure can still conceal differences in streaming events, tool calls, and token accounting. Record the requested alias and the model version that actually served the request in separate fields for investigation and rollback.</p>
+<pre><code class="language-text">Client → LiteLLM model alias → Provider adapter → Inference server
+</code></pre>
+<p>Review client requests and gateway routing, and the <code>api_base</code> examples for compatible endpoints. <a href="https://docs.litellm.ai/docs/simple_proxy">LiteLLM AI Gateway</a> · <a href="https://docs.litellm.ai/docs/providers/openai_compatible">OpenAI-Compatible Endpoints</a></p>
+<h2>Lab (30 minutes)</h2>
+<p>The required lab uses Python 3.10+ and synthetic data. The loopback contract test makes an HTTP request. Permissions, accounting, and routing use simplified models. Run the <a href="../../labs/weeks/week-09.py">lab script</a> from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-09.py contract
+</code></pre>
+<p>Run the loopback HTTP contract test once. Change <code>model</code> in the request body to another test identifier and inspect the returned <code>model</code> and <code>usage</code>.</p>
+<p>Expected output: <code>model=fixture total_tokens=13</code>. Write your prediction before changing inputs, then update the corresponding assertions.</p>
+<h3>Source walkthrough and troubleshooting</h3>
+<p>In the lab script, compare request and response boundaries in <code>Stub.do_POST</code> and <code>completion</code>. For a 404, check whether the upstream <code>api_base</code> includes <code>/v1</code> and whether the client appends it a second time.</p>
+<h3>Optional lab: connect LiteLLM</h3>
+<p>Start <code>python3 labs/weeks/week-09.py serve</code> in a separate terminal. It listens on local port 8019. Save the following configuration to <code>study-notes/gateway-fixture.yaml</code>.</p>
+<pre><code class="language-yaml">model_list:
+  - model_name: fixture-gateway
+    litellm_params:
+      model: openai/fixture
+      api_base: http://127.0.0.1:8019/v1
+      api_key: fixture-only
+</code></pre>
+<p>This lab was verified with Python 3.13 and LiteLLM 1.100.0. Follow the upstream instructions to install LiteLLM Proxy in an isolated Python environment, then launch and test it with the CLI. Requests stay on your machine. Expect the content <code>ok</code>, then stop both servers.</p>
+<pre><code class="language-bash">LITELLM_LOCAL_MODEL_COST_MAP=True litellm --config study-notes/gateway-fixture.yaml \
+  --host 127.0.0.1 --port 4000
+</code></pre>
+<pre><code class="language-bash">curl -fsS http://127.0.0.1:4000/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{&quot;model&quot;:&quot;fixture-gateway&quot;,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;hello&quot;}]}'
+</code></pre>
+<h2>Recap and assessment (10 minutes)</h2>
+<ol>
+<li>Should the client use a deployment name or a logical alias?</li>
+<li>Why count prompt and completion tokens separately?</li>
+<li>Does a 200 response establish streaming compatibility?</li>
+</ol>
+<h3>Reference answers</h3>
+<ol>
+<li>A logical alias lets you replace the deployment independently.</li>
+<li>Separate counts distinguish prefill and decode load and their costs.</li>
+<li>Validate SSE data frames, the final frame, and interruption separately.</li>
+</ol>
+<h3>Validation and deliverables</h3>
+<p>Run the required command and complete one variation. Record your prediction, observed output, and one limitation. Confirm completion after checking the evidence.</p>
+<p>Keep your validation record in <code>study-notes/day-057.md</code>. Public synthetic tests and de-identified technical notes can go in <code>labs/day-057/</code> in the GitHub repository. Suggested commit message <code>lab: complete day-057 exercise</code>.</p></article></main></body></html>

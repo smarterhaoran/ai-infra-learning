@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 085 · Triton Programs, Tiles, and Masks · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-084.html">Previous lesson</a><a href="day-086.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-085.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 085/112 — Triton Programs, Tiles, and Masks</h1>
+<p>Week 13 · Day 85/112 in the plan · 60 minutes. Record your own completion in the local progress tracker.</p>
+<h2>Theory and Reading (20 minutes)</h2>
+<p>A GPU kernel divides work into tiles. A program ID determines the starting offset of the current tile, and each vector lane determines a position within the tile. If the input length is not divisible by the tile size, the final program still runs with the same shape. A mask skips out-of-bounds positions. MLX and Triton use different runtimes. Start with a platform-independent indexing reference.</p>
+<p>Required reading <a href="https://triton-lang.org/main/getting-started/tutorials/index.html"><strong>Vector Addition: program ID, offsets, and mask values</strong></a>. Map the mechanism to the data flow below and record one limit of the model or technique.</p>
+<pre><code class="language-text">Length N → ceil(N/B) programs → offsets → mask → load/store
+</code></pre>
+<h2>Lab (30 minutes)</h2>
+<p>Use Python 3.9+ for the CPU reference and analytical model. This exercise needs no CUDA. If you have a device supported by Triton, you can also run the official GPU tutorial.</p>
+<p>Open the <a href="../../labs/weeks/week-13.py">lab source</a> and run the command from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-13.py 85
+</code></pre>
+<p><strong>Expected result</strong> tiles=3 masked=5.</p>
+<p><strong>Source walkthrough</strong> Follow <code>masked_tiles()</code> in the script. Match the inputs, key state, and outputs to the diagram.</p>
+<p><strong>Try a variant</strong> Change 19 to 16 and predict the new result. Try an input length of 1 to check the one-valid-lane case in the final tile.</p>
+<p><strong>Troubleshooting</strong> If a GPU tail tile is incorrect, test N=1 and N=B+1 first. Check that load and store use the same boundary mask.</p>
+<p>Optional device exercise. Open the <a href="https://github.com/gpu-mode/Triton-Puzzles">GPU MODE Triton Puzzles</a> notebook, start the Triton interpreter as described in the README, and try the first mask and offset exercises. If your device supports Triton, run the official Vector Addition tutorial and compare GPU output with the CPU reference.</p>
+<h2>Quiz and Acceptance (10 minutes)</h2>
+<p>Answer aloud before checking the answers. Verify the lab output for the baseline and your variant.</p>
+<ol>
+<li><strong>Why round the program count up?</strong> Otherwise no program handles the remainder.</li>
+<li><strong>Why isn't a store mask enough?</strong> The corresponding load could still read out of bounds.</li>
+<li><strong>What can the CPU reference verify?</strong> Index coverage and boundary behavior.</li>
+</ol>
+<p>Save the environment, raw output, variant result, and one measurement limitation in <code>study-notes/day-085.md</code>. Suggested commit message is <code>study(day-085): record week 13 lab evidence</code>. Confirm completion after saving and checking the evidence.</p></article></main></body></html>

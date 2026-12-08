@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 060 · Fallbacks, Deadlines, and Streaming Boundaries · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-059.html">Previous lesson</a><a href="day-061.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-060.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 060/112 — Fallbacks, Deadlines, and Streaming Boundaries</h1>
+<p>2027-02-05 Australia/Brisbane · Week 9 · 60 minutes. The day number shows the course schedule. Record your actual progress in your local ledger.</p>
+<h2>Theory (20 minutes)</h2>
+<p>Each upstream attempt consumes part of the client's end-to-end deadline. Repeated timeouts, retries, and fallbacks amplify tail latency and traffic. Once the first content token has been committed, switching providers breaks stream continuity. Tool calls can also repeat side effects. A practical default is bounded fallback before the first output and explicit termination afterward.</p>
+<pre><code class="language-text">Client deadline → Preferred deployment → Failure before first output → Fallback if eligible
+</code></pre>
+<p>Read Fallbacks and Timeouts, focusing on model groups and timeout configuration. <a href="https://docs.litellm.ai/docs/proxy/reliability">LiteLLM Fallbacks</a> · <a href="https://github.com/BerriAI/litellm/blob/main/litellm/router.py">Router source</a></p>
+<h2>Lab (30 minutes)</h2>
+<p>The required lab uses Python 3.10+ and synthetic data. The loopback contract test makes an HTTP request. Permissions, accounting, and routing use simplified models. Run the <a href="../../labs/weeks/week-09.py">lab script</a> from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-09.py routes
+</code></pre>
+<p>Evaluate the two 503 cases, the short-deadline case, and the 400 case. Add a 429 case with just 50 ms remaining and explain why you would reject it.</p>
+<p>Expected output: <code>True False False False</code>. Write your prediction before changing inputs, then update the corresponding assertions.</p>
+<h3>Source walkthrough and troubleshooting</h3>
+<p>Locate fallback parameters in the LiteLLM Router source. Compare them with the three conditions in the lab. If tail latency increases, inspect per-layer retry counts, remaining deadline, and when the stream first sends content.</p>
+<h2>Recap and assessment (10 minutes)</h2>
+<ol>
+<li>Why avoid fallback for a 400?</li>
+<li>Is a backend 503 always retryable?</li>
+<li>How do you recognize a retry storm?</li>
+</ol>
+<h3>Reference answers</h3>
+<ol>
+<li>A 400 commonly indicates invalid input. Switching increases load and will likely fail again.</li>
+<li>Check remaining time, request semantics, and stream state.</li>
+<li>Upstream attempts per inbound request rise alongside wait time and errors.</li>
+</ol>
+<h3>Validation and deliverables</h3>
+<p>Run the required command and complete one variation. Record your prediction, observed output, and one limitation. Confirm completion after checking the evidence.</p>
+<p>Keep your validation record in <code>study-notes/day-060.md</code>. Public synthetic tests and de-identified technical notes can go in <code>labs/day-060/</code> in the GitHub repository. Suggested commit message <code>lab: complete day-060 exercise</code>.</p></article></main></body></html>

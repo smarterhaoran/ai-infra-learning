@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 044 · Extended Resources, Requests, and Limits · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-043.html">Previous lesson</a><a href="day-045.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-044.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 044/112 — Extended Resources, Requests, and Limits</h1>
+<p>Week 7 · 2027-01-20 Australia/Brisbane · 60 minutes</p>
+<p><code>Day 044/112</code> is the scheduled position in the course. For your actual progress, use the validation record in your local <code>progress.csv</code>.</p>
+<h2>Theory and reading (20 minutes)</h2>
+<p>GPU extended resources are expressed in whole devices. Declare the quantity in the container's GPU limits. An omitted request defaults to the limit. When both are present, they must match. CPU and memory can be configured independently. Hardware partitions use their own advertised resource types.</p>
+<pre><code class="language-text">Pod limits → effective requests → Scheduler filter → kubelet Allocate
+</code></pre>
+<p>Read <strong>Using device plugins</strong> and map the objects or metrics to the flow above. <a href="https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/">Kubernetes Schedule GPUs</a></p>
+<h2>Hands-on lab (30 minutes)</h2>
+<p>Run with Python 3 from the repository root. The default lab uses the standard library and works on macOS or Fedora without a cloud account. This lab uses synthetic nodes and events. Collect evidence from the target cluster to validate scheduling, MIG isolation, and NUMA alignment. <a href="../../labs/weeks/week-07.py">Lab source</a></p>
+<pre><code class="language-bash">python3 labs/weeks/week-07.py 44
+</code></pre>
+<p>Expected output</p>
+<pre><code class="language-text">request=None limit=1 effective=1 valid=True
+request=1 limit=1 effective=1 valid=True
+request=1 limit=2 effective=1 valid=False
+request=0.5 limit=0.5 effective=0.5 valid=False
+</code></pre>
+<p>Run the four cases and use <code>--pod-json</code> to print the complete example. Manually set the GPU limit to 0.5 and explain why a regular extended resource does not accept a fraction.</p>
+<h3>Source code and troubleshooting</h3>
+<p>Find <code>resources</code> in the lab source and record how its parameters determine the result.</p>
+<p>When the Pod stays Pending, compare the actual resource key in the Pod with the advertised node key. Pay particular attention to MIG and shared GPU resource names.</p>
+<h2>Recap and validation (10 minutes)</h2>
+<p>Answer independently, then compare with the reference answers.</p>
+<ol>
+<li><strong>Can you specify a GPU request by itself?</strong> Declare GPUs in limits.</li>
+<li><strong>Can the GPU request be smaller than the limit?</strong> The request and limit must be equal when both are set.</li>
+<li><strong>How do you express part of a GPU?</strong> Use the resource type advertised by a supported device partitioning scheme.</li>
+</ol>
+<p>Save the baseline and modified results, explain the key difference, and state what the lab verifies. Keep personal evidence in local <code>study-notes/day-044.md</code>. Commit lab changes that are suitable for public release.</p>
+<ul>
+<li>GitHub paths <code>lessons/en/day-044.md</code> and <code>labs/weeks/week-07.py</code></li>
+<li>Commit message <code>lab(day-044): record reproducible inference exercise</code></li>
+</ul></article></main></body></html>

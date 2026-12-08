@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 054 · KServe Rollouts, Rollbacks, and Per-Version SLOs · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-053.html">Previous lesson</a><a href="day-055.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-054.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 054/112 — KServe Rollouts, Rollbacks, and Per-Version SLOs</h1>
+<p>Week 8 · 2027-01-30 Australia/Brisbane · 60 minutes</p>
+<p><code>Day 054/112</code> is the scheduled position in the course. For your actual progress, use the validation record in your local <code>progress.csv</code>.</p>
+<h2>Theory and reading (20 minutes)</h2>
+<p>A gradual rollout tracks error rate, TTFT, and quality separately for the candidate and stable versions. Blended metrics can hide failures in a low-traffic candidate. Routing features depend on KServe version and deployment mode. Inspect the CRD before choosing traffic weights and a rollback mechanism.</p>
+<pre><code class="language-text">Client → version-weighted routing → stable/canary → per-version signals → promote or rollback
+</code></pre>
+<p>Read <strong>Canary rollout support for InferenceService and Traffic splitting API</strong> and map the objects or metrics to the flow above. <a href="https://kserve.github.io/website/blog/kserve-0.20-release">KServe v0.20 release</a></p>
+<h2>Hands-on lab (30 minutes)</h2>
+<p>Run with Python 3 from the repository root. The default lab uses the standard library and works on macOS or Fedora without a cloud account. This lab uses synthetic control plane cases. Day 53 exercises a local loopback HTTP endpoint. Validating the KServe controller and OpenShift platform requires a real cluster. <a href="../../labs/weeks/week-08.py">Lab source</a></p>
+<pre><code class="language-bash">python3 labs/weeks/week-08.py 54
+</code></pre>
+<p>Expected output</p>
+<pre><code class="language-text">stable errors=0.33% release_gate=pass
+canary errors=4.00% release_gate=hold
+blended=0.70%
+</code></pre>
+<p>Change the canary request and error counts. Find a case where the aggregate rate passes and the canary fails. Set a minimum sample count and a pause condition for cases with too little data.</p>
+<h3>Source code and troubleshooting</h3>
+<p>Find <code>rollout</code> in the lab source and record how its parameters determine the result.</p>
+<p>If the blended metrics look normal while users report problems, check for missing version dimensions and inspect backend labels in traces.</p>
+<h2>Recap and validation (10 minutes)</h2>
+<p>Answer independently, then compare with the reference answers.</p>
+<ol>
+<li><strong>Does a passing blended error rate justify increasing traffic automatically?</strong> Check the candidate's own metrics and sample size.</li>
+<li><strong>Where do you roll back first?</strong> Stop routing traffic to the failing version, then roll back the artifact.</li>
+<li><strong>How does cold start affect a canary?</strong> Low traffic can produce different cache and warm-up behavior.</li>
+</ol>
+<p>Save the baseline and modified results, explain the key difference, and state what the lab verifies. Keep personal evidence in local <code>study-notes/day-054.md</code>. Commit lab changes that are suitable for public release.</p>
+<ul>
+<li>GitHub paths <code>lessons/en/day-054.md</code> and <code>labs/weeks/week-08.py</code></li>
+<li>Commit message <code>lab(day-054): record reproducible inference exercise</code></li>
+</ul></article></main></body></html>

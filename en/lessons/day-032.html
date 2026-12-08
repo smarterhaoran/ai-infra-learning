@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 032 · SLOs, Tail Latency, and Inference Goodput · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-031.html">Previous lesson</a><a href="day-033.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-032.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 032/112 — SLOs, Tail Latency, and Inference Goodput</h1>
+<p>Week 5 · 2027-01-08 Australia/Brisbane · 60 minutes</p>
+<p><code>Day 032/112</code> is the scheduled lesson. Track verified completion in your local <code>progress.csv</code>.</p>
+<h2>Theory and reading (20 minutes)</h2>
+<p>Goodput is the number of successful requests that meet all targets divided by elapsed time. Individual p95 checks for TTFT and TPOT do not establish joint compliance because the slow requests may be different in each group. Keep errors and timeouts in the attempted-request population.</p>
+<pre><code class="language-text">Requests → successful outcomes → joint SLO check → goodput
+</code></pre>
+<p>Read <strong>Understanding the Latency Metrics and <code>--goodput</code></strong> and map the components or metrics to the pipeline above. <a href="https://docs.vllm.ai/en/stable/benchmarking/cli/">vLLM Benchmark CLI</a></p>
+<h2>Hands-on lab (30 minutes)</h2>
+<p>Run Python 3 from the repository root on macOS or Fedora. This exercise uses the standard library by default and requires no cloud account. This lab uses synthetic request data to validate capacity assumptions. Day 30 includes an optional Ollama command for actual local measurements. <a href="../../labs/weeks/week-05.py">Lab source</a></p>
+<pre><code class="language-bash">python3 labs/weeks/week-05.py 32
+</code></pre>
+<p><strong>Expected result</strong></p>
+<pre><code class="language-text">accepted/s=2.5 success/s=2.0 goodput/s=1.0
+</code></pre>
+<p>Write down why each request failed its target. Raise the TTFT limit to 120 ms, then loosen the TPOT limit to 35 ms and explain the improvement.</p>
+<h3>Source walkthrough and troubleshooting</h3>
+<p>Find <code>goodput</code> in the lab and record how its inputs determine the result.</p>
+<p>Find <code>calculate_metrics</code> and trace how the success predicate combines with SLO thresholds. <a href="https://github.com/vllm-project/vllm/blob/main/vllm/benchmarks/serve.py">vLLM serve.py</a></p>
+<p>If dashboard throughput looks healthy but users report stalls, compare goodput by input-length bucket or request type.</p>
+<h2>Recap and acceptance (10 minutes)</h2>
+<p>Answer the questions before consulting the reference answers.</p>
+<ol>
+<li><strong>Do failed requests count as successful throughput?</strong> Only successful requests contribute to that rate.</li>
+<li><strong>Why check thresholds jointly?</strong> Different requests can exceed each individual threshold.</li>
+<li><strong>Why does the measurement window matter?</strong> Its duration is the denominator of goodput.</li>
+</ol>
+<p>Save baseline and modified results, explain their differences, and state what the experiment verifies. Keep private evidence in <code>study-notes/day-032.md</code> and commit only lab changes suitable for public sharing.</p>
+<ul>
+<li>GitHub files <code>lessons/en/day-032.md</code> and <code>labs/weeks/week-05.py</code></li>
+<li>Commit message <code>lab(day-032): record reproducible inference exercise</code></li>
+</ul></article></main></body></html>

@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 022 · vLLM Architecture and the Request Lifecycle · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-021.html">Previous lesson</a><a href="day-023.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-022.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 022/112 — vLLM Architecture and the Request Lifecycle</h1>
+<p>Week 4/16 · Lesson 22/112 · 60 minutes</p>
+<h2>Theory and reading · 20 minutes</h2>
+<p>vLLM V1 separates the HTTP/OpenAI API frontend, Engine Core, and model workers. The frontend converts requests and streams responses. Engine Core tracks processed tokens for each request, schedules the token budget, and manages KV blocks. Workers execute the scheduled model work. A healthy HTTP probe only confirms that the frontend responds. TTFT can reveal trouble earlier when requests queue up or a worker stalls.</p>
+<pre><code class="language-text">HTTP frontend → engine core → scheduler + KV manager → model worker
+      ↑                                                   │
+      └────────────── generated tokens / stream ──────────┘
+</code></pre>
+<p>Read API Server Process, Engine Core Process, and GPU Worker Processes in the <a href="https://docs.vllm.ai/en/latest/design/arch_overview/">vLLM Architecture Overview</a>. For a hands-on API example, see Online Serving in the <a href="https://docs.vllm.ai/en/latest/getting_started/quickstart/">vLLM Quickstart</a> or the local <code>/v1/chat/completions</code> endpoint in <a href="https://docs.ollama.com/api/openai-compatibility">Ollama OpenAI compatibility</a>.</p>
+<h2>Hands-on lab · 30 minutes</h2>
+<p>Run the reference exercise with the Python standard library on macOS or Fedora. The local model is a simulation. Download the <a href="../../labs/weeks/week-04.py">lab source</a> and run it from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-04.py 22
+</code></pre>
+<p><strong>Expected result</strong></p>
+<p><code>queue=20 ms</code>, <code>TTFT=53 ms</code>, and <code>TPOT=5.0 ms</code>.</p>
+<p>Move <code>scheduled</code>, <code>prefill_finished</code>, <code>first_token</code>, and <code>last_token</code> 30 ms later. Compare queue time, TTFT, and TPOT.</p>
+<h3>Optional comparison with a local API</h3>
+<p>If you ran Ollama on Day 1, set <code>AI_INFRA_MODEL</code> to an installed model ID from <code>ollama list</code>. This exercise verifies the OpenAI-compatible interface. Use a vLLM instance to observe vLLM internals.</p>
+<pre><code class="language-bash">AI_INFRA_BASE_URL=http://127.0.0.1:11434/v1
+AI_INFRA_MODEL=qwen3:0.6b  # Or another installed model ID from ollama list
+curl -fsS &quot;$AI_INFRA_BASE_URL/models&quot;
+curl -fsS --max-time 120 &quot;$AI_INFRA_BASE_URL/chat/completions&quot; \
+  -H 'Content-Type: application/json' \
+  -d &quot;{\&quot;model\&quot;:\&quot;$AI_INFRA_MODEL\&quot;,\&quot;messages\&quot;:[{\&quot;role\&quot;:\&quot;user\&quot;,\&quot;content\&quot;:\&quot;Say OK.\&quot;}],\&quot;max_tokens\&quot;:64}&quot;
+</code></pre>
+<p>The model list should contain the selected ID and chat JSON should include <code>choices</code>. If you already have vLLM installed on supported hardware, run <code>vllm serve Qwen/Qwen2.5-0.5B-Instruct --host 127.0.0.1 --port 8000 --max-model-len 2048</code> in another terminal. Set the base URL to <code>http://127.0.0.1:8000/v1</code> and the ID to <code>Qwen/Qwen2.5-0.5B-Instruct</code>. The first model download requires internet access and local disk space.</p>
+<h3>Source walkthrough and troubleshooting</h3>
+<p>Follow the architecture document's <code>core.py</code> link through one scheduling iteration. Distinguish client-side streaming measurements from worker forward time. The lab's <code>request()</code> function uses fixed timestamps to practice that breakdown.</p>
+<p>If the API probe passes but TTFT spikes, inspect the concurrency queue, model initialization, device memory allocation, and worker logs. For a client HTTP 404, start by checking the <code>/v1</code> path and model ID.</p>
+<h2>Knowledge check and recap · 10 minutes</h2>
+<ol>
+<li><strong>Which component decides what tokens run this step?</strong> The scheduler in Engine Core.</li>
+<li><strong>How is TTFT different from queue time?</strong> TTFT spans request receipt through the first token. Queue time is one stage within that interval.</li>
+<li><strong>Why examine backend scheduling for synchronous and asynchronous APIs?</strong> The API calling convention does not determine worker batching or cache allocation.</li>
+</ol>
+<h2>Acceptance and GitHub deliverables</h2>
+<p>Record the environment, commands, baseline output, modified parameters, results, and interpretation in <code>study-notes/day-022.md</code>. Keep a record of failures and fixes as evidence.
+Verify the lab and knowledge check, then provide the local evidence before marking the day as <code>DONE</code>.</p>
+<p>Commit message <code>lab(day-022): document vLLM Architecture and the Request Lifecycle</code>.</p></article></main></body></html>

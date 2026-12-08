@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 074 · NCCL Ring AllReduce and the Bandwidth Lower Bound · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-073.html">Previous lesson</a><a href="day-075.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-074.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 074/112 — NCCL Ring AllReduce and the Bandwidth Lower Bound</h1>
+<p>2027-02-19 Australia/Brisbane · Week 11 · 60 minutes. The day number shows the course schedule. Record your actual progress in your local ledger.</p>
+<h2>Theory (20 minutes)</h2>
+<p>An ideal ring AllReduce across N ranks consists of ReduceScatter and AllGather. Each phase takes N−1 steps, each moving about 1/N of the data. For a size B message, each rank sends about 2(N−1)/N × B. Bandwidth dominates for large messages. For small messages, per-step startup latency and topology matter more. NCCL may select another algorithm.</p>
+<pre><code class="language-text">rank0 → rank1 → rank2 → rank3 → rank0. ReduceScatter followed by AllGather
+</code></pre>
+<p>Read AllReduce, AllGather, and ReduceScatter for their output layouts and rank semantics. <a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html">NCCL Collective Operations</a> · <a href="https://github.com/NVIDIA/nccl-tests">NCCL Tests</a></p>
+<h2>Lab (30 minutes)</h2>
+<p>The required lab uses Python 3.10+ and a CPU. It covers numerical semantics, estimation, and troubleshooting. Measuring NCCL requires access to your own NVIDIA environment. Run the <a href="../../labs/weeks/week-11.py">lab script</a> from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-11.py ring
+</code></pre>
+<p>Keep the message at 64 MiB and compare the ideal lower bounds for the two bandwidths. Then change the rank count to eight, add 10 µs of startup overhead per step, and calculate the total by hand.</p>
+<p>Expect 96 MiB sent per rank, about 5.859 ms at 16 GiB/s, and about 1.465 ms at 64 GiB/s. Write your prediction before changing inputs, then update the corresponding assertions.</p>
+<h3>Source walkthrough and troubleshooting</h3>
+<p>Follow the MiB/GiB conversions in <code>ring()). If you have access to your own NVIDIA GPUs, read the nccl-tests Performance section, compare</code>algbw<code>and</code>busbw`, and record the topology.</p>
+<h2>Recap and assessment (10 minutes)</h2>
+<ol>
+<li>Why do both phases take N−1 steps?</li>
+<li>Why is the estimate a lower bound?</li>
+<li>Why can't a PyTorch Gloo numerical exercise measure NCCL performance?</li>
+</ol>
+<h3>Reference answers</h3>
+<ol>
+<li>Each chunk passes through the other ranks for reduction and distribution.</li>
+<li>It omits synchronization, kernel overhead, topology effects, and shared links.</li>
+<li>They use different backends and device paths.</li>
+</ol>
+<h3>Validation and deliverables</h3>
+<p>Run the required command and complete one variation. Record your prediction, observed output, and one limitation. Confirm completion after checking the evidence.</p>
+<p>Keep your validation record in <code>study-notes/day-074.md</code>. Public synthetic tests and de-identified technical notes can go in <code>labs/day-074/</code> in the GitHub repository. Suggested commit message <code>lab: complete day-074 exercise</code>.</p></article></main></body></html>

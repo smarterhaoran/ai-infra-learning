@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 099 · 企业租户授权与最小权限 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-098.html">上一课</a><a href="day-100.html">下一课</a></nav><article class="article-body"><h1>Day 099/112 — 企业租户授权与最小权限</h1>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 099 · 企业租户授权与最小权限 · AI Infrastructure Academy</title><link rel="stylesheet" href="../style.css"></head><body><main><nav aria-label="课程导航"><a href="../index.html">课程索引</a><a href="../guide.html">学习指南</a><a href="day-098.html">上一课</a><a href="day-100.html">下一课</a><span class="language-switch" role="group" aria-label="语言"><span lang="zh-CN" aria-current="page">中文</span> <a href="../en/lessons/day-099.html" lang="en" hreflang="en">English</a></span></nav><article class="article-body"><h1>Day 099/112 — 企业租户授权与最小权限</h1>
 <p>Week 15 · 计划进度 99/112 · 60 分钟。实际验收看本地进度记录。</p>
 <h2>理论与阅读（20 分钟）</h2>
 <p>授权输入来自已验证身份，policy 绑定 tenant、role、action 和目标资源。即使请求包含 tenant 字段，它也只能作为请求目标。共享集群还需在 Kubernetes 层约束 service account、网络和资源配额，业务租户隔离不能只靠 namespace。</p>
@@ -16,7 +16,7 @@
 <p><strong>故障排查</strong> — 出现意外 403 时查 issuer 映射、角色与资源 tenant，切勿输出原始凭证。</p>
 <h2>知识考核与验收（10 分钟）</h2>
 <p>先在不看答案时口述，再核对实验输出和改动。</p>
-<ol start="0">
+<ol>
 <li><strong>请求自己声称 tenant 可用于什么？</strong> 选择目标，服务端仍核验 scope。</li>
 <li><strong>默认行为？</strong> 拒绝未明确许可的操作。</li>
 <li><strong>namespace 是否足够？</strong> 需要身份、网络、策略与数据层联动。</li>

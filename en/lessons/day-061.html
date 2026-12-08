@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 061 · Gateway Auditing, Field Allowlists, and Cost Attribution · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-060.html">Previous lesson</a><a href="day-062.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-061.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 061/112 — Gateway Auditing, Field Allowlists, and Cost Attribution</h1>
+<p>2027-02-06 Australia/Brisbane · Week 9 · 60 minutes. The day number shows the course schedule. Record your actual progress in your local ledger.</p>
+<h2>Theory (20 minutes)</h2>
+<p>Audit logs correlate tenants, requested aliases, usage, and errors. An allowlist limits the risk of prompts, Authorization headers, or generated content entering shared logging systems. Suppress sensitive content before collection, and enforce least privilege, retention periods, and appropriate access audits for audit storage.</p>
+<pre><code class="language-text">Request context → Audit field allowlist → Log collection → Cost aggregation
+</code></pre>
+<p>Read Protecting sensitive data and the Collector processor examples. <a href="https://opentelemetry.io/docs/security/handling-sensitive-data/">OpenTelemetry Handling Sensitive Data</a></p>
+<h2>Lab (30 minutes)</h2>
+<p>The required lab uses Python 3.10+ and synthetic data. The loopback contract test makes an HTTP request. Permissions, accounting, and routing use simplified models. Run the <a href="../../labs/weeks/week-09.py">lab script</a> from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-09.py audit
+</code></pre>
+<p>Check that the audit event includes only the allowed fields. Add a synthetic prompt and output text to the input, then verify the output field set again.</p>
+<p>Expect JSON containing only <code>request_id</code>, <code>team</code>, <code>model</code>, <code>status</code>, and <code>total_tokens</code>. Write your prediction before changing inputs, then update the corresponding assertions.</p>
+<h3>Source walkthrough and troubleshooting</h3>
+<p>Check which fields <code>audit_record</code> reads. When introducing a business attribute, add a regression check for the allowlist. If sensitive fields reach downstream systems, trace their origin through SDK instrumentation and gateway callbacks.</p>
+<h2>Recap and assessment (10 minutes)</h2>
+<ol>
+<li>Why use different dimensions for logs and metrics?</li>
+<li>Why handle sensitive fields at collection time?</li>
+<li>Which fields should drive cost attribution?</li>
+</ol>
+<h3>Reference answers</h3>
+<ol>
+<li>Logs correlate individual requests. Metric labels need bounded cardinality.</li>
+<li>Sensitive data can leak through local buffering and transmission before it reaches storage.</li>
+<li>A trusted team identifier, the actual model version, and usage.</li>
+</ol>
+<h3>Validation and deliverables</h3>
+<p>Run the required command and complete one variation. Record your prediction, observed output, and one limitation. Confirm completion after checking the evidence.</p>
+<p>Keep your validation record in <code>study-notes/day-061.md</code>. Public synthetic tests and de-identified technical notes can go in <code>labs/day-061/</code> in the GitHub repository. Suggested commit message <code>lab: complete day-061 exercise</code>.</p></article></main></body></html>

@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 026 · vLLM Prefix Caching and Reuse Boundaries · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-025.html">Previous lesson</a><a href="day-027.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-026.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 026/112 — vLLM Prefix Caching and Reuse Boundaries</h1>
+<p>Week 4/16 · Lesson 26/112 · 60 minutes</p>
+<h2>Theory and reading · 20 minutes</h2>
+<p>Identical token prefixes in the same model context produce the same cached keys and values, allowing prefill work to be skipped. vLLM hashes complete KV blocks using the preceding block hash, current block tokens, and relevant context identifiers. Identical suffixes with different prefixes generally cannot share cached state. A hit can shorten prefill while new tokens still require compute. If isolation is required, define cache domains and observability boundaries by tenant.</p>
+<pre><code class="language-text">tokens + preceding block hash + context key → block lookup → reuse prefix → compute remainder
+</code></pre>
+<p>Read Data Structure, Block Allocation, and Eviction (LRU) in <a href="https://docs.vllm.ai/en/latest/design/prefix_caching/">vLLM Automatic Prefix Caching</a>.</p>
+<h2>Hands-on lab · 30 minutes</h2>
+<p>Run the reference exercise with the Python standard library on macOS or Fedora. The local model is a simulation. Download the <a href="../../labs/weeks/week-04.py">lab source</a> and run it from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-04.py 26
+</code></pre>
+<p><strong>Expected result</strong></p>
+<p>The requests match 6, 5, and 1 tokens, respectively. They can reuse 3, 2, and 0 two-token blocks.</p>
+<p>Change the block size from 2 to 4. Record full-block hits for the exact match, different query, and different template cases.</p>
+<h3>Source walkthrough and troubleshooting</h3>
+<p>See where <code>common_prefix()</code> stops at the first differing token. The script rounds the shared length down to complete blocks and omits real hashing and eviction.</p>
+<p>When hit rate drops, check chat templates, tokenizer revisions, adapters, replica selection, and evictions. Inspect token IDs directly instead of inferring them from the rendered text.</p>
+<h2>Knowledge check and recap · 10 minutes</h2>
+<ol>
+<li><strong>Why can matching final tokens miss the cache?</strong> The keys and values at that position depend on all previously visible context.</li>
+<li><strong>Does reuse reduce the compute of each new decode step?</strong> Its main benefit is skipping repeated prefill. New output steps still execute the model.</li>
+<li><strong>Why design cache domains deliberately?</strong> Reuse must respect adapters, model state, and tenant boundaries.</li>
+</ol>
+<h2>Acceptance and GitHub deliverables</h2>
+<p>Record the environment, commands, baseline output, modified parameters, results, and interpretation in <code>study-notes/day-026.md</code>. Keep a record of failures and fixes as evidence.
+Verify the lab and knowledge check, then provide the local evidence before marking the day as <code>DONE</code>.</p>
+<p>Commit message <code>lab(day-026): document vLLM Prefix Caching and Reuse Boundaries</code>.</p></article></main></body></html>

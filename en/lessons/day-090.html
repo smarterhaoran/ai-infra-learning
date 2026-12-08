@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 090 · Kernel Fusion and Launch Cost · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-089.html">Previous lesson</a><a href="day-091.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-090.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 090/112 — Kernel Fusion and Launch Cost</h1>
+<p>Week 13 · Day 90/112 in the plan · 60 minutes. Record your own completion in the local progress tracker.</p>
+<h2>Theory and Reading (20 minutes)</h2>
+<p>Fusing operations can avoid materializing intermediate tensors and reduce the number of kernel launches. A large fusion can backfire if it causes register spills or reduces parallelism. This lab estimates a lower bound from bandwidth and launch cost. Validate performance with the same inputs and precision, and identical synchronization boundaries.</p>
+<p>Required reading <a href="https://triton-lang.org/main/getting-started/tutorials/index.html"><strong>Fused Softmax: memory traffic and row-wise reduction before and after fusion</strong></a>. Map the mechanism to the data flow below and record one limit of the model or technique.</p>
+<pre><code class="language-text">Unfused: read → op1 → intermediate → op2 → write. Fused: read → op1/op2 → write.
+</code></pre>
+<h2>Lab (30 minutes)</h2>
+<p>Use Python 3.9+ for the CPU reference and analytical model. This exercise needs no CUDA. If you have a device supported by Triton, you can also run the official GPU tutorial.</p>
+<p>Open the <a href="../../labs/weeks/week-13.py">lab source</a> and run the command from the repository root.</p>
+<pre><code class="language-bash">python3 labs/weeks/week-13.py 90
+</code></pre>
+<p><strong>Expected result</strong> Approximately 21.8 µs for one pass and 43.6 µs for two.</p>
+<p><strong>Source walkthrough</strong> Follow <code>launch_model()</code> in the script. Match the inputs, key state, and outputs to the diagram.</p>
+<p><strong>Try a variant</strong> Set the model's launch overhead to zero and estimate how much of the difference comes from intermediate data.</p>
+<p><strong>Troubleshooting</strong> Warm up before timing GPU kernels. Avoid counting first-run compilation or asynchronous enqueue time as kernel execution time.</p>
+<h2>Quiz and Acceptance (10 minutes)</h2>
+<p>Answer aloud before checking the answers. Verify the lab output for the baseline and your variant.</p>
+<ol>
+<li><strong>What does fusion reduce?</strong> Launches and reads and writes of intermediate data.</li>
+<li><strong>Why is an unsynchronized Python clock insufficient?</strong> GPU execution is asynchronous, so time the correct interval and synchronize as needed.</li>
+<li><strong>What can excessive fusion cost?</strong> Register spills and lower parallelism.</li>
+</ol>
+<p>Save the environment, raw output, variant result, and one measurement limitation in <code>study-notes/day-090.md</code>. Suggested commit message is <code>study(day-090): record week 13 lab evidence</code>. Confirm completion after saving and checking the evidence.</p></article></main></body></html>

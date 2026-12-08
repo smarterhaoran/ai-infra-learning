@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Day 041 · SGLang RadixAttention and Prefix Reuse · AI Infrastructure Academy</title><link rel="stylesheet" href="../../style.css"></head><body><main><nav aria-label="Course navigation"><a href="../index.html">Course index</a><a href="../guide.html">Study guide</a><a href="day-040.html">Previous lesson</a><a href="day-042.html">Next lesson</a><span class="language-switch" role="group" aria-label="Language"><a href="../../lessons/day-041.html" lang="zh-CN" hreflang="zh-CN">中文</a> <span lang="en" aria-current="page">English</span></span></nav><article class="article-body"><h1>Day 041/112 — SGLang RadixAttention and Prefix Reuse</h1>
+<p>Week 6 · 2027-01-17 Australia/Brisbane · 60 minutes</p>
+<p><code>Day 041/112</code> is the scheduled position in the course. For your actual progress, use the validation record in your local <code>progress.csv</code>.</p>
+<h2>Theory and reading (20 minutes)</h2>
+<p>A prefix cache reuses shared K/V after tokenization. SGLang organizes prefixes along shared radix paths, while vLLM reuses KV blocks. This lab uses a token-by-token trie to focus on matched prefix length. Hold model, template, concurrency, arrival rate, and cache state constant for a fair A/B test.</p>
+<pre><code class="language-text">Token IDs → prefix lookup → reuse K/V → prefill suffix → decode
+</code></pre>
+<p>Read <strong>the shared-prefix datasets in Serving Benchmark</strong> and map the objects or metrics to the flow above. <a href="https://github.com/sgl-project/sglang/blob/main/docs/docs/developer_guide/bench_serving.mdx">SGLang Serving Benchmark</a></p>
+<h2>Hands-on lab (30 minutes)</h2>
+<p>Run with Python 3 from the repository root. The default lab uses the standard library and works on macOS or Fedora without a cloud account. The small tensors and synthetic inputs demonstrate the mechanism. Verify GPU kernel performance and task quality separately on the actual model and target hardware. <a href="../../labs/weeks/week-06.py">Lab source</a></p>
+<pre><code class="language-bash">python3 labs/weeks/week-06.py 41
+</code></pre>
+<p>Expected output</p>
+<pre><code class="language-text">prompt=(1, 2, 3, 4) cached_prefix=0 uncached=4
+prompt=(1, 2, 8, 9) cached_prefix=2 uncached=2
+prompt=(1, 2, 3, 5) cached_prefix=3 uncached=1
+prompt=(9, 2, 3, 4) cached_prefix=0 uncached=4
+</code></pre>
+<p>Swap the first and third prompts, then prepend the same system prefix to all four. Record total hits and misses.</p>
+<h3>Source code and troubleshooting</h3>
+<p>Find <code>prefixes</code> in the lab source and record how its parameters determine the result.</p>
+<p>Read <code>match_prefix</code> in SGLang's RadixCache. Distinguish keys, cached positions, and the trie nodes themselves. <a href="https://github.com/sgl-project/sglang/blob/main/python/sglang/srt/mem_cache/radix_cache.py">SGLang radix_cache.py</a></p>
+<p>When the visible text is identical but the cache misses, compare token IDs, templates, cache lifetime, and isolation settings.</p>
+<h2>Recap and validation (10 minutes)</h2>
+<p>Answer independently, then compare with the reference answers.</p>
+<ol>
+<li><strong>Which stage benefits most from reuse?</strong> Prefill has less repeated work.</li>
+<li><strong>Why can't identical text in the middle of a request be reused on its own?</strong> Causal attention still depends on the preceding context.</li>
+<li><strong>Why test cold and warm requests separately?</strong> Warm-up and cache state affect latency.</li>
+</ol>
+<p>Save the baseline and modified results, explain the key difference, and state what the lab verifies. Keep personal evidence in local <code>study-notes/day-041.md</code>. Commit lab changes that are suitable for public release.</p>
+<ul>
+<li>GitHub paths <code>lessons/en/day-041.md</code> and <code>labs/weeks/week-06.py</code></li>
+<li>Commit message <code>lab(day-041): record reproducible inference exercise</code></li>
+</ul></article></main></body></html>
