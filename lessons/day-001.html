@@ -4,13 +4,12 @@
 <ul>
 <li>用自己的话区分模型、Ollama 和发送请求的客户端。</li>
 <li>向本机 Ollama 发一个问题，在返回值里找到回答。</li>
-<li>对比首次和后续请求，区分加载和生成用时。</li>
 </ul>
 <h2>理论与阅读（20 分钟）</h2>
 <h3>先用比喻理解</h3>
 <p>大语言模型（LLM）是用大量文本训练出来的程序，会根据已有文字预测下一小段文字。反复做这个预测就能接续写出回答。</p>
 <p>把本地推理想成面包店。你是<strong>客户端（Client）</strong>，柜台按规定接订单，这套规则是 <strong>API</strong>。<strong>模型（Model）</strong>像学过的做法，<strong>权重（Weights）</strong>是训练后保存的数字。<strong>推理引擎（Inference Engine）</strong>使用这些数字做计算，<strong>Ollama</strong> 把接单和执行包成一个本机工具。Qwen3 是今天用的模型。你问「什么是 Pod？」时，<strong>Tokenizer</strong> 把文字切成小片段，称为 <strong>Token</strong>，它可能是词的一部分、完整词或标点。<strong>Prefill</strong> 像先通读订单并备料，<strong>KV Cache</strong> 是随手可取的计算备忘，<strong>Decode</strong> 是逐个写出答复的小片段。</p>
-<p><strong>第一个小成果。</strong> 先检查服务，再发送实验里的示例请求。看到返回里的 message.content，就已跑通本地推理。第一次若要把模型装进内存，就像面包店开门时先取原料，叫<strong>冷加载（Cold Load）</strong>。先记下现象，再用计时字段确认原因。 若已收到回复，基准测试还没做完，先把请求与回复留作本地证据，状态可记为 PARTIAL。</p>
+<p><strong>第一个小成果。</strong> 发送示例请求，在 <code>message.content</code> 里指出模型的回答。这就是今天的必做实验。性能测量是选做。</p>
 <h3>原理与阅读路线</h3>
 <ul>
 <li><strong>第一遍先看。</strong> 在 Quickstart 里找到如何启动 Ollama，在 Chat API 示例中指出模型、问题、回复的位置。</li>
@@ -36,22 +35,21 @@ ollama show qwen3:0.6b
   -H 'Content-Type: application/json' \
   -d '{&quot;model&quot;:&quot;qwen3:0.6b&quot;,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;What is a Kubernetes Pod? Answer in one sentence.&quot;}],&quot;think&quot;:false,&quot;stream&quot;:false}'
 </code></pre>
-<h3>3. 比较冷加载与热请求</h3>
+<p><strong>必做预期。</strong> 在步骤 2 的响应中，<code>message.content</code> 是回答，<code>done: true</code> 表示这次响应已经结束。</p>
+<h3>选做：比较冷加载与热请求</h3>
 <p>在仓库根目录尝试卸载模型，再运行三次同负载请求。没有已经装载的模型时，可直接执行 benchmark。在测试期间保持模型名、prompt 和生成上限不变。</p>
 <pre><code class="language-bash">ollama stop qwen3:0.6b
 mkdir -p study-notes
 MODEL=qwen3:0.6b python3 labs/day-001/benchmark.py | tee study-notes/day-001-benchmark.txt
 ollama ps
 </code></pre>
-<p><strong>预期结果</strong> — Chat 请求返回 <code>done:true</code>、非空 <code>message.content</code> 和 token/duration 字段。Benchmark 输出三个 JSON 对象。首请求若实际触发冷加载，<code>model_load_s</code> 常高于随后的 warm 请求。比较同批数据的 <code>output_tokens / decode_s</code>，并记录冷加载是否真正发生。</p>
+<p><strong>选做预期</strong> — Chat 请求返回 <code>done:true</code>、非空 <code>message.content</code> 和 token/duration 字段。Benchmark 输出三个 JSON 对象。首请求若实际触发冷加载，<code>model_load_s</code> 常高于随后的 warm 请求。比较同批数据的 <code>output_tokens / decode_s</code>，并记录冷加载是否真正发生。</p>
 <p><strong>源码阅读</strong> — 在 <a href="../labs/day-001/benchmark.py">benchmark.py</a> 中沿 <code>benchmark()</code> 查看 request options、客户端 wall time、纳秒转秒和 decode throughput。该脚本使用非 streaming API，因此客户端测量是整请求时延。TTFT 需要在流式响应中记录第一个生成 token 的到达时刻。</p>
 <p><strong>故障排查</strong> — Connection refused 先检查 <code>/api/version</code> 和服务监听；找不到模型检查 <code>ollama list</code> 与 <code>MODEL</code>；模型替换或冷加载频繁时检查 <code>ollama ps</code> 和统一内存压力；CPU 执行或长上下文会影响时延，记录运行设备和配置再比较。</p>
 <h2>知识考核与验收（10 分钟）</h2>
 <ol>
-<li><strong>推理服务和权重的区别？</strong> 权重保存学习参数，服务负责请求、排队、运行和返回。</li>
-<li><strong>Prefill 和 Decode 各处理什么？</strong> Prefill 处理整个输入并建立缓存，Decode 复用历史 K/V 逐 token 生成。</li>
-<li><strong>8B BF16 约需要多少权重空间？</strong> 约 16 GB 十进制字节，进程预算还要计其他开销。</li>
-<li><strong>如何分辨冷加载与 decode 慢？</strong> 对照首轮与 warm 的 load time、decode time 及生成 token 数。</li>
-<li><strong>非 streaming 测试能报告真实 TTFT 吗？</strong> 它只能直接报告整请求时延，需要流式客户端测首个生成 token。</li>
+<li><strong>示例请求选了哪个模型？Ollama 做了什么？</strong> 选了 <code>qwen3:0.6b</code>。Ollama 接收请求，在本机运行模型。回看面包店比喻和步骤 2。</li>
+<li><strong>请求里的问题写在哪里？</strong> 在 <code>messages</code> 里，用户那条消息的 <code>content</code> 字段。回看步骤 2 的请求。</li>
+<li><strong>从哪里找到回答？怎么知道回答结束了？</strong> 回答在 <code>message.content</code>。必做预期中，<code>done: true</code> 表示这次回复结束。</li>
 </ol>
-<p>验收需保存服务和模型版本、请求成功证据、三次实测，解释至少一项冷暖差异和指标边界。证据存到 <code>study-notes/day-001.md</code>。适合作品集的脱敏代码或说明可放 <code>labs/day-001/</code>，Commit message <code>study(day-001): benchmark local Ollama inference</code>。学员确认后才将本地状态标记 DONE。</p></article></main></body></html>
+<p>在 <code>study-notes/day-001.md</code> 保存一次成功的请求和非空回复，并用一句话说明模型和 Ollama 各做什么。作品集提交可用 <code>study(day-001): run local Ollama inference</code>。学员确认验收后才标记 <code>DONE</code>。</p></article></main></body></html>

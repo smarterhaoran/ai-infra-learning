@@ -4,7 +4,7 @@
 <ul>
 <li>在重复文字里手动合并一对相邻片段。</li>
 <li>运行 Python 实验，确认编码后能还原原文。</li>
-<li>解释为什么同一句话加上聊天角色标签后会使用更多 Token。</li>
+<li>从脚本输出里指出合并前后的片段数变化。</li>
 </ul>
 <h2>理论与阅读（20 分钟）</h2>
 <h3>先用比喻理解</h3>
@@ -25,7 +25,7 @@ messages → chat template → UTF-8/subword encoding → token IDs → embeddin
 <p>从仓库根目录运行纯 Python BPE。原始 <code>aaabdaaabac</code> 有 11 个 UTF-8 字节，三次合并后变成 5 个 token。尝试再用两个包含 emoji 和中文的文本验证 round-trip。</p>
 <pre><code class="language-bash">python3 labs/day-002/simple_bpe.py
 </code></pre>
-<h3>2. 测量真实 Tokenizer 和 Chat Template</h3>
+<h3>选做：测量真实 Tokenizer 和 Chat Template</h3>
 <p>用真实 <a href="https://huggingface.co/Qwen/Qwen3-0.6B">Qwen3 Tokenizer</a> 对比英文、中文、代码和 emoji，再观察 Chat Template 开销。下列脚本下载 Tokenizer 资产，无需下载模型权重。</p>
 <pre><code class="language-bash">python3 -m venv .venv
 . .venv/bin/activate
@@ -36,13 +36,11 @@ python labs/day-002/chat_template.py | tee study-notes/day-002-template.txt
 </code></pre>
 <p><strong>预期结果</strong> — 简化算法通过 <code>PASS: round-trip tests</code>。真实 Tokenizer 对各示例打印字符、字节、token 总量和 ID 并完成 round-trip；模板实验显示各角色标签、分隔符和生成提示带来的额外 token。确切 ID、耗时以模型版本与本机输出为准。</p>
 <p><strong>源码阅读</strong> — 对照 <a href="../labs/day-002/simple_bpe.py">simple_bpe.py</a> 的相邻 pair 计数和合并顺序，再看 <a href="../labs/day-002/tokenizer_analysis.py">tokenizer_analysis.py</a> 如何测量，及 <a href="../labs/day-002/chat_template.py">chat_template.py</a> 为什么对已渲染的字符串关闭自动添加特殊 token。</p>
-<p><strong>故障排查</strong> — 依赖网络失败时先完成纯 Python 实验，并记录真实 Tokenizer 步骤仍待验收。发现词数和 token 数不成比例时打印 token 边界和完整模板。模型可加载但回答异常时核对模型、Tokenizer 与 Chat Template 版本是否匹配。</p>
+<p><strong>故障排查</strong> — 依赖网络失败时先完成纯 Python 实验，真实 Tokenizer 是选做，可之后再试。发现词数和 token 数不成比例时打印 token 边界和完整模板。模型可加载但回答异常时核对模型、Tokenizer 与 Chat Template 版本是否匹配。</p>
 <h2>知识考核与验收（10 分钟）</h2>
 <ol>
-<li><strong>BPE 训练和在线编码的区别？</strong> 训练确定 merge rules，编码按既定规则映射新文本。</li>
-<li><strong>Byte-level BPE 如何覆盖中文和 emoji？</strong> UTF-8 编码将任意有效字符表示为字节序列，基础词表覆盖全部字节。</li>
-<li><strong>为什么 Vocabulary 大小可能影响内存？</strong> Embedding/LM Head 的行数随词表扩张，V×H 决定该矩阵大小。</li>
-<li><strong>为什么同样 RPM 可能需要不同 GPU 容量？</strong> 输入、输出 token 长度影响 Prefill、Decode 和 KV Cache 的占用。</li>
-<li><strong>为什么 Chat Template 能改变回答？</strong> 它改变角色边界、特殊 token 和生成起点，进而改变模型输入。</li>
+<li><strong>印章比喻里，合并两个相邻片段后发生了什么？</strong> 它们成为一个新片段，并有自己的 Token ID。</li>
+<li><strong>步骤 1 的三次合并结束后剩几个 Token？</strong> 剩 5 个，最开始的输入有 11 个字节。</li>
+<li><strong>往返测试在检查什么？</strong> 先把文本编码成编号，再解码，应当得到原文。看输出有没有 <code>PASS: round-trip tests</code>。</li>
 </ol>
-<p>验收需保存简化 BPE round-trip、至少三类真实文本 token 数和实际模板开销，并说清楚对 Context Budget 的影响。证据存到 <code>study-notes/day-002.md</code>。适合作品集的脱敏代码或说明可放 <code>labs/day-002/</code>，Commit message <code>study(day-002): analyze BPE and chat token budgets</code>。学员确认后才将本地状态标记 DONE。</p></article></main></body></html>
+<p>在 <code>study-notes/day-002.md</code> 保存步骤 1 的输出和一个合并例子。做了选做实验的话，可以额外记下聊天模板多用了多少 Token。提交可用 <code>study(day-002): verify BPE merges and round trips</code>。学员确认验收后才标记 <code>DONE</code>。</p></article></main></body></html>

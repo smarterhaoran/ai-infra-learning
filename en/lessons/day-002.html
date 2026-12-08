@@ -4,7 +4,7 @@
 <ul>
 <li>Merge one adjacent pair in a piece of repeated text.</li>
 <li>Run the Python lab and confirm that encoding and decoding recover the original text.</li>
-<li>Explain why adding chat role markers can increase the token count of the same message.</li>
+<li>Use the script output to compare the number of pieces before and after merging.</li>
 </ul>
 <h2>Theory and reading (20 minutes)</h2>
 <h3>Start with an analogy</h3>
@@ -25,7 +25,7 @@ messages → chat template → UTF-8/subword encoding → token IDs → embeddin
 <p>Run the standard-library BPE implementation from the repository root. The original <code>aaabdaaabac</code> contains 11 UTF-8 bytes. Three merges reduce it to five tokens. Try two more strings containing emoji and Chinese characters and confirm both round trips.</p>
 <pre><code class="language-bash">python3 labs/day-002/simple_bpe.py
 </code></pre>
-<h3>2. Measure a real tokenizer and chat template</h3>
+<h3>Optional: measure a real tokenizer and chat template</h3>
 <p>Use the real <a href="https://huggingface.co/Qwen/Qwen3-0.6B">Qwen3 tokenizer</a> to compare English, Chinese, code, and emoji, then measure the chat template overhead. These scripts download tokenizer assets without fetching model weights.</p>
 <pre><code class="language-bash">python3 -m venv .venv
 . .venv/bin/activate
@@ -36,13 +36,11 @@ python labs/day-002/chat_template.py | tee study-notes/day-002-template.txt
 </code></pre>
 <p><strong>Expected result.</strong> The toy algorithm prints <code>PASS: round-trip tests</code>. The real tokenizer prints character counts, byte counts, token totals, and IDs for each example and verifies round trips. The chat template experiment reveals the extra tokens used by roles, delimiters, and the generation prompt. Exact IDs and timings depend on the model version and host.</p>
 <p><strong>Source walkthrough.</strong> Follow adjacent-pair counting and merge order in <a href="../../labs/day-002/simple_bpe.py">simple_bpe.py</a>, the measurements in <a href="../../labs/day-002/tokenizer_analysis.py">tokenizer_analysis.py</a>, and the decision to turn off automatic insertion of special tokens when encoding an already rendered string in <a href="../../labs/day-002/chat_template.py">chat_template.py</a>.</p>
-<p><strong>Troubleshooting.</strong> If a dependency download fails, complete the pure Python experiment first and record that the real tokenizer step remains pending. If word counts and token counts diverge, print the token boundaries and full template. If the model loads but behaves unexpectedly, check that the model, tokenizer, and chat template versions match.</p>
+<p><strong>Troubleshooting.</strong> If a dependency download fails, complete the pure Python experiment first and revisit the optional tokenizer step when the dependency is available. If word counts and token counts diverge, print the token boundaries and full template. If the model loads but behaves unexpectedly, check that the model, tokenizer, and chat template versions match.</p>
 <h2>Knowledge check and acceptance (10 minutes)</h2>
 <ol>
-<li><strong>How does online BPE encoding differ from training?</strong> Training learns merge rules. Encoding applies the learned rules to new text.</li>
-<li><strong>How does byte-level BPE cover Chinese and emoji?</strong> UTF-8 represents valid characters as byte sequences, and the base vocabulary covers every byte value.</li>
-<li><strong>Why does vocabulary size affect memory?</strong> The embedding matrix and LM head gain rows as the vocabulary grows. Their dimensions depend on vocabulary size × hidden size.</li>
-<li><strong>Why can the same requests per minute require different GPU capacity?</strong> Input and output token lengths change prefill, decode, and KV cache demand.</li>
-<li><strong>Why can the chat template change the answer?</strong> It changes role boundaries, special tokens, and the generation start, all of which change the input received by the model.</li>
+<li><strong>In the stamp analogy, what happens when two adjacent pieces are merged?</strong> They become one new piece with its own token ID.</li>
+<li><strong>In step 1, how many tokens remain after three merges?</strong> Five. The input starts with 11 bytes.</li>
+<li><strong>What does the round-trip check verify?</strong> Decoding the IDs produced by encoding recovers the original text. Check your output for <code>PASS: round-trip tests</code>.</li>
 </ol>
-<p>Save evidence of the BPE round trip, token counts for at least three kinds of real text, and the measured template overhead. Explain the effect on the context budget. Save evidence in <code>study-notes/day-002.md</code>. Put sanitized portfolio code or documentation under <code>labs/day-002/</code>. Use commit message <code>study(day-002): analyze BPE and chat token budgets</code>. Mark the day <code>DONE</code> only after you confirm acceptance.</p></article></main></body></html>
+<p>Save the step 1 output and one example merge in <code>study-notes/day-002.md</code>. If you ran the optional section, you can also record its measured chat-template overhead. Use commit message <code>study(day-002): verify BPE merges and round trips</code>. Confirm acceptance before marking the day <code>DONE</code>.</p></article></main></body></html>

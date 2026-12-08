@@ -4,13 +4,12 @@
 <ul>
 <li>Explain the roles of the model, Ollama, and the client.</li>
 <li>Ask your local Ollama server a question and find its answer in the response.</li>
-<li>Compare the first and later calls to distinguish load time from generation time.</li>
 </ul>
 <h2>Theory and reading (20 minutes)</h2>
 <h3>Start with an analogy</h3>
 <p>A large language model (LLM) learns from large amounts of text. It predicts the next small piece of text from what it has seen so far, then repeats that to write a reply.</p>
 <p>Think of local inference as a bakery. You are the <strong>client</strong>, the counter takes orders using a set of rules called an <strong>API</strong>, and the kitchen does the work. The <strong>model</strong> is like a learned procedure. Its <strong>weights</strong> are the numbers saved after training. The <strong>inference engine</strong> makes calculations with those numbers, and <strong>Ollama</strong> provides the counter and kitchen in one local tool. Qwen3 is today's model. If you ask “What is a Pod?”, the <strong>tokenizer</strong> turns your text into small pieces called <strong>tokens</strong>, which can be parts of words, whole words, or punctuation. <strong>Prefill</strong> is like reading the order and preparing ingredients. The <strong>KV cache</strong> holds reusable calculations, and <strong>decode</strong> writes the reply one piece at a time.</p>
-<p><strong>Your first win.</strong> Check the service and send the sample request. Once you can find the answer in message.content, you have run local inference. Loading the model into memory for the first request is like getting out the ingredients when the bakery opens. That is a <strong>cold load</strong>. Record what happened, then check the timing fields to confirm the cause. If the reply works and the benchmark is still pending, save the request and reply as local evidence and record PARTIAL.</p>
+<p><strong>Your first win.</strong> Send the sample request and point to the answer in <code>message.content</code>. This is the required lab. The benchmark is an optional extension.</p>
 <h3>How it works and what to read</h3>
 <ul>
 <li><strong>First pass.</strong> Find how to start Ollama in Quickstart, then identify the model, question, and reply in the Chat API example.</li>
@@ -36,22 +35,21 @@ ollama show qwen3:0.6b
   -H 'Content-Type: application/json' \
   -d '{&quot;model&quot;:&quot;qwen3:0.6b&quot;,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;What is a Kubernetes Pod? Answer in one sentence.&quot;}],&quot;think&quot;:false,&quot;stream&quot;:false}'
 </code></pre>
-<h3>3. Compare cold and warm requests</h3>
+<p><strong>Required result.</strong> In the response from step 2, <code>message.content</code> contains the answer and <code>done: true</code> indicates the response is complete.</p>
+<h3>Optional: compare cold and warm requests</h3>
 <p>From the repository root, try unloading the model and run the benchmark with the same workload three times. If the model is already unloaded, run the benchmark directly. Keep the model name, prompt, and generation limit fixed.</p>
 <pre><code class="language-bash">ollama stop qwen3:0.6b
 mkdir -p study-notes
 MODEL=qwen3:0.6b python3 labs/day-001/benchmark.py | tee study-notes/day-001-benchmark.txt
 ollama ps
 </code></pre>
-<p><strong>Expected result.</strong> The chat response contains <code>done:true</code>, a non-empty <code>message.content</code>, and token and duration fields. The benchmark prints three JSON objects. If the first request triggers a cold load, its <code>model_load_s</code> is usually higher than that of the warm requests. Compare <code>output_tokens / decode_s</code> across runs and record whether a cold load occurred.</p>
+<p><strong>Optional result.</strong> The chat response contains <code>done:true</code>, a non-empty <code>message.content</code>, and token and duration fields. The benchmark prints three JSON objects. If the first request triggers a cold load, its <code>model_load_s</code> is usually higher than that of the warm requests. Compare <code>output_tokens / decode_s</code> across runs and record whether a cold load occurred.</p>
 <p><strong>Source walkthrough.</strong> Trace the request options, client wall-clock time, nanosecond-to-second conversion, and decode throughput in <code>benchmark()</code> in <a href="../../labs/day-001/benchmark.py">benchmark.py</a>. The script uses a nonstreaming API, so it measures total request latency at the client. To measure time to first token (TTFT), use streaming and capture when the first generated token reaches the client.</p>
 <p><strong>Troubleshooting.</strong> For connection refusal, check <code>/api/version</code> and the listener. For a missing model, compare <code>ollama list</code> with <code>MODEL</code>. For frequent model replacement or cold loads, inspect <code>ollama ps</code> and unified memory pressure. CPU execution and long contexts affect latency, so record the device and configuration before comparing.</p>
 <h2>Knowledge check and acceptance (10 minutes)</h2>
 <ol>
-<li><strong>How does an inference service differ from the model weights?</strong> Weights store learned parameters. The service handles requests, queueing, execution, and responses.</li>
-<li><strong>What do prefill and decode process?</strong> Prefill processes the full input and builds the cache. Decode generates one token at a time while reusing cached keys and values.</li>
-<li><strong>How much space do 8B BF16 weights need?</strong> About 16 GB in decimal bytes. The process also needs memory for other components.</li>
-<li><strong>How can you distinguish cold loading from slow decoding?</strong> Compare load time, decode time, and output token counts for the first and warm requests.</li>
-<li><strong>Can this nonstreaming test report true TTFT?</strong> It reports total request latency. Measuring the first generated token requires a streaming client.</li>
+<li><strong>Which model did the sample request choose, and what did Ollama do?</strong> It chose <code>qwen3:0.6b</code>. Ollama received the request and ran the model locally. See the bakery analogy and step 2.</li>
+<li><strong>Where is the question in the request?</strong> In the user entry of <code>messages</code>, under <code>content</code>. See step 2.</li>
+<li><strong>Where is the answer? How do you know the reply finished?</strong> The answer is in <code>message.content</code>. The required result shows <code>done: true</code> for a completed reply.</li>
 </ol>
-<p>Save the service and model versions, a successful request, and the three measured runs. Explain at least one cold/warm difference and one measurement limitation. Save the evidence in <code>study-notes/day-001.md</code>. Put sanitized portfolio code or documentation under <code>labs/day-001/</code>. Use commit message <code>study(day-001): benchmark local Ollama inference</code>. Mark the day <code>DONE</code> only after you confirm acceptance.</p></article></main></body></html>
+<p>Save one successful request and its nonempty reply in <code>study-notes/day-001.md</code>. Explain the roles of the model and Ollama in one sentence. For a portfolio commit, use <code>study(day-001): run local Ollama inference</code>. Confirm acceptance before marking the day <code>DONE</code>.</p></article></main></body></html>

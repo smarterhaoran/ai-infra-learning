@@ -24,7 +24,7 @@
 <pre><code class="language-bash">python3 labs/weeks/week-01.py 7
 </code></pre>
 <p>预期所有断言通过。2048 MiB 理论 KV 空间可放下两条 6144 token 请求。</p>
-<p>将 token 预算从 6144 换成 8192。记录可容纳请求数及余量，再补上本周自己的 Ollama 冷/热输出和 BPE 往返证据。</p>
+<p>将 token 预算从 6144 换成 8192。记录可容纳请求数及余量，再补上本周自己的 Ollama 成功回复和 BPE 往返证据。</p>
 <h3>源码与排障</h3>
 <p><code>review()</code> 先执行四项不变量，再用理论 KV 预算除以每请求大小。检查分母包括 prompt 与生成的保留 token。</p>
 <p>若实际服务更早 OOM，记录实际模型/量化、批大小和 cache dtype。将瞬态峰值与请求结束后仍常驻的内存分开。</p>
@@ -32,7 +32,7 @@
 <ol>
 <li><strong>为什么中英文同样字数会有不同 token 数？</strong> UTF‑8 字节和 tokenizer 词表/合并规则不同。</li>
 <li><strong>前缀输出不变验证了什么？</strong> causal mask 禁止未来位置影响已有位置。</li>
-<li><strong>TTFT 能完整反映生成体验吗？</strong> 还需记录后续 token 的间隔以及请求完成时间。</li>
+<li><strong>Day 1 的回复在哪个字段？</strong> 在 <code>message.content</code>。</li>
 <li><strong>怎样算服务可用 KV 容量？</strong> 从可用设备内存扣除权重、运行时和安全余量，再依据实际块与序列需求计算。</li>
 </ol>
 <h2>验收与 GitHub 交付</h2>

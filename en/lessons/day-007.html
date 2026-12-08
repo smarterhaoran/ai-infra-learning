@@ -25,7 +25,7 @@
 </code></pre>
 <p><strong>Expected result</strong></p>
 <p>All assertions pass. A theoretical KV budget of 2,048 MiB fits two 6,144-token requests.</p>
-<p>Increase the per-request token budget from 6,144 to 8,192. Record how many requests fit and the remaining budget. Also provide evidence from your cold/warm Ollama runs and the BPE round trip.</p>
+<p>Increase the per-request token budget from 6,144 to 8,192. Record how many requests fit and the remaining budget. Also provide one successful Ollama reply and the BPE round trip.</p>
 <h3>Source walkthrough and troubleshooting</h3>
 <p><code>review()</code> first runs four invariant checks and then divides the theoretical KV budget by each request's allocation. Confirm that the denominator accounts for retained prompt and generated tokens.</p>
 <p>If the service runs out of memory sooner than expected, record the model and quantization, batch size, and cache dtype. Distinguish peak temporary memory from allocations that remain resident when requests finish.</p>
@@ -33,7 +33,7 @@
 <ol>
 <li><strong>Why can texts with equal character counts have different token counts in English and Chinese?</strong> Their UTF-8 byte sequences differ, and tokenizer vocabularies and merge rules determine segmentation.</li>
 <li><strong>What does unchanged prefix output verify?</strong> The causal mask prevents future positions from influencing earlier ones.</li>
-<li><strong>Does TTFT capture the full generation experience?</strong> Also measure the gaps between later tokens and the total response time.</li>
+<li><strong>Where did you find the model reply in the Day 1 response?</strong> In <code>message.content</code>.</li>
 <li><strong>How do you estimate usable KV capacity?</strong> Subtract weights, runtime overhead, and safety headroom from device memory, then account for block rounding and sequence requirements.</li>
 </ol>
 <h2>Acceptance and GitHub deliverables</h2>
