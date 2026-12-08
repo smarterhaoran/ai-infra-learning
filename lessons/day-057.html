@@ -22,8 +22,9 @@
       api_base: http://127.0.0.1:8019/v1
       api_key: fixture-only
 </code></pre>
-<p>在隔离的 Python 环境按官方文档安装 LiteLLM Proxy，使用 CLI 启动并测试。请求留在本机，期望返回内容 <code>ok</code>。完成后关闭两个服务。</p>
-<pre><code class="language-bash">litellm --config study-notes/gateway-fixture.yaml --host 127.0.0.1 --port 4000
+<p>实验已用 Python 3.13 和 LiteLLM 1.100.0 验证。按官方文档在隔离的 Python 环境安装 LiteLLM Proxy，使用 CLI 启动并测试。请求留在本机，期望返回内容 <code>ok</code>。完成后关闭两个服务。</p>
+<pre><code class="language-bash">LITELLM_LOCAL_MODEL_COST_MAP=True litellm --config study-notes/gateway-fixture.yaml \
+  --host 127.0.0.1 --port 4000
 </code></pre>
 <pre><code class="language-bash">curl -fsS http://127.0.0.1:4000/v1/chat/completions \
   -H 'Content-Type: application/json' \
